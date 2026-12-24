@@ -1,0 +1,49 @@
+package fi.vladi.rentcheck.media
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.net.Uri
+import androidx.core.content.FileProvider
+import androidx.exifinterface.media.ExifInterface
+import fi.vladi.rentcheck.data.Photo
+import fi.vladi.rentcheck.data.newId
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+
+class PhotoStore(private val context:Context) {
+    private val directory get()=File(context.filesDir,"photos").apply{check(isDirectory || mkdirs())}
+    fun cameraFile():File=File(context.cacheDir,"camera-captures").apply{check(isDirectory || mkdirs())}.let{File(it,"capture-${newId()}.jpg").apply{check(createNewFile())}}
+    fun cameraUri(file:File):Uri=FileProvider.getUriForFile(context,context.packageName+".files",file)
+    fun file(name:String):File { require(name.matches(Regex("[0-9a-f-]{36}-(original|preview)\\.(img|jpg)")));return File(directory,name) }
+    suspend fun import(itemId:String,uri:Uri):Photo=withContext(Dispatchers.IO){
+        val id=newId();val original=file("$id-original.img");val preview=file("$id-preview.jpg")
+        try {
+            val stream=requireNotNull(context.contentResolver.openInputStream(uri))
+            stream.use { input -> original.outputStream().use { out ->
+                val buf=ByteArray(65536);var total=0L
+                while(true){val n=input.read(buf);if(n<0)break;total+=n;require(total<=100L*1024*1024);out.write(buf,0,n)}
+            } }
+            val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
+            BitmapFactory.decodeFile(original.path,bounds)
+            require(bounds.outWidth>0 && bounds.outHeight>0)
+            var sample=1
+            while(maxOf(bounds.outWidth,bounds.outHeight)/sample>2400)sample*=2
+            val bitmap=requireNotNull(BitmapFactory.decodeFile(original.path,BitmapFactory.Options().apply{inSampleSize=sample}))
+            try {
+                val exif=runCatching{ExifInterface(original.path)}.getOrNull()
+                val matrix=Matrix().apply{
+                    if(exif?.isFlipped==true)postScale(-1f,1f)
+                    postRotate((exif?.rotationDegrees?:0).toFloat())
+                }
+                val result=Bitmap.createBitmap(bitmap,0,0,bitmap.width,bitmap.height,matrix,true)
+                try { preview.outputStream().use{check(result.compress(Bitmap.CompressFormat.JPEG,85,it))} }
+                finally { if(result!==bitmap)result.recycle() }
+            } finally {bitmap.recycle()}
+            Photo(id,itemId,original.name,preview.name)
+        } catch(e:Throwable){original.delete();preview.delete();throw e}
+    }
+    fun discard(photo:Photo){file(photo.original).delete();file(photo.preview).delete()}
+}

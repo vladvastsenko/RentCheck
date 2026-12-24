@@ -1,0 +1,89 @@
+package fi.vladi.rentcheck.data
+
+import androidx.room.*
+import java.util.UUID
+
+fun newId(): String = UUID.randomUUID().toString()
+
+enum class CheckKind { MOVE_IN, MOVE_OUT, PERIODIC, AFTER_RENOVATION, KEYS, CUSTOM }
+enum class Condition { NEW, EXCELLENT, GOOD, FAIR, WORN, DAMAGED, BROKEN, UNCHECKED, NA }
+enum class RoomKind { ENTRY, KITCHEN, LIVING, BEDROOM, BATH, WC, BALCONY, TERRACE, STORAGE, GARAGE, BASEMENT, OTHER }
+enum class ElementKind { FLOOR, WALLS, CEILING, DOORS, WINDOWS, LIGHTING, ELECTRICAL, HEATING, VENTILATION, PLUMBING, FURNITURE, APPLIANCES, CLEANLINESS, OTHER }
+
+@Entity(tableName = "properties")
+data class Property(
+    @PrimaryKey val id: String = newId(),
+    val name: String, val address: String = "", val type: String = "", val area: String = "",
+    val owner: String = "", val tenant: String = "", val contact: String = "",
+    val leaseStart: String = "", val leaseEnd: String = "", val deposit: String = "", val currency: String = "EUR"
+)
+@Entity(tableName = "rooms", foreignKeys = [ForeignKey(entity=Property::class, parentColumns=["id"], childColumns=["propertyId"], onDelete=ForeignKey.CASCADE)], indices=[Index("propertyId")])
+data class RoomSpec(@PrimaryKey val id: String = newId(), val propertyId: String, val kind: String, val name: String = "")
+
+@Entity(tableName = "inspections", foreignKeys=[ForeignKey(entity=Property::class,parentColumns=["id"],childColumns=["propertyId"],onDelete=ForeignKey.RESTRICT)], indices=[Index("propertyId"),Index("baselineId")])
+data class Inspection(
+    @PrimaryKey val id: String = newId(),
+    val propertyId: String, val kind: String, val baselineId: String? = null,
+    val propertyName: String, val address: String, val owner: String, val tenant: String,
+    val createdAt: Long = System.currentTimeMillis(), val completedAt: Long? = null
+)
+@Entity(tableName="inspection_rooms", foreignKeys=[ForeignKey(entity=Inspection::class,parentColumns=["id"],childColumns=["inspectionId"],onDelete=ForeignKey.CASCADE)], indices=[Index("inspectionId"),Index(value=["inspectionId","sourceId"],unique=true)])
+data class InspectionRoom(@PrimaryKey val id: String = newId(), val inspectionId: String, val sourceId: String, val kind: String, val name: String = "")
+@Entity(tableName="items", foreignKeys=[ForeignKey(entity=InspectionRoom::class,parentColumns=["id"],childColumns=["roomId"],onDelete=ForeignKey.CASCADE)],indices=[Index("roomId"),Index(value=["roomId","logicalId"],unique=true)])
+data class Item(
+    @PrimaryKey val id: String = newId(), val roomId: String, val logicalId: String,
+    val kind: String, val name: String = "", val condition: String = Condition.UNCHECKED.name,
+    val comment: String = "", val damageSize: String = "", val needsRepair: Boolean = false,
+    val repairCost: String = "", val repairDue: String = "", val repairStatus: String = ""
+)
+@Entity(tableName="photos",foreignKeys=[ForeignKey(entity=Item::class,parentColumns=["id"],childColumns=["itemId"],onDelete=ForeignKey.CASCADE)],indices=[Index("itemId")])
+data class Photo(@PrimaryKey val id: String = newId(), val itemId: String, val original: String, val preview: String, val createdAt: Long = System.currentTimeMillis())
+
+data class ItemPhotos(@Embedded val item: Item, @Relation(parentColumn="id",entityColumn="itemId") val photos: List<Photo>)
+data class RoomItems(@Embedded val room: InspectionRoom,@Relation(entity=Item::class,parentColumn="id",entityColumn="roomId") val items: List<ItemPhotos>)
+data class InspectionDetails(@Embedded val inspection: Inspection,@Relation(entity=InspectionRoom::class,parentColumn="id",entityColumn="inspectionId") val rooms: List<RoomItems>)
+
+fun template(kind: RoomKind): List<ElementKind> {
+    val common = listOf(ElementKind.FLOOR,ElementKind.WALLS,ElementKind.CEILING,ElementKind.DOORS,ElementKind.LIGHTING,ElementKind.CLEANLINESS)
+    val interior = listOf(ElementKind.WINDOWS, ElementKind.ELECTRICAL,ElementKind.HEATING,ElementKind.VENTILATION)
+    return (common + when(kind) {
+        RoomKind.KITCHEN -> interior + listOf(ElementKind.PLUMBING,ElementKind.FURNITURE,ElementKind.APPLIANCES)
+        RoomKind.BATH,RoomKind.WC -> interior + listOf(ElementKind.PLUMBING,ElementKind.FURNITURE)
+        RoomKind.LIVING,RoomKind.BEDROOM,RoomKind.ENTRY -> interior + ElementKind.FURNITURE
+        RoomKind.BALCONY,RoomKind.TERRACE -> listOf(ElementKind.ELECTRICAL,ElementKind.FURNITURE)
+        else -> interior
+    }).distinct()
+}
+
+enum class Change { NEW_DAMAGE, EXISTING_DAMAGE, RESOLVED, CHANGED, SAME, NOT_COMPARABLE, ADDED, REMOVED }
+fun classify(before: String?, after: String?): Change {
+    if(before == null) return Change.ADDED
+    if(after == null) return Change.REMOVED
+    val known = Condition.entries.map { it.name }.toSet()
+    if(before !in known || after !in known) return Change.NOT_COMPARABLE
+    val unknown = setOf(Condition.UNCHECKED.name,Condition.NA.name)
+    if(before in unknown || after in unknown) return Change.NOT_COMPARABLE
+    val damage = setOf(Condition.DAMAGED.name,Condition.BROKEN.name)
+    return when {
+        before !in damage && after in damage -> Change.NEW_DAMAGE
+        before in damage && after in damage -> Change.EXISTING_DAMAGE
+        before in damage && after !in damage -> Change.RESOLVED
+        before == after -> Change.SAME
+        else -> Change.CHANGED
+    }
+}
+data class Comparison(val room: InspectionRoom, val before: ItemPhotos?, val after: ItemPhotos?, val change: Change)
+fun compare(before: InspectionDetails,after: InspectionDetails): List<Comparison> {
+    require(before.inspection.propertyId == after.inspection.propertyId)
+    val a = before.rooms.associateBy { it.room.sourceId }
+    val b = after.rooms.associateBy { it.room.sourceId }
+    return (a.keys + b.keys).flatMap { key ->
+        val old = a[key]; val now = b[key]
+        val x = old?.items.orEmpty().associateBy { it.item.logicalId }
+        val y = now?.items.orEmpty().associateBy { it.item.logicalId }
+        (x.keys + y.keys).map { id ->
+            val left=x[id];val right=y[id]
+            Comparison(requireNotNull(now?.room ?: old?.room),left,right,classify(left?.item?.condition,right?.item?.condition))
+        }
+    }
+}
