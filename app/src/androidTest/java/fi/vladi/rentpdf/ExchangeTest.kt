@@ -90,6 +90,8 @@ class ExchangeTest {
         try{
             assertThrows(PasswordRequired::class.java){Envelope.decode(encrypted.inputStream(),null,temp)}
             assertThrows(Exception::class.java){Envelope.decode(encrypted.inputStream(),"wrong password",temp)}
+            val golden=instrumentation.context.assets.open("v1-encrypted.rentpdf").use{Envelope.decode(it,password,temp).use{zipStream->Container.extract(zipStream,stage())}}
+            try{assertEquals(3,golden.parties.size)}finally{golden.close()}
             val s=Envelope.decode(encrypted.inputStream(),password,temp).use{Container.extract(it,stage())}
             try{assertEquals(3,s.parties.size)}finally{s.close()}
         }finally{temp.delete()}
@@ -126,6 +128,8 @@ class ExchangeTest {
                 val png=ByteArrayOutputStream();bmp.compress(Bitmap.CompressFormat.PNG,100,png);bmp.recycle()
                 s.addPhoto(item.id,ByteArrayInputStream(png.toByteArray()))
                 assertEquals(1,s.current.rooms.first().items.first().photos.size)
+                s.addAttachment("Test notes","text/plain","example".byteInputStream())
+                assertEquals(1,s.document.getJSONArray("attachments").length())
                 s.prepare();s.sign(s.parties.first().id("id"),ink,true)
                 store.save(id,s)
             }finally{s.close()}

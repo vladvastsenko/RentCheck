@@ -61,3 +61,15 @@ make('v1-different-revision.rentpdf',(12,),revision=2,altered=True)
 (OUT/'canonical-payload.json').write_bytes(enc(payload))
 (OUT/'canonical-payload.sha256').write_text(digest+'\n')
 print(digest)
+
+# Optional dependency for regenerating the encrypted golden fixture; fixed salt/nonce
+# are for this publicly documented fixture only, never production encryption.
+try:
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+except ImportError:
+    print("Install cryptography to regenerate v1-encrypted.rentpdf")
+else:
+    salt=bytes(range(16)); nonce=bytes(range(16,28)); header=b'RENTPDFE1'+salt+nonce
+    key=hashlib.pbkdf2_hmac('sha256','Test-ÄΩ-12345'.encode('utf-8'),salt,600000,32)
+    ciphertext=AESGCM(key).encrypt(nonce,(OUT/'v1-ready.rentpdf').read_bytes(),header)
+    (OUT/'v1-encrypted.rentpdf').write_bytes(header+ciphertext)

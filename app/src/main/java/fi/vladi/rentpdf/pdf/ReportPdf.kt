@@ -18,7 +18,7 @@ import java.io.File
 
 data class PdfOptions(val language:String="system",val second:String="",val paper:String="A4",val photosPerPage:Int=4,val comparison:Boolean=false)
 data class PdfParty(val role:String,val name:String,val signedAt:String?,val acknowledged:Boolean,val png:File?)
-data class SigningAppendix(val documentId:String,val revision:Int,val hash:String,val parties:List<PdfParty>)
+data class SigningAppendix(val documentId:String,val revision:Int,val hash:String,val parties:List<PdfParty>,val attachments:List<String> = emptyList())
 object ReportPdf {
     suspend fun generate(context:Context, after:InspectionDetails,before:InspectionDetails?,options:PdfOptions,store:PhotoStore):File=generate(context,after,before,options,{p->store.file(p.preview)},null)
     suspend fun generate(context:Context,after:InspectionDetails,before:InspectionDetails?,options:PdfOptions,photoFile:(Photo)->File,appendix:SigningAppendix?):File=withContext(Dispatchers.IO){
@@ -107,6 +107,10 @@ object ReportPdf {
                 writer.paragraph("ID: "+aData.documentId+" · "+label(R.string.revision_number,aData.revision),10f)
                 writer.paragraph("SHA-256: "+aData.hash,9f)
                 writer.paragraph(label(R.string.exchange_disclaimer),10f)
+                if(aData.attachments.isNotEmpty()){
+                    writer.heading(label(R.string.documents),13f)
+                    aData.attachments.forEach{writer.paragraph(it,9f)}
+                }
                 aData.parties.forEach{p->
                     writer.heading(p.role+" · "+p.name,13f)
                     p.signedAt?.let{writer.paragraph(it)}

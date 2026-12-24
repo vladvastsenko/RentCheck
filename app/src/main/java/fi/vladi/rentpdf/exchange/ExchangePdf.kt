@@ -12,8 +12,8 @@ suspend fun finalPdf(context:Context,s:PortableSession,options:PdfOptions):File 
     val l=Labels(localizedContext(context,options.language))
     val appendix=SigningAppendix(s.id,s.revision,s.hash,s.parties.map{p->
         val decision=requireNotNull(s.decision(p.id("id")))
-        PdfParty(l.partyRole(p),p.text("name"),decision.text("at"),decision.getBoolean("acknowledged"),s.file(decision.text("path")))
-    })
+        PdfParty(listOfNotNull(l.partyRole(p),options.second.takeIf{it.isNotBlank()}?.let{Labels(localizedContext(context,it)).partyRole(p)}).distinct().joinToString(" / "),p.text("name"),decision.text("at"),decision.getBoolean("acknowledged"),s.file(decision.text("path")))
+    },s.document.getJSONArray("attachments").objects().map{a->a.optString("name",a.text("path"))+" · SHA-256: "+a.text("sha256")})
     val current=s.current
     val locked=current.copy(inspection=current.inspection.copy(completedAt=s.signed.maxOf{java.time.Instant.parse(it.text("at")).toEpochMilli()}))
     val f=ReportPdf.generate(context,locked,s.baseline,options.copy(comparison=s.baseline!=null),{p->s.file(p.original)},appendix)

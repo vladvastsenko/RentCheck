@@ -19,6 +19,13 @@ sealed interface ImportResult{
 class ExchangeStore(context:Context){
     private val dir=File(context.filesDir,"exchange").apply{check(isDirectory||mkdirs())}
     private val cache=File(context.cacheDir,"exchange-stage").apply{check(isDirectory||mkdirs())}
+    private val outgoing=File(context.cacheDir,"exchange-out").apply{check(isDirectory||mkdirs())}
+    // System choosers may read asynchronously. Share a frozen copy, not a mutable saved slot.
+    fun shareCopy(slot:String):File=saved(slot).copyTo(File(outgoing,"RentPDF-"+newId()+".rentpdf"))
+    fun attachmentCopy(session:PortableSession,a:JSONObject):File{
+        val suffix=if(a.optString("mimeType")=="application/pdf")".pdf" else ".bin"
+        return session.file(a.text("path")).copyTo(File(outgoing,"Attachment-"+newId()+suffix))
+    }
     private fun stage()=File(cache,newId()).apply{check(mkdir())}
     fun saved(slot:String):File{require(isUuid(slot));return File(dir,"$slot.rentpdf")}
     fun list():List<StoredDocument> = dir.listFiles().orEmpty().filter{it.extension=="rentpdf"&&isUuid(it.nameWithoutExtension)}.mapNotNull{f->
@@ -78,7 +85,7 @@ class ExchangeStore(context:Context){
     }
     fun encryptedCopy(slot:String,password:String):File{
         val source=saved(slot);require(source.length()<=Envelope.ENCRYPTED_LIMIT)
-        val out=File(dir,"encrypted-"+newId()+".rentpdf")
+        val out=File(outgoing,"RentPDF-encrypted-"+newId()+".rentpdf")
         try{source.inputStream().use{input->out.outputStream().use{Envelope.encrypt(input,it,password)}};return out}
         catch(t:Throwable){out.delete();throw t}
     }

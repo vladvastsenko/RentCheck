@@ -48,12 +48,16 @@ object Snapshot {
             require(items.map{it.item.logicalId}.distinct().size==items.size)
             RoomItems(room,items)
         }
-        require(rooms.map{it.room.sourceId}.distinct().size==rooms.size)
+        require(rooms.map{it.room.sourceId}.distinct().size==rooms.size&&rooms.map{it.room.id}.distinct().size==rooms.size)
+        val allItems=rooms.flatMap{it.items}
+        require(allItems.map{it.item.id}.distinct().size==allItems.size)
+        val allPhotos=allItems.flatMap{it.photos}
+        require(allPhotos.map{it.id}.distinct().size==allPhotos.size)
         val records=j.getJSONArray("records").objects().map{r->HandoverRecord(id=r.id("id"),inspectionId=i.id,logicalId=r.id("logicalId"),
             category=RecordKind.valueOf(r.text("category")).name,label=r.text("label"),identifier=r.text("identifier"),issued=r.text("issued"),
             returned=r.text("returned"),reading=r.text("reading"),unit=r.text("unit"),quantity=r.text("quantity"),
             condition=Condition.valueOf(r.text("condition")).name,note=r.text("note"))}
-        require(records.map{it.logicalId}.distinct().size==records.size)
+        require(records.map{it.logicalId}.distinct().size==records.size&&records.map{it.id}.distinct().size==records.size)
         return InspectionDetails(i,rooms,records,emptyList())
     }
     fun item(j:JSONObject,id:String):JSONObject=j.getJSONArray("rooms").objects().flatMap{it.getJSONArray("items").objects()}.single{it.id("id")==id}

@@ -13,7 +13,7 @@ Required files:
 * `signatures.json`: object with decisions array. Each decision has id, participantId, documentId, revision, contentSha256, decision (SIGN/REJECT), acknowledged (boolean), at (UTC instant), reason (empty for SIGN, nonempty for REJECT), path and sha256 (null for REJECT). One decision per participant for a given revision. SIGN requires affirmative acknowledgment and a PNG at signatures/<decision UUID>.png. The image is a transparent background with handwritten strokes, not proof of identity. Date/time comes from the signing device clock.
 * `checksums.json`: object with files object mapping **every** other ZIP path to SHA-256 of exact file bytes, excluding itself. This detects corruption, not malicious authorship; the digest list is not a trusted signature.
 * `photos/<sha256>.img`: original image bytes (content-addressed); the associated photo object contains id, path, sha256, addedAt, captureMetadata. Repeated original bytes are deduplicated.
-* `annotations/<sha256>.img`, `attachments/<sha256>.bin`: optional assets referenced in the corresponding immutable array by objects containing path and sha256; additional metadata is retained. The current Android importer preserves them, but editing/viewing these optional assets is planned.
+* `annotations/<sha256>.img`, `attachments/<sha256>.bin`: optional assets referenced in the corresponding immutable array by objects containing path and sha256; additional metadata is retained. Android supports adding attachments before signing, viewing through an installed app, listing their digests in the final PDF, and displaying annotated images. Creating annotations is planned. Attachment metadata may include id, name and mimeType.
 * `reports/<sha256>.pdf`: optional derived PDFs after signing. The file hash and checksum protect exact bytes, not whether the PDF is a faithful rendering. Generate a fresh final PDF locally if needed. Reports do not affect the signed digest.
 
 ## Canonical bytes and signed content
@@ -42,5 +42,6 @@ Plain ZIP remains the default. Encrypted `.rentpdf` starts with exactly 9 ASCII 
 * v1-signed-b.rentpdf: two different signatures, same digest; merging with A must yield three.
 * v1-signed-conflict.rentpdf: distinct decision for A's participant; must not overwrite it.
 * v1-different-revision.rentpdf: different revision and content; must not merge.
+* v1-encrypted.rentpdf: independently generated AES-GCM envelope; test password Test-ÄΩ-12345. Never reuse the fixture salt/nonce in production.
 * canonical-payload.json and canonical-payload.sha256: exact reference bytes and expected digest (no newline in JSON).
 Android instrumentation reads fixtures directly and tests canonicalization, merging, duplicate import, rejection, revisions, transparent PNG and PDF rendering. Physical Android-to-Android, Android-to-iOS and iOS-to-iOS tests require actual devices and a future Swift implementation.

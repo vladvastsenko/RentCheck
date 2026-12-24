@@ -56,6 +56,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
     var conflict by remember{mutableStateOf<ImportResult.Conflict?>(null)}
     var busy by remember{mutableStateOf(false)}
     var error by remember{mutableStateOf(false)}
+    var integrity by remember{mutableStateOf<Boolean?>(null)}
     var stamp by remember{mutableIntStateOf(0)}
     var pdf by remember{mutableStateOf<File?>(null)}
     var incomingPdf by remember{mutableStateOf<File?>(null)}
@@ -75,7 +76,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
     suspend fun refresh(){listing=withContext(Dispatchers.IO){store.list()}}
     suspend fun open(id:String){
         val s=withContext(Dispatchers.IO){store.open(id)}
-        closeCurrent();slot=id;session=s;stamp++
+        closeCurrent();slot=id;session=s;integrity=true;stamp++
     }
     fun mutate(block:(PortableSession)->Unit){
         val id=slot?:return;val old=session?:return
@@ -85,7 +86,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                 val s=store.open(id)
                 try{block(s);store.save(id,s);s}catch(t:Throwable){s.close();throw t}
             }
-            old.close();session=next;stamp++;pdf=null;incomingPdf=null;refresh()
+            old.close();session=next;integrity=true;stamp++;pdf=null;incomingPdf=null;refresh()
         }
     }
     fun importUri(uri:Uri,password:String?=null){
@@ -106,6 +107,13 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
     val photoLauncher=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
         val item=photoFor;photoFor=null
         if(uri!=null&&item!=null)mutate{s->requireNotNull(ctx.contentResolver.openInputStream(uri)).use{s.addPhoto(item,it)}}
+    }
+    val attachmentLauncher=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
+        if(uri!=null)mutate{s->
+            val name=ctx.contentResolver.query(uri,arrayOf(android.provider.OpenableColumns.DISPLAY_NAME),null,null,null)?.use{c->if(c.moveToFirst())c.getString(0) else null}?.take(255)?.ifBlank{"Attachment"}?:"Attachment"
+            val mime=ctx.contentResolver.getType(uri)?:"application/octet-stream"
+            requireNotNull(ctx.contentResolver.openInputStream(uri)).use{s.addAttachment(name,mime,it)}
+        }
     }
     LaunchedEffect(Unit){
         runWork{
@@ -131,7 +139,11 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
     if(encryptDialog)PasswordDialog(l,true,{encryptDialog=false}){password->
         encryptDialog=false
         runWork{
-            val file=withContext(Dispatchers.IO){store.encryptedCopy(requireNotNull(slot),password)}
+            val file=withContext(Dispatchers.IO){
+                val id=requireNotNull(slot);val s=requireNotNull(session)
+                if(!s.closed&&s.ready){s.shared();store.save(id,s)}
+                store.encryptedCopy(id,password)
+            };stamp++
             val uri=FileProvider.getUriForFile(ctx,ctx.packageName+".files",file)
             ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type=Container.MIME;putExtra(Intent.EXTRA_STREAM,uri);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},l.s(R.string.share)))
         }
@@ -167,7 +179,10 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                     Text("ID: "+s.id,style=MaterialTheme.typography.labelSmall)
                     Text("SHA-256: "+s.hash,style=MaterialTheme.typography.labelSmall)
                     Text(l.s(R.string.exchange_disclaimer),style=MaterialTheme.typography.bodySmall)
-                    TextButton(enabled=!busy,onClick={runWork{withContext(Dispatchers.IO){Container.validate(s)};stamp++}}){Text(l.s(R.string.verify_photo))}
+                    TextButton(enabled=!busy,onClick={runWork{
+                        integrity=try{withContext(Dispatchers.IO){Container.validate(s)};true}catch(_:Exception){false}
+                    }}){Text(l.s(R.string.verify_photo))}
+                    integrity?.let{Text(l.s(if(it)R.string.hash_matches else R.string.hash_mismatch),color=if(it)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)}
                 }
                 item{Text(l.s(R.string.exchange_participants),style=MaterialTheme.typography.titleLarge)}
                 items(s.parties,key={it.id("id")}){p->
@@ -190,7 +205,8 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                     OutlinedButton(enabled=!busy,onClick={runWork{
                         val id=requireNotNull(slot)
                         if(!s.closed&&s.ready){withContext(Dispatchers.IO){s.shared();store.save(id,s)};stamp++}
-                        val uri=FileProvider.getUriForFile(ctx,ctx.packageName+".files",store.saved(id))
+                        val shared=withContext(Dispatchers.IO){store.shareCopy(id)}
+                        val uri=FileProvider.getUriForFile(ctx,ctx.packageName+".files",shared)
                         ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type=Container.MIME;putExtra(Intent.EXTRA_STREAM,uri);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},l.s(R.string.share)))
                     }},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_share))}
                     OutlinedButton(enabled=!busy,onClick={encryptDialog=true},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_encrypted))}
@@ -216,6 +232,20 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                         incomingPdf=withContext(Dispatchers.IO){val dir=File(ctx.filesDir,"reports").apply{mkdirs()};val dest=File(dir,"Received_"+f.name);if(!dest.exists())f.copyTo(dest);dest}
                     }}){Text(l.s(R.string.pdf_report)+" · "+f.name.take(12))}}
                     (pdf?:incomingPdf)?.let{PdfViewer(l,it)}
+                }
+                item{
+                    Text(l.s(R.string.documents),style=MaterialTheme.typography.titleLarge)
+                    s.document.getJSONArray("attachments").objects().forEach{a->
+                        Text(a.optString("name",a.text("path")))
+                        Text("SHA-256: "+a.text("sha256"),style=MaterialTheme.typography.labelSmall)
+                        OutlinedButton(enabled=!busy,onClick={runWork{
+                            val file=withContext(Dispatchers.IO){store.attachmentCopy(s,a)}
+                            val uri=FileProvider.getUriForFile(ctx,ctx.packageName+".files",file)
+                            ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW).apply{setDataAndType(uri,a.optString("mimeType","application/octet-stream"));addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},l.s(R.string.documents)))
+                        }}){Text(l.s(R.string.documents))}
+                    }
+                    if(s.editable)OutlinedButton(enabled=!busy,onClick={attachmentLauncher.launch(arrayOf("*/*"))},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.documents)+" +")}
+                    s.document.getJSONArray("annotations").objects().forEach{a->PortableImage(s.file(a.text("path")),200);Text("SHA-256: "+a.text("sha256"),style=MaterialTheme.typography.labelSmall)}
                 }
                 item{Text(l.s(R.string.exchange_content),style=MaterialTheme.typography.titleLarge);Text(current.inspection.address);Text(l.kind(current.inspection.kind))}
                 current.rooms.forEach{r->

@@ -49,13 +49,13 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
     fun file(path:String):File{require(Container.allowed(path));return File(stage,path)}
     fun contentHash()=Canonical.hash(Canonical.encode(obj("documentId" to id,"revision" to revision,"document" to document,"participants" to participants)))
     fun rehash(){manifest.put("contentSha256",contentHash());manifest.put("title",title)}
-    private fun history(action:String,parent:String?){
-        document.getJSONArray("history").put(obj("id" to newId(),"at" to nowIso(),"action" to action,"parentSha256" to parent))
+    private fun history(action:String,parent:String?,target:String?=null){
+        document.getJSONArray("history").put(obj("id" to newId(),"at" to nowIso(),"action" to action,"parentSha256" to parent,"targetId" to target))
     }
-    private fun advance(action:String){
+    private fun advance(action:String,target:String?=null){
         val previous=hash
         manifest.put("revision",revision+1).put("ready",false).put("sent",false).put("lifecycle","ACTIVE")
-        history(action,previous);rehash()
+        history(action,previous,target);rehash()
     }
     fun addParty(name:String,role:PartyRole,custom:String){
         check(editable);require(name.isNotBlank()&&name.length<=300&&custom.length<=300&& (role!=PartyRole.CUSTOM||custom.isNotBlank()))
@@ -64,12 +64,12 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
     }
     fun removeParty(id:String){
         check(editable);party(id)
-        participants.put("participants",arr(parties.filterNot{it.id("id")==id}));advance("REMOVE_PARTICIPANT")
+        participants.put("participants",arr(parties.filterNot{it.id("id")==id}));advance("REMOVE_PARTICIPANT",id)
     }
     fun editItem(itemId:String,condition:String,comment:String){
         check(editable);fi.vladi.rentpdf.data.Condition.valueOf(condition);require(comment.length<=100000)
         val item=Snapshot.item(document.getJSONObject("inspection"),itemId)
-        item.put("condition",condition).put("comment",comment);advance("EDIT_ITEM")
+        item.put("condition",condition).put("comment",comment);advance("EDIT_ITEM",itemId)
     }
     fun addPhoto(itemId:String,input:InputStream){
         check(editable)
@@ -81,8 +81,24 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
             require(bounds.outWidth in 1..30000&&bounds.outHeight in 1..30000)
             val hash=Canonical.hash(temp);val path="photos/$hash.img";val dest=file(path);dest.parentFile!!.mkdirs()
             if(!dest.exists())temp.copyTo(dest)
-            item.getJSONArray("photos").put(obj("id" to newId(),"path" to path,"sha256" to hash,"addedAt" to nowIso(),"captureMetadata" to null))
-            advance("ADD_PHOTO")
+            val capture=runCatching{androidx.exifinterface.media.ExifInterface(dest.path).let{exif->
+                exif.getAttribute(androidx.exifinterface.media.ExifInterface.TAG_DATETIME_ORIGINAL)?.let{value->listOfNotNull(value,exif.getAttribute(androidx.exifinterface.media.ExifInterface.TAG_OFFSET_TIME_ORIGINAL)).joinToString(" ")}
+            }}.getOrNull()
+            item.getJSONArray("photos").put(obj("id" to newId(),"path" to path,"sha256" to hash,"addedAt" to nowIso(),"captureMetadata" to capture))
+            advance("ADD_PHOTO",itemId)
+        }finally{temp.delete()}
+    }
+    fun addAttachment(name:String,mime:String,input:InputStream){
+        check(editable)
+        require(name.isNotBlank()&&name.length<=255&&mime.length<=200)
+        val temp=File.createTempFile("attachment",".tmp",stage.parentFile!!)
+        try{
+            temp.outputStream().use{Container.copyBounded(input,it,Container.MAX_FILE)}
+            val hash=Canonical.hash(temp);val path="attachments/$hash.bin";val dest=file(path);dest.parentFile!!.mkdirs()
+            if(!dest.exists())temp.copyTo(dest)
+            val attachmentId=newId()
+            document.getJSONArray("attachments").put(obj("id" to attachmentId,"name" to name,"mimeType" to mime,"path" to path,"sha256" to hash))
+            advance("ADD_ATTACHMENT",attachmentId)
         }finally{temp.delete()}
     }
     fun prepare(){check(editable&&parties.isNotEmpty());manifest.put("ready",true)}
@@ -128,6 +144,7 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
             if(!Canonical.encode(it).contentEquals(Canonical.encode(incoming)))throw ExchangeConflict("Conflicting participant decisions")
         }}
         val additions=other.signed.filter{it.id("participantId") !in existing}
+        if(additions.any{incoming->signed.any{it.id("id")==incoming.id("id")}})throw ExchangeConflict("Duplicate decision ID")
         additions.forEach{d->d.nullString("path")?.let{path->val target=file(path);target.parentFile!!.mkdirs()
             if(target.exists())require(Canonical.hash(target)==d.text("sha256")) else other.file(path).copyTo(target)
         }}
