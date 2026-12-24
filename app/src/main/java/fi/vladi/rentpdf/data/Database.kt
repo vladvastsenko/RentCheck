@@ -1,4 +1,4 @@
-package fi.vladi.rentcheck.data
+package fi.vladi.rentpdf.data
 
 import android.content.Context
 import androidx.room.*

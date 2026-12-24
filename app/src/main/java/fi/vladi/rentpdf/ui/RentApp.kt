@@ -1,5 +1,5 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-package fi.vladi.rentcheck.ui
+package fi.vladi.rentpdf.ui
 
 import android.content.ActivityNotFoundException
 import android.graphics.BitmapFactory
@@ -31,10 +31,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fi.vladi.rentcheck.BuildConfig
-import fi.vladi.rentcheck.R
-import fi.vladi.rentcheck.data.*
-import fi.vladi.rentcheck.media.PhotoStore
+import fi.vladi.rentpdf.BuildConfig
+import fi.vladi.rentpdf.R
+import fi.vladi.rentpdf.data.*
+import fi.vladi.rentpdf.media.PhotoStore
 import kotlinx.coroutines.*
 import java.io.File
 import java.text.DateFormat
@@ -70,7 +70,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     if(splash){Surface(color=MaterialTheme.colorScheme.primary,modifier=Modifier.fillMaxSize()){
         Column(verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){
             Icon(Icons.Default.Home,null,Modifier.size(76.dp),tint=MaterialTheme.colorScheme.onPrimary)
-            Text("RentCheck",style=MaterialTheme.typography.headlineLarge,color=MaterialTheme.colorScheme.onPrimary)
+            Text("RentPDF",style=MaterialTheme.typography.headlineLarge,color=MaterialTheme.colorScheme.onPrimary)
             Text(if(settings.name.isBlank())l.s(R.string.welcome)else l.s(R.string.welcome_name,settings.name),color=MaterialTheme.colorScheme.onPrimary)
             Spacer(Modifier.height(20.dp));Text("VLADI Mobile Tools & Vision",color=MaterialTheme.colorScheme.onPrimary)
         }
@@ -79,7 +79,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     val property=properties.find{it.id==propertyId}
     val current=inspections.find{it.id==inspectionId}
     val details by remember(inspectionId){repo.dao.details(inspectionId)}.collectAsStateWithLifecycle(initialValue=null)
-    val title=when(page){"properties"->l.s(R.string.properties);"new"->l.s(R.string.new_check);"property"->property?.name.orEmpty();"history"->l.s(R.string.history);"inspection"->current?.let{l.kind(it.kind)}.orEmpty();"room"->details?.rooms?.find{it.room.id==roomId}?.room?.let{l.room(it.kind,it.name)}.orEmpty();"item"->l.s(R.string.element);"compare","compare_detail"->l.s(R.string.comparison);"settings"->l.s(R.string.settings);"documents"->l.s(R.string.documents);"calendar"->l.s(R.string.calendar);else->"RentCheck"}
+    val title=when(page){"properties"->l.s(R.string.properties);"new"->l.s(R.string.new_check);"property"->property?.name.orEmpty();"history"->l.s(R.string.history);"inspection"->current?.let{l.kind(it.kind)}.orEmpty();"room"->details?.rooms?.find{it.room.id==roomId}?.room?.let{l.room(it.kind,it.name)}.orEmpty();"item"->l.s(R.string.element);"compare","compare_detail"->l.s(R.string.comparison);"settings"->l.s(R.string.settings);"documents"->l.s(R.string.documents);"calendar"->l.s(R.string.calendar);else->"RentPDF"}
     Scaffold(containerColor=MaterialTheme.colorScheme.background,topBar={
         TopAppBar(title={Text(title)},navigationIcon={if(page!="home")IconButton(onClick={if(!busy)back()}){Icon(Icons.AutoMirrored.Filled.ArrowBack,l.s(R.string.back))}},actions={
             if(BuildConfig.DEBUG)Text("DEV",color=Color(0xFFBD8B25),modifier=Modifier.padding(end=16.dp))
@@ -302,7 +302,7 @@ private val ItemSaver=androidx.compose.runtime.saveable.listSaver<Item,String>(s
         Choice(l.s(R.string.pdf_language),listOf("system","en","fi","ru"),value.pdfLanguage,{languageLabel(l,it)}){value=value.copy(pdfLanguage=it)}
         Button(onClick={save(value)},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.save))}
         if(BuildConfig.DEBUG)Text(l.s(R.string.dev_mode),color=MaterialTheme.colorScheme.primary)
-        Text("RentCheck ${BuildConfig.VERSION_NAME}");Text("VLADI Mobile Tools & Vision · vladi.fi")
+        Text("RentPDF ${BuildConfig.VERSION_NAME}");Text("VLADI Mobile Tools & Vision · vladi.fi")
     }
 }
 private fun languageLabel(l:Labels,id:String)=when(id){"en"->"English";"fi"->"Suomi";"ru"->"Русский";else->l.s(R.string.system)}

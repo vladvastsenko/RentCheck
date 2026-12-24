@@ -1,4 +1,4 @@
-package fi.vladi.rentcheck.data
+package fi.vladi.rentpdf.data
 
 import androidx.room.*
 import java.util.UUID

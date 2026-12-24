@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">RentCheck</string>
+    <string name="app_name">RentPDF</string>
     <string name="welcome">Добро пожаловать</string>
     <string name="welcome_name">Добро пожаловать, %1$s</string>
     <string name="home_intro">Проверка и передача недвижимости</string>

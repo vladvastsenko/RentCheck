@@ -1,10 +1,10 @@
-package fi.vladi.rentcheck.ui
+package fi.vladi.rentpdf.ui
 
 import android.content.Context
 import android.content.res.Configuration
 import java.util.Locale
-import fi.vladi.rentcheck.R
-import fi.vladi.rentcheck.data.*
+import fi.vladi.rentpdf.R
+import fi.vladi.rentpdf.data.*
 
 fun localizedContext(context:Context,language:String):Context {
     if(language=="system") return context

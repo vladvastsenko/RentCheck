@@ -1,4 +1,4 @@
-package fi.vladi.rentcheck.media
+package fi.vladi.rentpdf.media
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -7,8 +7,8 @@ import android.graphics.Matrix
 import android.net.Uri
 import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
-import fi.vladi.rentcheck.data.Photo
-import fi.vladi.rentcheck.data.newId
+import fi.vladi.rentpdf.data.Photo
+import fi.vladi.rentpdf.data.newId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File

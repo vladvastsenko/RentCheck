@@ -1,8 +1,8 @@
-package fi.vladi.rentcheck
+package fi.vladi.rentpdf
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import fi.vladi.rentcheck.data.*
+import fi.vladi.rentpdf.data.*
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test

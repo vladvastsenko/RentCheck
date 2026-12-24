@@ -1,4 +1,4 @@
-name: RentCheck Android instrumentation
+name: RentPDF Android instrumentation
 on:
   push:
     branches: [main]
@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: rentcheck-device-${{ github.ref }}
+  group: rentpdf-device-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   instrumentation:
@@ -48,7 +48,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           emulator-boot-timeout: 1800
-          script: gradle --no-daemon :app:connectedDebugAndroidTest
+          script: ./gradlew --no-daemon :app:connectedDebugAndroidTest
       - uses: actions/upload-artifact@v4
         if: always()
         with:

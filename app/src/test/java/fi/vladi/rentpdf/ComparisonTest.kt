@@ -1,5 +1,5 @@
-package fi.vladi.rentcheck
-import fi.vladi.rentcheck.data.*
+package fi.vladi.rentpdf
+import fi.vladi.rentpdf.data.*
 import org.junit.Assert.*
 import org.junit.Test
 
