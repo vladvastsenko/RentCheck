@@ -1,6 +1,8 @@
 package fi.vladi.rentpdf
 
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -31,7 +33,20 @@ class InspectionNavigationTest {
         if(scroll)ui.onNodeWithTag(tag).performScrollTo()
         tap(tag)
         waitFor("calendar-picker")
-        ui.onNode(hasText(day.toString()) and hasClickAction()).assertIsEnabled().performClick()
+        // Material DatePicker hides the day text from merged accessibility semantics
+        // and exposes the full localized date as its content description instead.
+        val number=Regex("(?<![0-9])"+day+"(?![0-9])")
+        val dateDescription=SemanticsMatcher("calendar date with day "+day){node->
+            node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any{number.containsMatchIn(it)}
+        }
+        val matcher=hasClickAction() and (hasText(day.toString()) or dateDescription) and hasAnyAncestor(hasTestTag("calendar-picker"))
+        try{
+            ui.waitUntil(timeoutMillis=10000){runCatching{ui.onAllNodes(matcher).fetchSemanticsNodes().size==1}.getOrDefault(false)}
+            ui.onNode(matcher).performScrollTo().assertIsEnabled().performClick()
+        }catch(e:Throwable){
+            ui.onNodeWithTag("calendar-picker",useUnmergedTree=true).printToLog("CalendarSemantics")
+            throw e
+        }
         ui.onNodeWithTag("calendar-confirm").performScrollTo()
         tap("calendar-confirm")
     }
