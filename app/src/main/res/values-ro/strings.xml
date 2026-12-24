@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Distribuie copie criptată</string>
     <string name="exchange_password">Parolă</string>
     <string name="exchange_password_hint">Folosește cel puțin 8 caractere. Transmite parola separat. Limita copiei criptate este 64 MiB.</string>
+    <string name="mark_edit">Marchează fotografia</string>
+    <string name="mark_arrow">Săgeată</string>
+    <string name="mark_circle">Cerc / oval</string>
+    <string name="mark_rectangle">Dreptunghi</string>
+    <string name="mark_pen">Desen liber</string>
+    <string name="mark_text">Text</string>
+    <string name="mark_undo">Anulează</string>
+    <string name="mark_clear">Șterge marcajele</string>
+    <string name="mark_original">Original</string>
+    <string name="mark_annotated">Fotografie adnotată</string>
+    <string name="mark_zoom">Deschide / mărește fotografia</string>
+    <string name="mark_drag">Trage pentru a plasa un marcaj.</string>
+    <string name="mark_tap">Introdu textul, apoi atinge fotografia.</string>
+    <string name="mark_original_notice">Originalul rămâne neschimbat. Marcajele se salvează ca imagine separată.</string>
 </resources>

@@ -20,7 +20,7 @@ data class PdfOptions(val language:String="system",val second:String="",val pape
 data class PdfParty(val role:String,val name:String,val signedAt:String?,val acknowledged:Boolean,val png:File?)
 data class SigningAppendix(val documentId:String,val revision:Int,val hash:String,val parties:List<PdfParty>,val attachments:List<String> = emptyList())
 object ReportPdf {
-    suspend fun generate(context:Context, after:InspectionDetails,before:InspectionDetails?,options:PdfOptions,store:PhotoStore):File=generate(context,after,before,options,{p->store.file(p.preview)},null)
+    suspend fun generate(context:Context, after:InspectionDetails,before:InspectionDetails?,options:PdfOptions,store:PhotoStore):File=generate(context,after,before,options,{p->store.file(p.displayFile)},null)
     suspend fun generate(context:Context,after:InspectionDetails,before:InspectionDetails?,options:PdfOptions,photoFile:(Photo)->File,appendix:SigningAppendix?):File=withContext(Dispatchers.IO){
         require(!options.comparison || (before!=null && after.inspection.baselineId==before.inspection.id))
         require(options.photosPerPage in listOf(2,4,6,9,12))
@@ -60,9 +60,10 @@ object ReportPdf {
                     val left=r.before?.photos.orEmpty();val right=r.after?.photos.orEmpty()
                     if(left.isNotEmpty()||right.isNotEmpty()){
                         writer.paragraph(label(R.string.hash_notice),9f)
+                        if((left+right).any{it.annotation!=null})writer.paragraph("* "+label(R.string.mark_annotated)+" · "+label(R.string.mark_original_notice),9f)
                         listOf(label(R.string.before) to left,label(R.string.after) to right).forEach{(side,photos)->photos.forEachIndexed{i,p->writer.paragraph("$side ${i+1}: "+photoCaption(a,b,p),8f)}}
                         (0 until maxOf(left.size,right.size)).chunked((options.photosPerPage/2).coerceAtLeast(1)).forEach{indices->
-                            writer.photoPage(indices.flatMap{i->listOf(left.getOrNull(i) to (label(R.string.before)+" ${i+1}"),right.getOrNull(i) to (label(R.string.after)+" ${i+1}"))},2,options.photosPerPage/2,photoFile)
+                            writer.photoPage(indices.flatMap{i->listOf(left.getOrNull(i) to (label(R.string.before)+" ${i+1}"+if(left.getOrNull(i)?.annotation!=null)" *" else ""),right.getOrNull(i) to (label(R.string.after)+" ${i+1}"+if(right.getOrNull(i)?.annotation!=null)" *" else ""))},2,options.photosPerPage/2,photoFile)
                         }
                     }
                 }
@@ -84,9 +85,10 @@ object ReportPdf {
                         writeItemNotes(writer,entry.item){id,args->label(id,*args)}
                         if(entry.photos.isNotEmpty()){
                             writer.paragraph(label(R.string.hash_notice),9f)
+                            if(entry.photos.any{it.annotation!=null})writer.paragraph("* "+label(R.string.mark_annotated)+" · "+label(R.string.mark_original_notice),9f)
                             entry.photos.forEachIndexed{i,p->writer.paragraph("${label(R.string.photos)} ${i+1}: "+photoCaption(a,b,p),8f)}
                             val columns=if(options.photosPerPage in listOf(9,12))3 else 2
-                            entry.photos.mapIndexed{i,p->p to (label(R.string.photos)+" ${i+1}")}.chunked(options.photosPerPage).forEach{group->writer.photoPage(group,columns,(options.photosPerPage+columns-1)/columns,photoFile)}
+                            entry.photos.mapIndexed{i,p->p to (label(R.string.photos)+" ${i+1}"+if(p.annotation!=null)" *" else "")}.chunked(options.photosPerPage).forEach{group->writer.photoPage(group,columns,(options.photosPerPage+columns-1)/columns,photoFile)}
                         }
                     }
                 }
@@ -139,7 +141,7 @@ object ReportPdf {
     }
     private fun photoCaption(l:Labels,b:Labels?,p:Photo):String{
         fun label(id:Int)=listOfNotNull(l.s(id),b?.s(id)).distinct().joinToString(" / ")
-        return listOfNotNull(label(R.string.added_date)+": "+l.date(p.createdAt),p.capturedAt?.let{label(R.string.capture_date)+": "+it},p.sha256.takeIf{it.isNotBlank()}?.let{"SHA-256: "+it}).joinToString(" · ")
+        return listOfNotNull(label(R.string.added_date)+": "+l.date(p.createdAt),p.capturedAt?.let{label(R.string.capture_date)+": "+it},p.sha256.takeIf{it.isNotBlank()}?.let{label(R.string.mark_original)+" SHA-256: "+it},p.annotationSha256.takeIf{it.isNotBlank()}?.let{label(R.string.mark_annotated)+" SHA-256: "+it}).joinToString(" · ")
     }
     private class Writer(val doc:PdfDocument,val width:Int,val height:Int){
         private val margin=34f

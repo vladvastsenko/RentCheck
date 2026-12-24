@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Надіслати зашифровану копію</string>
     <string name="exchange_password">Пароль</string>
     <string name="exchange_password_hint">Використайте щонайменше 8 символів. Передайте пароль окремо. Розмір зашифрованої копії обмежено 64 МіБ.</string>
+    <string name="mark_edit">Позначити пошкодження</string>
+    <string name="mark_arrow">Стрілка</string>
+    <string name="mark_circle">Коло / овал</string>
+    <string name="mark_rectangle">Прямокутник</string>
+    <string name="mark_pen">Довільна лінія</string>
+    <string name="mark_text">Текст</string>
+    <string name="mark_undo">Скасувати</string>
+    <string name="mark_clear">Очистити позначки</string>
+    <string name="mark_original">Оригінал</string>
+    <string name="mark_annotated">Фото з позначками</string>
+    <string name="mark_zoom">Відкрити / збільшити фото</string>
+    <string name="mark_drag">Проведіть пальцем, щоб поставити позначку.</string>
+    <string name="mark_tap">Введіть текст і торкніться фотографії.</string>
+    <string name="mark_original_notice">Оригінал не змінюється. Позначки зберігаються окремим зображенням.</string>
 </resources>

@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Jaa salattu kopio</string>
     <string name="exchange_password">Salasana</string>
     <string name="exchange_password_hint">Käytä vähintään 8 merkkiä. Jaa salasana erikseen. Salatun kopion enimmäiskoko on 64 MiB.</string>
+    <string name="mark_edit">Merkitse kuva</string>
+    <string name="mark_arrow">Nuoli</string>
+    <string name="mark_circle">Ympyrä / soikio</string>
+    <string name="mark_rectangle">Suorakulmio</string>
+    <string name="mark_pen">Vapaapiirto</string>
+    <string name="mark_text">Teksti</string>
+    <string name="mark_undo">Kumoa</string>
+    <string name="mark_clear">Poista merkinnät</string>
+    <string name="mark_original">Alkuperäinen</string>
+    <string name="mark_annotated">Merkitty kuva</string>
+    <string name="mark_zoom">Avaa kuva / zoomaa</string>
+    <string name="mark_drag">Vedä merkintä paikalleen.</string>
+    <string name="mark_tap">Kirjoita teksti ja napauta kuvaa.</string>
+    <string name="mark_original_notice">Alkuperäinen säilyy muuttumattomana. Merkinnät tallennetaan erillisenä kuvana.</string>
 </resources>

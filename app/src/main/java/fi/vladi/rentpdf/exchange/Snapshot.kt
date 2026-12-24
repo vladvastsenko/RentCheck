@@ -2,13 +2,14 @@ package fi.vladi.rentpdf.exchange
 
 import fi.vladi.rentpdf.data.*
 import fi.vladi.rentpdf.media.PhotoStore
+import fi.vladi.rentpdf.media.MarkCodec
 import org.json.JSONObject
 import java.io.File
 import java.time.Instant
 
 /** Portable field names and identifiers, not a Room export. */
 object Snapshot {
-    fun encode(d:InspectionDetails,store:PhotoStore,stage:File):JSONObject {
+    fun encode(d:InspectionDetails,store:PhotoStore,stage:File,annotations:MutableList<JSONObject>):JSONObject {
         val i=d.inspection
         return obj("id" to i.id,"propertyId" to i.propertyId,"kind" to i.kind,"propertyName" to i.propertyName,
             "address" to i.address,"owner" to i.owner,"tenant" to i.tenant,
@@ -22,6 +23,13 @@ object Snapshot {
                             require(p.sha256.isBlank()||p.sha256==hash){"Original changed"}
                             val path="photos/$hash.img";val dest=File(stage,path);dest.parentFile!!.mkdirs()
                             if(!dest.exists())f.copyTo(dest)
+                            p.annotation?.let{name->
+                                val edited=store.file(name);val digest=Canonical.hash(edited);require(digest==p.annotationSha256)
+                                val marks=MarkCodec.decode(p.marks);require(marks.isNotEmpty())
+                                val aPath="annotations/$digest.img";val asset=File(stage,aPath);asset.parentFile!!.mkdirs()
+                                if(!asset.exists())edited.copyTo(asset)
+                                annotations.add(obj("photoId" to p.id,"sourceSha256" to hash,"path" to aPath,"sha256" to digest,"marks" to MarkCodec.encode(marks)))
+                            }
                             obj("id" to p.id,"path" to path,"sha256" to hash,"addedAt" to Instant.ofEpochMilli(p.createdAt).toString(),"captureMetadata" to p.capturedAt)
                         }))
                 }))
@@ -59,6 +67,12 @@ object Snapshot {
             condition=Condition.valueOf(r.text("condition")).name,note=r.text("note"))}
         require(records.map{it.logicalId}.distinct().size==records.size&&records.map{it.id}.distinct().size==records.size)
         return InspectionDetails(i,rooms,records,emptyList())
+    }
+    fun withAnnotations(d:InspectionDetails,annotations:List<JSONObject>):InspectionDetails {
+        val byPhoto=annotations.filter{it.has("photoId")}.associateBy{it.id("photoId")}
+        return d.copy(rooms=d.rooms.map{r->r.copy(items=r.items.map{entry->entry.copy(photos=entry.photos.map{p->
+            byPhoto[p.id]?.let{a->p.copy(annotation=a.text("path"),annotationSha256=a.text("sha256"),marks=a.getJSONArray("marks").toString())}?:p
+        })})})
     }
     fun item(j:JSONObject,id:String):JSONObject=j.getJSONArray("rooms").objects().flatMap{it.getJSONArray("items").objects()}.single{it.id("id")==id}
 }

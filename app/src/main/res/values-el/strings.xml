@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Κοινοποίηση κρυπτογραφημένου αντιγράφου</string>
     <string name="exchange_password">Κωδικός πρόσβασης</string>
     <string name="exchange_password_hint">Χρησιμοποιήστε τουλάχιστον 8 χαρακτήρες. Μοιραστείτε τον κωδικό χωριστά. Όριο 64 MiB για κρυπτογραφημένα αντίγραφα.</string>
+    <string name="mark_edit">Επισήμανση φωτογραφίας</string>
+    <string name="mark_arrow">Βέλος</string>
+    <string name="mark_circle">Κύκλος / οβάλ</string>
+    <string name="mark_rectangle">Ορθογώνιο</string>
+    <string name="mark_pen">Ελεύθερο σχέδιο</string>
+    <string name="mark_text">Κείμενο</string>
+    <string name="mark_undo">Αναίρεση</string>
+    <string name="mark_clear">Εκκαθάριση σημάνσεων</string>
+    <string name="mark_original">Πρωτότυπο</string>
+    <string name="mark_annotated">Φωτογραφία με σημάνσεις</string>
+    <string name="mark_zoom">Άνοιγμα / μεγέθυνση φωτογραφίας</string>
+    <string name="mark_drag">Σύρετε για να τοποθετήσετε σήμανση.</string>
+    <string name="mark_tap">Εισαγάγετε κείμενο και αγγίξτε τη φωτογραφία.</string>
+    <string name="mark_original_notice">Το πρωτότυπο μένει αμετάβλητο. Οι σημάνσεις αποθηκεύονται σε ξεχωριστή εικόνα.</string>
 </resources>

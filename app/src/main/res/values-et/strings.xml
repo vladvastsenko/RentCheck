@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Jaga krüpteeritud koopiat</string>
     <string name="exchange_password">Parool</string>
     <string name="exchange_password_hint">Kasuta vähemalt 8 märki. Jaga parooli eraldi. Krüpteeritud koopia piirang on 64 MiB.</string>
+    <string name="mark_edit">Märgi fotot</string>
+    <string name="mark_arrow">Nool</string>
+    <string name="mark_circle">Ring / ovaal</string>
+    <string name="mark_rectangle">Ristkülik</string>
+    <string name="mark_pen">Vabakäejoon</string>
+    <string name="mark_text">Tekst</string>
+    <string name="mark_undo">Võta tagasi</string>
+    <string name="mark_clear">Kustuta märgid</string>
+    <string name="mark_original">Originaal</string>
+    <string name="mark_annotated">Märgistatud foto</string>
+    <string name="mark_zoom">Ava foto / suumi</string>
+    <string name="mark_drag">Lohista märgi lisamiseks.</string>
+    <string name="mark_tap">Sisesta tekst ja puuduta fotot.</string>
+    <string name="mark_original_notice">Originaal jääb muutmata. Märgid salvestatakse eraldi pildina.</string>
 </resources>

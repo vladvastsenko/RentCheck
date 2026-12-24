@@ -113,6 +113,7 @@ fun HandoverScreen(l:Labels,d:InspectionDetails,busy:Boolean,save:(HandoverRecor
         TextButton(onClick={scope.launch{verified=store.verify(photo)}}){Text(l.s(R.string.verify_photo))}
         verified?.let{Text(l.s(if(it)R.string.hash_matches else R.string.hash_mismatch))}
     }
+    if(photo.annotationSha256.isNotBlank())Text(l.s(R.string.mark_annotated)+" SHA-256: "+photo.annotationSha256,style=MaterialTheme.typography.labelSmall)
     Text(l.s(R.string.hash_notice),style=MaterialTheme.typography.bodySmall)
 }
 @Composable fun RecordComparison(l:Labels,before:List<HandoverRecord>,after:List<HandoverRecord>){

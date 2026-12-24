@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Partilhar cópia cifrada</string>
     <string name="exchange_password">Palavra-passe</string>
     <string name="exchange_password_hint">Utilize pelo menos 8 caracteres. Partilhe a palavra-passe separadamente. Limite de 64 MiB para cópias cifradas.</string>
+    <string name="mark_edit">Anotar foto</string>
+    <string name="mark_arrow">Seta</string>
+    <string name="mark_circle">Círculo / oval</string>
+    <string name="mark_rectangle">Retângulo</string>
+    <string name="mark_pen">Mão livre</string>
+    <string name="mark_text">Texto</string>
+    <string name="mark_undo">Desfazer</string>
+    <string name="mark_clear">Limpar marcas</string>
+    <string name="mark_original">Original</string>
+    <string name="mark_annotated">Foto anotada</string>
+    <string name="mark_zoom">Abrir foto / ampliar</string>
+    <string name="mark_drag">Arraste para colocar uma marca.</string>
+    <string name="mark_tap">Introduza texto e toque na foto.</string>
+    <string name="mark_original_notice">O original não muda. As marcas são guardadas numa imagem separada.</string>
 </resources>

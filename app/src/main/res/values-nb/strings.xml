@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Del kryptert kopi</string>
     <string name="exchange_password">Passord</string>
     <string name="exchange_password_hint">Bruk minst 8 tegn. Del passordet separat. Krypterte kopier er begrenset til 64 MiB.</string>
+    <string name="mark_edit">Merk foto</string>
+    <string name="mark_arrow">Pil</string>
+    <string name="mark_circle">Sirkel / oval</string>
+    <string name="mark_rectangle">Rektangel</string>
+    <string name="mark_pen">Frihånd</string>
+    <string name="mark_text">Tekst</string>
+    <string name="mark_undo">Angre</string>
+    <string name="mark_clear">Fjern markeringer</string>
+    <string name="mark_original">Original</string>
+    <string name="mark_annotated">Merket foto</string>
+    <string name="mark_zoom">Åpne foto / zoom</string>
+    <string name="mark_drag">Dra for å plassere en markering.</string>
+    <string name="mark_tap">Skriv tekst og trykk på bildet.</string>
+    <string name="mark_original_notice">Originalen er uendret. Markeringer lagres som et eget bilde.</string>
 </resources>

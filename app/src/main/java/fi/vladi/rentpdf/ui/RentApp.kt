@@ -37,6 +37,7 @@ import fi.vladi.rentpdf.BuildConfig
 import fi.vladi.rentpdf.R
 import fi.vladi.rentpdf.data.*
 import fi.vladi.rentpdf.media.PhotoStore
+import fi.vladi.rentpdf.media.PhotoMark
 import kotlinx.coroutines.*
 import java.io.File
 import java.text.DateFormat
@@ -101,7 +102,12 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
                     "history"->History(l,inspections){inspectionId=it;page="inspection"}
                     "inspection"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->InspectionScreen(l,d,{roomId=it;page="room"},{act{repo.finish(d.inspection.id)}},{page="compare_detail"},{page="handover"},{act{inspectionId=repo.revise(d.inspection.id);page="inspection"}},{page="pdf"},{exchangeSource=d.inspection.id;page="exchange"})}
                     "room"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->d.rooms.find{it.room.id==roomId}?.let{r->RoomScreen(l,r,d.inspection.completedAt!=null,busy,{itemId=it;itemDirty=false;page="item"},{name->act{repo.addItem(r.room.id,name)}},{item,condition->act{repo.update(item.copy(condition=condition))}})}}
-                    "item"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->d.rooms.find{it.room.id==roomId}?.items?.find{it.item.id==itemId}?.let{item->ItemScreen(l,item,d.inspection.completedAt!=null,store,busy,{v->act{repo.update(v)}},{uri->act{val photo=store.importPhoto(item.item.id,uri);try{repo.addPhoto(photo)}catch(e:Throwable){store.discard(photo);throw e}}},{act{val photos=repo.removeItem(item.item);photos.forEach(store::discard);itemDirty=false;page="room"}},{scope.launch{snackbar.showSnackbar(l.s(R.string.failed))}},{itemDirty=it},{p->act{if(repo.removePhoto(p))store.discard(p)}})}}
+                    "item"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->d.rooms.find{it.room.id==roomId}?.items?.find{it.item.id==itemId}?.let{item->ItemScreen(l,item,d.inspection.completedAt!=null,store,busy,{v->act{repo.update(v)}},{uri->act{val photo=store.importPhoto(item.item.id,uri);try{repo.addPhoto(photo)}catch(e:Throwable){store.discard(photo);throw e}}},{act{val photos=repo.removeItem(item.item);photos.forEach(store::discard);item.photos.mapNotNull{it.annotation}.distinct().forEach{if(repo.dao.annotationReferences(it)==0)store.discardAnnotation(it)};itemDirty=false;page="room"}},{scope.launch{snackbar.showSnackbar(l.s(R.string.failed))}},{itemDirty=it},{p->act{if(repo.removePhoto(p))store.discard(p);p.annotation?.let{if(repo.dao.annotationReferences(it)==0)store.discardAnnotation(it)}}},{p,marks->act{
+                        val updated=store.withMarks(p,marks)
+                        val stale=try{repo.savePhotoMarks(p,updated)}
+                        catch(t:Throwable){updated.annotation?.takeIf{it!=p.annotation}?.let(store::discardAnnotation);throw t}
+                        stale?.let(store::discardAnnotation)
+                    }})}}
                     "handover"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->HandoverScreen(l,d,busy,{v->act{repo.saveRecord(v)}},{v->act{repo.removeRecord(v)}},{v->act{repo.sign(v)}},{v->act{repo.removeSignature(v)}})}
                     "pdf"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->PdfScreen(l,settings,d,repo,store)}
                     "compare"->History(l,inspections.filter{it.baselineId!=null}){inspectionId=it;page="compare_detail"}
@@ -256,13 +262,14 @@ private fun statusColor(value:String):Color=when(value){Condition.NEW.name,Condi
         }
     }
 }
-@Composable private fun ItemScreen(l:Labels,entry:ItemPhotos,readOnly:Boolean,store:PhotoStore,busy:Boolean,save:(Item)->Unit,onImport:(Uri)->Unit,remove:()->Unit,error:()->Unit,onDirty:(Boolean)->Unit,deletePhoto:(Photo)->Unit){
+@Composable private fun ItemScreen(l:Labels,entry:ItemPhotos,readOnly:Boolean,store:PhotoStore,busy:Boolean,save:(Item)->Unit,onImport:(Uri)->Unit,remove:()->Unit,error:()->Unit,onDirty:(Boolean)->Unit,deletePhoto:(Photo)->Unit,saveMarks:(Photo,List<PhotoMark>)->Unit){
     val original=entry.item
     var value by rememberSaveable(original.id,original.condition,original.comment,original.damageSize,original.needsRepair,original.repairCost,original.repairDue,original.repairStatus,stateSaver=ItemSaver){mutableStateOf(original)}
     LaunchedEffect(value,original){onDirty(!readOnly&&value!=original)}
     var capturePath by rememberSaveable(original.id){mutableStateOf("")}
     var confirm by remember{mutableStateOf(false)}
     var photoToDelete by remember{mutableStateOf<Photo?>(null)}
+    var editingPhoto by remember{mutableStateOf<Photo?>(null)}
     val gallery=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()){uri->if(uri!=null)onImport(uri)}
     val camera=rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()){ok->
         val file=File(capturePath)
@@ -282,19 +289,24 @@ private fun statusColor(value:String):Color=when(value){Condition.NEW.name,Condi
             item{Button(enabled=!busy&&value!=original,onClick={save(value)},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.save))}}
         }else item{Text(l.condition(original.condition));listOf(original.comment,original.damageSize,original.repairCost,original.repairDue,original.repairStatus).filter{it.isNotBlank()}.forEach{Text(it)}}
         item{Text(l.s(R.string.photos),style=MaterialTheme.typography.titleLarge)}
-        items(entry.photos,key={it.id}){p->Column{PhotoView(store,p);PhotoMetadata(l,store,p);if(!readOnly)TextButton(onClick={photoToDelete=p},enabled=!busy){Text(l.s(R.string.delete_photo))}}}
+        items(entry.photos,key={it.id}){p->Column{PhotoView(l,store,p);PhotoMetadata(l,store,p)
+            if(!readOnly)Row{TextButton(onClick={editingPhoto=p},enabled=!busy){Text(l.s(R.string.mark_edit))};TextButton(onClick={photoToDelete=p},enabled=!busy){Text(l.s(R.string.delete_photo))}}}}
         if(!readOnly){
             item{Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(enabled=!busy,onClick={try{val f=store.cameraFile();capturePath=f.path;camera.launch(store.cameraUri(f))}catch(_:Exception){if(capturePath.isNotEmpty())File(capturePath).delete();capturePath="";error()}},modifier=Modifier.weight(1f)){Text(l.s(R.string.camera))};OutlinedButton(enabled=!busy,onClick={gallery.launch("image/*")},modifier=Modifier.weight(1f)){Text(l.s(R.string.gallery))}}}
             item{TextButton(onClick={confirm=true},enabled=!busy){Text(l.s(R.string.delete),color=MaterialTheme.colorScheme.error)}}
         }
     }
+    editingPhoto?.let{p->PhotoEditor(l,store.file(p.original),p.marks,{editingPhoto=null}){marks->editingPhoto=null;saveMarks(p,marks)}}
     photoToDelete?.let{p->Confirm(l,l.s(R.string.delete_photo_warning)){yes->photoToDelete=null;if(yes)deletePhoto(p)}}
     if(confirm)Confirm(l,l.s(R.string.delete_element)){yes->confirm=false;if(yes)remove()}
 }
 private val ItemSaver=androidx.compose.runtime.saveable.listSaver<Item,String>(save={listOf(it.id,it.roomId,it.logicalId,it.kind,it.name,it.condition,it.comment,it.damageSize,it.needsRepair.toString(),it.repairCost,it.repairDue,it.repairStatus)},restore={Item(it[0],it[1],it[2],it[3],it[4],it[5],it[6],it[7],it[8].toBoolean(),it[9],it[10],it[11])})
-@Composable private fun PhotoView(store:PhotoStore,photo:Photo){
-    val bitmap by produceState<android.graphics.Bitmap?>(null,photo.preview){value=withContext(Dispatchers.IO){runCatching{BitmapFactory.decodeFile(store.file(photo.preview).path,BitmapFactory.Options().apply{inSampleSize=2})}.getOrNull()}}
-    bitmap?.let{Image(it.asImageBitmap(),null,Modifier.fillMaxWidth().heightIn(max=240.dp),contentScale=ContentScale.Fit)}
+@Composable private fun PhotoView(l:Labels,store:PhotoStore,photo:Photo){
+    var zoom by remember(photo.id){mutableStateOf(false)}
+    val bitmap by produceState<android.graphics.Bitmap?>(null,photo.displayFile){value=withContext(Dispatchers.IO){runCatching{BitmapFactory.decodeFile(store.file(photo.displayFile).path,BitmapFactory.Options().apply{inSampleSize=2})}.getOrNull()}}
+    bitmap?.let{Image(it.asImageBitmap(),l.s(R.string.mark_zoom),Modifier.fillMaxWidth().heightIn(max=240.dp).clickable{zoom=true},contentScale=ContentScale.Fit)}
+    if(photo.annotation!=null)Text(l.s(R.string.mark_annotated),style=MaterialTheme.typography.labelSmall)
+    if(zoom)PhotoZoom(l,store.file(photo.original),photo.annotation?.let(store::file)){zoom=false}
 }
 @Composable private fun CompareScreen(l:Labels,repo:Repository,after:InspectionDetails,store:PhotoStore){
     val baseline=after.inspection.baselineId?:return
@@ -306,7 +318,7 @@ private val ItemSaver=androidx.compose.runtime.saveable.listSaver<Item,String>(s
         items(rows){r->Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
             Text(l.room(r.room.kind,r.room.name)+" · "+l.element((r.after?:r.before)!!.item),style=MaterialTheme.typography.titleMedium)
             Text(l.change(r.change),color=MaterialTheme.colorScheme.primary)
-            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Column(Modifier.weight(1f)){Text(l.s(R.string.before));r.before?.let{Text(l.condition(it.item.condition));if(it.item.comment.isNotBlank())Text(it.item.comment);it.photos.forEach{p->PhotoView(store,p)}}};Column(Modifier.weight(1f)){Text(l.s(R.string.after));r.after?.let{Text(l.condition(it.item.condition));if(it.item.comment.isNotBlank())Text(it.item.comment);it.photos.forEach{p->PhotoView(store,p)}}}}
+            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Column(Modifier.weight(1f)){Text(l.s(R.string.before));r.before?.let{Text(l.condition(it.item.condition));if(it.item.comment.isNotBlank())Text(it.item.comment);it.photos.forEach{p->PhotoView(l,store,p)}}};Column(Modifier.weight(1f)){Text(l.s(R.string.after));r.after?.let{Text(l.condition(it.item.condition));if(it.item.comment.isNotBlank())Text(it.item.comment);it.photos.forEach{p->PhotoView(l,store,p)}}}}
         }}}
     }
 }

@@ -18,7 +18,7 @@ class PhotoStore(private val context:Context) {
     private val directory get()=File(context.filesDir,"photos").apply{check(isDirectory || mkdirs())}
     fun cameraFile():File=File(context.cacheDir,"camera-captures").apply{check(isDirectory || mkdirs())}.let{File(it,"capture-${newId()}.jpg").apply{check(createNewFile())}}
     fun cameraUri(file:File):Uri=FileProvider.getUriForFile(context,context.packageName+".files",file)
-    fun file(name:String):File { require(name.matches(Regex("[0-9a-f-]{36}-(original|preview)\\.(img|jpg)")));return File(directory,name) }
+    fun file(name:String):File { require(name.matches(Regex("[0-9a-f-]{36}-(original|preview|annotation)\\.(img|jpg|png)")));return File(directory,name) }
     suspend fun importPhoto(itemId:String,uri:Uri):Photo=withContext(Dispatchers.IO){
         val id=newId();val original=file("$id-original.img");val preview=file("$id-preview.jpg")
         try {
@@ -63,5 +63,18 @@ class PhotoStore(private val context:Context) {
             ?:exif.getAttribute(ExifInterface.TAG_DATETIME)
     }.getOrNull()
     suspend fun verify(photo:Photo):Boolean=withContext(Dispatchers.IO){photo.sha256.isNotBlank()&&runCatching{hash(file(photo.original))==photo.sha256}.getOrDefault(false)}
+    suspend fun withMarks(photo:Photo,marks:List<PhotoMark>):Photo=withContext(Dispatchers.IO){
+        MarkCodec.validate(marks)
+        val original=file(photo.original)
+        require(original.isFile&&(photo.sha256.isBlank()||hash(original)==photo.sha256))
+        if(marks.isEmpty())return@withContext photo.copy(annotation=null,annotationSha256="",marks="")
+        val target=file(newId()+"-annotation.png")
+        try{
+            MarkRenderer.render(original,marks,target)
+            photo.copy(annotation=target.name,annotationSha256=hash(target),marks=MarkCodec.encode(marks).toString())
+        }catch(t:Throwable){target.delete();throw t}
+    }
+    fun discardAnnotation(name:String){require(name.endsWith("-annotation.png"));file(name).delete()}
     fun discard(photo:Photo){file(photo.original).delete();file(photo.preview).delete()}
+
 }

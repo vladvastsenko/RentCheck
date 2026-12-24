@@ -7,6 +7,9 @@ import android.graphics.Color
 import android.graphics.Paint
 import fi.vladi.rentpdf.data.Point
 import fi.vladi.rentpdf.data.newId
+import fi.vladi.rentpdf.media.MarkCodec
+import fi.vladi.rentpdf.media.MarkRenderer
+import fi.vladi.rentpdf.media.PhotoMark
 import org.json.JSONObject
 import java.io.File
 import java.io.InputStream
@@ -31,8 +34,9 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
     val ready get()=manifest.getBoolean("ready")
     val closed get()=manifest.text("lifecycle")!="ACTIVE"
     val editable get()=!ready&&signed.isEmpty()&&!closed
-    val current get()=Snapshot.decode(document.getJSONObject("inspection"),baseline?.inspection?.id,revision)
-    val baseline get()=document.optJSONObject("baseline")?.let{Snapshot.decode(it)}
+    val annotations get()=document.getJSONArray("annotations").objects()
+    val current get()=Snapshot.withAnnotations(Snapshot.decode(document.getJSONObject("inspection"),document.optJSONObject("baseline")?.id("id"),revision),annotations)
+    val baseline get()=document.optJSONObject("baseline")?.let{Snapshot.withAnnotations(Snapshot.decode(it),annotations)}
     val title get()=document.getJSONObject("inspection").text("propertyName")
     val status get()=when{
         manifest.text("lifecycle")=="ARCHIVED"->DocumentStatus.ARCHIVED
@@ -87,6 +91,27 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
             item.getJSONArray("photos").put(obj("id" to newId(),"path" to path,"sha256" to hash,"addedAt" to nowIso(),"captureMetadata" to capture))
             advance("ADD_PHOTO",itemId)
         }finally{temp.delete()}
+    }
+    fun annotatePhoto(photoId:String,marks:List<PhotoMark>){
+        check(editable);MarkCodec.validate(marks)
+        // Never allow editing the baseline evidence, only the present inspection.
+        val photo=current.rooms.flatMap{it.items}.flatMap{it.photos}.single{it.id==photoId}
+        val original=file(photo.original);require(Canonical.hash(original)==photo.sha256)
+        val old=annotations.filter{it.optString("photoId")==photoId}
+        val remaining=annotations.filterNot{it.optString("photoId")==photoId}.toMutableList()
+        if(marks.isNotEmpty()){
+            val temp=File.createTempFile("annotation",".png",stage.parentFile!!)
+            try{
+                MarkRenderer.render(original,marks,temp)
+                val digest=Canonical.hash(temp);val path="annotations/$digest.img";val target=file(path);target.parentFile!!.mkdirs()
+                if(!target.exists())temp.copyTo(target)
+                remaining.add(obj("photoId" to photoId,"sourceSha256" to photo.sha256,"path" to path,"sha256" to digest,"marks" to MarkCodec.encode(marks)))
+            }finally{temp.delete()}
+        }
+        document.put("annotations",arr(remaining))
+        val stillReferenced=remaining.map{it.text("path")}.toSet()
+        old.map{it.text("path")}.distinct().filterNot{it in stillReferenced}.forEach{file(it).delete()}
+        advance("ANNOTATE_PHOTO",photoId)
     }
     fun addAttachment(name:String,mime:String,input:InputStream){
         check(editable)
@@ -231,6 +256,17 @@ object Container {
         val refs=mutableSetOf<String>();val assetHashes=mutableMapOf<String,String>()
         fun verified(path:String,hash:String){val f=s.file(path);require(f.isFile&&assetHashes.getOrPut(path){Canonical.hash(f)}==hash)}
         val after=s.current;val before=s.baseline
+        val allPhotos=listOfNotNull(after,before).flatMap{it.rooms}.flatMap{it.items}.flatMap{it.photos}
+        val linked=s.annotations.filter{it.has("photoId")}
+        require(linked.map{it.id("photoId")}.distinct().size==linked.size)
+        linked.forEach{a->
+            val photo=allPhotos.single{it.id==a.id("photoId")}
+            require(a.text("sourceSha256")==photo.sha256)
+            require(MarkCodec.decode(a.getJSONArray("marks")).isNotEmpty())
+            val f=s.file(a.text("path"));val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
+            BitmapFactory.decodeFile(f.path,bounds)
+            require(bounds.outMimeType=="image/png"&&bounds.outWidth in 1..2400&&bounds.outHeight in 1..2400)
+        }
         require(before==null||before.inspection.propertyId==after.inspection.propertyId)
         listOfNotNull(after,before).flatMap{it.rooms}.flatMap{it.items}.flatMap{it.photos}.forEach{p->
             refs.add(p.original);verified(p.original,p.sha256)

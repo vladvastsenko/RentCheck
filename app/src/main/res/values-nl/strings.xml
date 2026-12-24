@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Versleutelde kopie delen</string>
     <string name="exchange_password">Wachtwoord</string>
     <string name="exchange_password_hint">Gebruik minimaal 8 tekens. Deel het wachtwoord apart. Versleutelde kopieën zijn beperkt tot 64 MiB.</string>
+    <string name="mark_edit">Foto markeren</string>
+    <string name="mark_arrow">Pijl</string>
+    <string name="mark_circle">Cirkel / ovaal</string>
+    <string name="mark_rectangle">Rechthoek</string>
+    <string name="mark_pen">Vrij tekenen</string>
+    <string name="mark_text">Tekst</string>
+    <string name="mark_undo">Ongedaan maken</string>
+    <string name="mark_clear">Markeringen wissen</string>
+    <string name="mark_original">Origineel</string>
+    <string name="mark_annotated">Gemarkeerde foto</string>
+    <string name="mark_zoom">Foto openen / zoomen</string>
+    <string name="mark_drag">Sleep om een markering te plaatsen.</string>
+    <string name="mark_tap">Voer tekst in en tik op de foto.</string>
+    <string name="mark_original_notice">Het origineel blijft ongewijzigd. Markeringen worden als aparte afbeelding opgeslagen.</string>
 </resources>

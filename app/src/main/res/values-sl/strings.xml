@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Deli šifrirano kopijo</string>
     <string name="exchange_password">Geslo</string>
     <string name="exchange_password_hint">Uporabite vsaj 8 znakov. Geslo delite ločeno. Šifrirane kopije so omejene na 64 MiB.</string>
+    <string name="mark_edit">Označi fotografijo</string>
+    <string name="mark_arrow">Puščica</string>
+    <string name="mark_circle">Krog / oval</string>
+    <string name="mark_rectangle">Pravokotnik</string>
+    <string name="mark_pen">Prostoročno risanje</string>
+    <string name="mark_text">Besedilo</string>
+    <string name="mark_undo">Razveljavi</string>
+    <string name="mark_clear">Počisti oznake</string>
+    <string name="mark_original">Izvirnik</string>
+    <string name="mark_annotated">Označena fotografija</string>
+    <string name="mark_zoom">Odpri / povečaj fotografijo</string>
+    <string name="mark_drag">Povlecite za postavitev oznake.</string>
+    <string name="mark_tap">Vnesite besedilo in tapnite fotografijo.</string>
+    <string name="mark_original_notice">Izvirnik ostane nespremenjen. Oznake se shranijo kot ločena slika.</string>
 </resources>

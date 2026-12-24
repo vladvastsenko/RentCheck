@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Споделяне на шифровано копие</string>
     <string name="exchange_password">Парола</string>
     <string name="exchange_password_hint">Използвайте поне 8 символа. Предайте паролата отделно. Ограничението е 64 MiB за шифровани копия.</string>
+    <string name="mark_edit">Маркиране на снимка</string>
+    <string name="mark_arrow">Стрелка</string>
+    <string name="mark_circle">Кръг / овал</string>
+    <string name="mark_rectangle">Правоъгълник</string>
+    <string name="mark_pen">Свободна линия</string>
+    <string name="mark_text">Текст</string>
+    <string name="mark_undo">Отмени</string>
+    <string name="mark_clear">Изчисти отметките</string>
+    <string name="mark_original">Оригинал</string>
+    <string name="mark_annotated">Снимка с отметки</string>
+    <string name="mark_zoom">Отвори / увеличи снимка</string>
+    <string name="mark_drag">Плъзнете, за да поставите отметка.</string>
+    <string name="mark_tap">Въведете текст, после докоснете снимката.</string>
+    <string name="mark_original_notice">Оригиналът остава непроменен. Отметките се запазват като отделно изображение.</string>
 </resources>

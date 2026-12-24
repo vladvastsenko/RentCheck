@@ -53,7 +53,7 @@ class ReportFlowTest {
             db.execSQL("INSERT INTO properties (id,name,address,type,area,owner,tenant,contact,leaseStart,leaseEnd,deposit,currency) VALUES ('old','Old home','','','','','','','','','','EUR')")
             db.version=1
         }
-        val db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).addMigrations(RentDatabase.MIGRATION_1_2).build()
+        val db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).addMigrations(RentDatabase.MIGRATION_1_2,RentDatabase.MIGRATION_2_3).build()
         try{
             assertEquals("Old home",db.dao().property("old")!!.name)
             db.dao().saveRoom(RoomSpec(propertyId="old",kind="KITCHEN"))

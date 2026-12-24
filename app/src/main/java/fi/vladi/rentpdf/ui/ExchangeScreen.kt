@@ -9,6 +9,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -30,6 +31,7 @@ import fi.vladi.rentpdf.R
 import fi.vladi.rentpdf.data.*
 import fi.vladi.rentpdf.exchange.*
 import fi.vladi.rentpdf.media.PhotoStore
+import fi.vladi.rentpdf.media.MarkRenderer
 import fi.vladi.rentpdf.pdf.PdfOptions
 import kotlinx.coroutines.*
 import org.json.JSONObject
@@ -165,6 +167,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
             var signing by remember{mutableStateOf<String?>(null)}
             var rejecting by remember{mutableStateOf<String?>(null)}
             var editing by remember{mutableStateOf<Item?>(null)}
+            var editingPhoto by remember{mutableStateOf<Photo?>(null)}
             var confirmation by remember{mutableStateOf<String?>(null)}
             val current=s.current
             val signedCount=s.signed.count{it.text("decision")=="SIGN"}
@@ -245,7 +248,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                         }}){Text(l.s(R.string.documents))}
                     }
                     if(s.editable)OutlinedButton(enabled=!busy,onClick={attachmentLauncher.launch(arrayOf("*/*"))},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.documents)+" +")}
-                    s.document.getJSONArray("annotations").objects().forEach{a->PortableImage(s.file(a.text("path")),200);Text("SHA-256: "+a.text("sha256"),style=MaterialTheme.typography.labelSmall)}
+                    s.document.getJSONArray("annotations").objects().filterNot{it.has("photoId")}.forEach{a->PortableImage(s.file(a.text("path")),200);Text("SHA-256: "+a.text("sha256"),style=MaterialTheme.typography.labelSmall)}
                 }
                 item{Text(l.s(R.string.exchange_content),style=MaterialTheme.typography.titleLarge);Text(current.inspection.address);Text(l.kind(current.inspection.kind))}
                 current.rooms.forEach{r->
@@ -255,7 +258,9 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                             Text(l.element(entry.item)+" · "+l.condition(entry.item.condition))
                             listOf(entry.item.comment,entry.item.damageSize,entry.item.repairCost,entry.item.repairDue,entry.item.repairStatus).filter{it.isNotBlank()}.forEach{Text(it)}
                             if(entry.item.needsRepair)Text(l.s(R.string.repair_needed))
-                            entry.photos.forEach{p->PortableImage(s.file(p.original),200);Text("SHA-256: "+p.sha256,style=MaterialTheme.typography.labelSmall)}
+                            entry.photos.forEach{p->PortablePhoto(l,s,p,200);Text("SHA-256: "+p.sha256,style=MaterialTheme.typography.labelSmall)
+                                if(s.editable)TextButton(enabled=!busy,onClick={editingPhoto=p}){Text(l.s(R.string.mark_edit))}
+                            }
                             if(s.editable){Row{TextButton(enabled=!busy,onClick={editing=entry.item}){Text(l.s(R.string.edit))};TextButton(enabled=!busy,onClick={photoFor=entry.item.id;photoLauncher.launch(arrayOf("image/*"))}){Text(l.s(R.string.photos)+" +")}}}
                         }}
                     }
@@ -267,12 +272,13 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                     items(compare(old,current)){r->
                         Text(l.room(r.room.kind,r.room.name)+" · "+l.element((r.after?:r.before)!!.item)+" · "+l.change(r.change))
                         Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
-                            Column(Modifier.weight(1f)){Text(l.s(R.string.before));r.before?.let{Text(l.condition(it.item.condition));Text(it.item.comment);it.photos.forEach{p->PortableImage(s.file(p.original),130)}}}
-                            Column(Modifier.weight(1f)){Text(l.s(R.string.after));r.after?.let{Text(l.condition(it.item.condition));Text(it.item.comment);it.photos.forEach{p->PortableImage(s.file(p.original),130)}}}
+                            Column(Modifier.weight(1f)){Text(l.s(R.string.before));r.before?.let{Text(l.condition(it.item.condition));Text(it.item.comment);it.photos.forEach{p->PortablePhoto(l,s,p,130)}}}
+                            Column(Modifier.weight(1f)){Text(l.s(R.string.after));r.after?.let{Text(l.condition(it.item.condition));Text(it.item.comment);it.photos.forEach{p->PortablePhoto(l,s,p,130)}}}
                         }
                     }
                 }
             }
+            editingPhoto?.let{p->PhotoEditor(l,s.file(p.original),p.marks,{editingPhoto=null}){marks->editingPhoto=null;mutate{it.annotatePhoto(p.id,marks)}}}
             if(adding)PartyDialog(l,{adding=false}){name,role,custom->adding=false;mutate{it.addParty(name,role,custom)}}
             signing?.let{id->SigningDialog(l,s.party(id),{signing=null}){strokes->signing=null;mutate{it.sign(id,strokes,true)}}}
             rejecting?.let{id->
@@ -295,11 +301,15 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
         }
     }
 }
+@Composable private fun PortablePhoto(l:Labels,s:PortableSession,p:Photo,height:Int){
+    var zoom by remember(p.id){mutableStateOf(false)}
+    Box(Modifier.clickable{zoom=true}){PortableImage(s.file(p.annotation?:p.original),height)}
+    if(p.annotation!=null)Text(l.s(R.string.mark_annotated),style=MaterialTheme.typography.labelSmall)
+    if(zoom)PhotoZoom(l,s.file(p.original),p.annotation?.let(s::file)){zoom=false}
+}
 @Composable private fun PortableImage(file:File,height:Int){
     val bitmap by produceState<Bitmap?>(null,file){value=withContext(Dispatchers.IO){runCatching{
-        val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true};BitmapFactory.decodeFile(file.path,bounds)
-        var sample=1;while(maxOf(bounds.outWidth,bounds.outHeight)/sample>1200)sample*=2
-        BitmapFactory.decodeFile(file.path,BitmapFactory.Options().apply{inSampleSize=sample})
+        MarkRenderer.oriented(file,1200)
     }.getOrNull()}}
     bitmap?.let{Image(it.asImageBitmap(),null,Modifier.fillMaxWidth().height(height.dp))}
 }

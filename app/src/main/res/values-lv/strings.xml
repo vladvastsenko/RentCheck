@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Kopīgot šifrētu kopiju</string>
     <string name="exchange_password">Parole</string>
     <string name="exchange_password_hint">Izmantojiet vismaz 8 rakstzīmes. Kopīgojiet paroli atsevišķi. Šifrētas kopijas ierobežotas līdz 64 MiB.</string>
+    <string name="mark_edit">Atzīmēt foto</string>
+    <string name="mark_arrow">Bultiņa</string>
+    <string name="mark_circle">Aplis / ovāls</string>
+    <string name="mark_rectangle">Taisnstūris</string>
+    <string name="mark_pen">Brīva līnija</string>
+    <string name="mark_text">Teksts</string>
+    <string name="mark_undo">Atsaukt</string>
+    <string name="mark_clear">Notīrīt atzīmes</string>
+    <string name="mark_original">Oriģināls</string>
+    <string name="mark_annotated">Foto ar atzīmēm</string>
+    <string name="mark_zoom">Atvērt foto / tālummaiņa</string>
+    <string name="mark_drag">Velciet, lai pievienotu atzīmi.</string>
+    <string name="mark_tap">Ievadiet tekstu un pieskarieties foto.</string>
+    <string name="mark_original_notice">Oriģināls nemainās. Atzīmes tiek saglabātas atsevišķā attēlā.</string>
 </resources>

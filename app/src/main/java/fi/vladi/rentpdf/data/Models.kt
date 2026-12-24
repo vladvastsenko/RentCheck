@@ -38,7 +38,8 @@ data class Item(
     val repairCost: String = "", val repairDue: String = "", val repairStatus: String = ""
 )
 @Entity(tableName="photos",foreignKeys=[ForeignKey(entity=Item::class,parentColumns=["id"],childColumns=["itemId"],onDelete=ForeignKey.CASCADE)],indices=[Index("itemId")])
-data class Photo(@PrimaryKey val id: String = newId(), val itemId: String, val original: String, val preview: String, val createdAt: Long = System.currentTimeMillis(), @ColumnInfo(defaultValue="''") val sha256: String = "", val capturedAt: String? = null)
+data class Photo(@PrimaryKey val id: String = newId(), val itemId: String, val original: String, val preview: String, val createdAt: Long = System.currentTimeMillis(), @ColumnInfo(defaultValue="''") val sha256: String = "", val capturedAt: String? = null, val annotation: String? = null, @ColumnInfo(defaultValue="''") val annotationSha256: String = "", @ColumnInfo(defaultValue="''") val marks: String = "")
+val Photo.displayFile:String get()=annotation?:preview
 
 enum class RecordKind { KEY, METER, INVENTORY }
 @Entity(tableName="handover",foreignKeys=[ForeignKey(entity=Inspection::class,parentColumns=["id"],childColumns=["inspectionId"],onDelete=ForeignKey.CASCADE)],indices=[Index("inspectionId"),Index(value=["inspectionId","logicalId"],unique=true)])

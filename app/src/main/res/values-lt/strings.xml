@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Bendrinti užšifruotą kopiją</string>
     <string name="exchange_password">Slaptažodis</string>
     <string name="exchange_password_hint">Naudokite bent 8 simbolius. Slaptažodį perduokite atskirai. Užšifruotų kopijų riba – 64 MiB.</string>
+    <string name="mark_edit">Žymėti nuotrauką</string>
+    <string name="mark_arrow">Rodyklė</string>
+    <string name="mark_circle">Apskritimas / ovalas</string>
+    <string name="mark_rectangle">Stačiakampis</string>
+    <string name="mark_pen">Laisva linija</string>
+    <string name="mark_text">Tekstas</string>
+    <string name="mark_undo">Atšaukti</string>
+    <string name="mark_clear">Išvalyti žymas</string>
+    <string name="mark_original">Originalas</string>
+    <string name="mark_annotated">Pažymėta nuotrauka</string>
+    <string name="mark_zoom">Atidaryti / didinti nuotrauką</string>
+    <string name="mark_drag">Vilkite žymai pridėti.</string>
+    <string name="mark_tap">Įveskite tekstą ir palieskite nuotrauką.</string>
+    <string name="mark_original_notice">Originalas nekeičiamas. Žymos išsaugomos atskirame vaizde.</string>
 </resources>

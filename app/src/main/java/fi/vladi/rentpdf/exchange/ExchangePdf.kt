@@ -16,7 +16,7 @@ suspend fun finalPdf(context:Context,s:PortableSession,options:PdfOptions):File 
     },s.document.getJSONArray("attachments").objects().map{a->a.optString("name",a.text("path"))+" · SHA-256: "+a.text("sha256")})
     val current=s.current
     val locked=current.copy(inspection=current.inspection.copy(completedAt=s.signed.maxOf{java.time.Instant.parse(it.text("at")).toEpochMilli()}))
-    val f=ReportPdf.generate(context,locked,s.baseline,options.copy(comparison=s.baseline!=null),{p->s.file(p.original)},appendix)
+    val f=ReportPdf.generate(context,locked,s.baseline,options.copy(comparison=s.baseline!=null),{p->s.file(p.annotation?:p.original)},appendix)
     val dest=s.file("reports/"+Canonical.hash(f)+".pdf");dest.parentFile!!.mkdirs();if(!dest.exists())f.copyTo(dest)
     return f
 }

@@ -50,8 +50,11 @@ class ExchangeStore(context:Context){
         try{
             val m=obj("formatVersion" to 1,"documentId" to newId(),"revision" to 1,"contentSha256" to "",
                 "createdAt" to nowIso(),"title" to after.inspection.propertyName,"ready" to false,"sent" to false,"lifecycle" to "ACTIVE")
-            val document=obj("inspection" to Snapshot.encode(after,photos,root),"baseline" to before?.let{Snapshot.encode(it,photos,root)},
-                "attachments" to arr(emptyList<Any>()),"annotations" to arr(emptyList<Any>()),
+            val annotations=mutableListOf<JSONObject>()
+            val current=Snapshot.encode(after,photos,root,annotations)
+            val baseline=before?.let{Snapshot.encode(it,photos,root,annotations)}
+            val document=obj("inspection" to current,"baseline" to baseline,
+                "attachments" to arr(emptyList<Any>()),"annotations" to arr(annotations),
                 "history" to arr(listOf(obj("id" to newId(),"at" to nowIso(),"action" to "CREATE","parentSha256" to null))))
             val people=mutableListOf<JSONObject>()
             val i=after.inspection

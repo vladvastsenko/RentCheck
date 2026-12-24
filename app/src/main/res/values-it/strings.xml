@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Condividi copia cifrata</string>
     <string name="exchange_password">Password</string>
     <string name="exchange_password_hint">Usa almeno 8 caratteri. Condividi la password separatamente. Limite di 64 MiB per le copie cifrate.</string>
+    <string name="mark_edit">Annota foto</string>
+    <string name="mark_arrow">Freccia</string>
+    <string name="mark_circle">Cerchio / ovale</string>
+    <string name="mark_rectangle">Rettangolo</string>
+    <string name="mark_pen">Mano libera</string>
+    <string name="mark_text">Testo</string>
+    <string name="mark_undo">Annulla</string>
+    <string name="mark_clear">Cancella annotazioni</string>
+    <string name="mark_original">Originale</string>
+    <string name="mark_annotated">Foto annotata</string>
+    <string name="mark_zoom">Apri foto / zoom</string>
+    <string name="mark_drag">Trascina per posizionare un segno.</string>
+    <string name="mark_tap">Inserisci il testo e tocca la foto.</string>
+    <string name="mark_original_notice">L\'originale non cambia. Le annotazioni sono salvate come immagine separata.</string>
 </resources>

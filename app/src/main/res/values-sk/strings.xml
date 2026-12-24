@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Zdieľať šifrovanú kópiu</string>
     <string name="exchange_password">Heslo</string>
     <string name="exchange_password_hint">Použite aspoň 8 znakov. Heslo zdieľajte osobitne. Limit šifrovanej kópie je 64 MiB.</string>
+    <string name="mark_edit">Označiť fotografiu</string>
+    <string name="mark_arrow">Šípka</string>
+    <string name="mark_circle">Kruh / ovál</string>
+    <string name="mark_rectangle">Obdĺžnik</string>
+    <string name="mark_pen">Voľná kresba</string>
+    <string name="mark_text">Text</string>
+    <string name="mark_undo">Vrátiť späť</string>
+    <string name="mark_clear">Vymazať značky</string>
+    <string name="mark_original">Originál</string>
+    <string name="mark_annotated">Označená fotografia</string>
+    <string name="mark_zoom">Otvoriť / priblížiť fotografiu</string>
+    <string name="mark_drag">Potiahnutím umiestnite značku.</string>
+    <string name="mark_tap">Zadajte text a ťuknite na fotografiu.</string>
+    <string name="mark_original_notice">Originál sa nemení. Značky sa ukladajú ako samostatný obrázok.</string>
 </resources>

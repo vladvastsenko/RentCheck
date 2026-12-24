@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Share encrypted copy</string>
     <string name="exchange_password">Password</string>
     <string name="exchange_password_hint">Use at least 8 characters. Share the password separately. Encrypted copies are limited to 64 MiB.</string>
+    <string name="mark_edit">Mark photo</string>
+    <string name="mark_arrow">Arrow</string>
+    <string name="mark_circle">Circle / oval</string>
+    <string name="mark_rectangle">Rectangle</string>
+    <string name="mark_pen">Freehand</string>
+    <string name="mark_text">Text</string>
+    <string name="mark_undo">Undo</string>
+    <string name="mark_clear">Clear marks</string>
+    <string name="mark_original">Original</string>
+    <string name="mark_annotated">Annotated photo</string>
+    <string name="mark_zoom">Open photo / zoom</string>
+    <string name="mark_drag">Drag to place a mark.</string>
+    <string name="mark_tap">Enter text, then tap the photo.</string>
+    <string name="mark_original_notice">The original is unchanged. Marks are saved as a separate image.</string>
 </resources>

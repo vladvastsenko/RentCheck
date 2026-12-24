@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Partager une copie chiffrée</string>
     <string name="exchange_password">Mot de passe</string>
     <string name="exchange_password_hint">Utilisez au moins 8 caractères. Partagez le mot de passe séparément. Limite de 64 Mio pour les copies chiffrées.</string>
+    <string name="mark_edit">Annoter la photo</string>
+    <string name="mark_arrow">Flèche</string>
+    <string name="mark_circle">Cercle / ovale</string>
+    <string name="mark_rectangle">Rectangle</string>
+    <string name="mark_pen">Main levée</string>
+    <string name="mark_text">Texte</string>
+    <string name="mark_undo">Annuler</string>
+    <string name="mark_clear">Effacer les marques</string>
+    <string name="mark_original">Original</string>
+    <string name="mark_annotated">Photo annotée</string>
+    <string name="mark_zoom">Ouvrir / zoomer la photo</string>
+    <string name="mark_drag">Faites glisser pour placer une marque.</string>
+    <string name="mark_tap">Saisissez le texte puis touchez la photo.</string>
+    <string name="mark_original_notice">L\'original reste intact. Les annotations sont enregistrées dans une image séparée.</string>
 </resources>

@@ -31,6 +31,8 @@ interface RentDao {
     @Query("SELECT * FROM photos WHERE id=:id") suspend fun photo(id:String):Photo?
     @Delete suspend fun deletePhoto(value:Photo)
     @Query("SELECT COUNT(*) FROM photos WHERE original=:name") suspend fun photoReferences(name:String):Int
+    @Query("SELECT COUNT(*) FROM photos WHERE annotation=:name") suspend fun annotationReferences(name:String):Int
+    @Query("UPDATE photos SET annotation=:name, annotationSha256=:hash, marks=:marks WHERE id=:id") suspend fun setPhotoMarks(id:String,name:String?,hash:String,marks:String):Int
     @Query("SELECT * FROM photos WHERE sha256=''") suspend fun unhashedPhotos():List<Photo>
     @Query("UPDATE photos SET sha256=:hash,capturedAt=:captured WHERE id=:id AND sha256=''") suspend fun fillPhotoMetadata(id:String,hash:String,captured:String?)
     @Upsert suspend fun saveRecord(value:HandoverRecord)
@@ -41,7 +43,7 @@ interface RentDao {
     @Delete suspend fun deleteSignature(value:Signature)
     @Query("UPDATE inspections SET completedAt=:time WHERE id=:id AND completedAt IS NULL") suspend fun complete(id:String,time:Long):Int
 }
-@Database(entities=[Property::class,RoomSpec::class,Inspection::class,InspectionRoom::class,Item::class,Photo::class,HandoverRecord::class,Signature::class],version=2,exportSchema=true)
+@Database(entities=[Property::class,RoomSpec::class,Inspection::class,InspectionRoom::class,Item::class,Photo::class,HandoverRecord::class,Signature::class],version=3,exportSchema=true)
 abstract class RentDatabase: RoomDatabase() {
     abstract fun dao():RentDao
     companion object {
@@ -58,9 +60,16 @@ abstract class RentDatabase: RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_signatures_inspectionId ON signatures(inspectionId)")
             }
         }
+        val MIGRATION_2_3=object:Migration(2,3){
+            override fun migrate(db:SupportSQLiteDatabase){
+                db.execSQL("ALTER TABLE photos ADD COLUMN annotation TEXT")
+                db.execSQL("ALTER TABLE photos ADD COLUMN annotationSha256 TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE photos ADD COLUMN marks TEXT NOT NULL DEFAULT ''")
+            }
+        }
         @Volatile private var instance:RentDatabase?=null
         fun get(context:Context):RentDatabase = instance ?: synchronized(this){
-            instance ?: Room.databaseBuilder(context.applicationContext,RentDatabase::class.java,"rentcheck.db").addMigrations(MIGRATION_1_2).build().also{instance=it}
+            instance ?: Room.databaseBuilder(context.applicationContext,RentDatabase::class.java,"rentcheck.db").addMigrations(MIGRATION_1_2,MIGRATION_2_3).build().also{instance=it}
         }
     }
 }
@@ -146,6 +155,17 @@ class Repository(private val db:RentDatabase) {
     suspend fun addPhoto(photo:Photo) = db.withTransaction {
         requireDraft(requireNotNull(dao.item(photo.itemId)).roomId)
         dao.insertPhoto(photo)
+    }
+    suspend fun savePhotoMarks(expected:Photo,updated:Photo):String?=db.withTransaction{
+        val current=requireNotNull(dao.photo(expected.id))
+        requireDraft(requireNotNull(dao.item(current.itemId)).roomId)
+        require(current.annotation==expected.annotation&&current.marks==expected.marks&&current.original==expected.original)
+        require(updated.id==expected.id&&updated.original==expected.original&&updated.itemId==expected.itemId)
+        val marks=fi.vladi.rentpdf.media.MarkCodec.decode(updated.marks)
+        require((updated.annotation==null&&updated.annotationSha256.isEmpty()&&marks.isEmpty())||
+            (updated.annotation!=null&&updated.annotationSha256.matches(Regex("[0-9a-f]{64}"))&&marks.isNotEmpty()))
+        check(dao.setPhotoMarks(current.id,updated.annotation,updated.annotationSha256,updated.marks)==1)
+        current.annotation?.takeIf{it!=updated.annotation&&dao.annotationReferences(it)==0}
     }
     suspend fun removePhoto(photo:Photo) = db.withTransaction {
         val current=requireNotNull(dao.photo(photo.id));requireDraft(requireNotNull(dao.item(current.itemId)).roomId);dao.deletePhoto(current);dao.photoReferences(current.original)==0

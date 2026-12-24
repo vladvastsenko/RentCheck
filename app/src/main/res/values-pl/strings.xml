@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Udostępnij zaszyfrowaną kopię</string>
     <string name="exchange_password">Hasło</string>
     <string name="exchange_password_hint">Użyj co najmniej 8 znaków. Przekaż hasło osobno. Limit zaszyfrowanych kopii to 64 MiB.</string>
+    <string name="mark_edit">Oznacz zdjęcie</string>
+    <string name="mark_arrow">Strzałka</string>
+    <string name="mark_circle">Koło / owal</string>
+    <string name="mark_rectangle">Prostokąt</string>
+    <string name="mark_pen">Rysunek odręczny</string>
+    <string name="mark_text">Tekst</string>
+    <string name="mark_undo">Cofnij</string>
+    <string name="mark_clear">Usuń oznaczenia</string>
+    <string name="mark_original">Oryginał</string>
+    <string name="mark_annotated">Zdjęcie z oznaczeniami</string>
+    <string name="mark_zoom">Otwórz / powiększ zdjęcie</string>
+    <string name="mark_drag">Przeciągnij, aby dodać oznaczenie.</string>
+    <string name="mark_tap">Wpisz tekst i dotknij zdjęcia.</string>
+    <string name="mark_original_notice">Oryginał pozostaje bez zmian. Oznaczenia są zapisywane jako osobny obraz.</string>
 </resources>

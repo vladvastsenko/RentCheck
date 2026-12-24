@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Titkosított példány megosztása</string>
     <string name="exchange_password">Jelszó</string>
     <string name="exchange_password_hint">Legalább 8 karaktert használjon. A jelszót külön ossza meg. A titkosított példány határa 64 MiB.</string>
+    <string name="mark_edit">Fotó jelölése</string>
+    <string name="mark_arrow">Nyíl</string>
+    <string name="mark_circle">Kör / ovális</string>
+    <string name="mark_rectangle">Téglalap</string>
+    <string name="mark_pen">Szabadkézi rajz</string>
+    <string name="mark_text">Szöveg</string>
+    <string name="mark_undo">Visszavonás</string>
+    <string name="mark_clear">Jelölések törlése</string>
+    <string name="mark_original">Eredeti</string>
+    <string name="mark_annotated">Jelölt fotó</string>
+    <string name="mark_zoom">Fotó megnyitása / nagyítása</string>
+    <string name="mark_drag">Húzással helyezze el a jelölést.</string>
+    <string name="mark_tap">Írja be a szöveget, majd érintse meg a fotót.</string>
+    <string name="mark_original_notice">Az eredeti változatlan. A jelölések külön képként mentődnek.</string>
 </resources>

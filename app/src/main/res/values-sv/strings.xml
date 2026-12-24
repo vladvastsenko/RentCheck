@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Dela krypterad kopia</string>
     <string name="exchange_password">Lösenord</string>
     <string name="exchange_password_hint">Använd minst 8 tecken. Dela lösenordet separat. Krypterade kopior får vara högst 64 MiB.</string>
+    <string name="mark_edit">Markera foto</string>
+    <string name="mark_arrow">Pil</string>
+    <string name="mark_circle">Cirkel / oval</string>
+    <string name="mark_rectangle">Rektangel</string>
+    <string name="mark_pen">Frihand</string>
+    <string name="mark_text">Text</string>
+    <string name="mark_undo">Ångra</string>
+    <string name="mark_clear">Rensa markeringar</string>
+    <string name="mark_original">Original</string>
+    <string name="mark_annotated">Markerat foto</string>
+    <string name="mark_zoom">Öppna foto / zooma</string>
+    <string name="mark_drag">Dra för att placera en markering.</string>
+    <string name="mark_tap">Skriv text och tryck på fotot.</string>
+    <string name="mark_original_notice">Originalet ändras inte. Markeringar sparas som en separat bild.</string>
 </resources>

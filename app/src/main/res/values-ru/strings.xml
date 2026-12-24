@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Отправить зашифрованную копию</string>
     <string name="exchange_password">Пароль</string>
     <string name="exchange_password_hint">Не менее 8 символов. Передайте пароль отдельно. Размер зашифрованной копии ограничен 64 МиБ.</string>
+    <string name="mark_edit">Отметить повреждения</string>
+    <string name="mark_arrow">Стрелка</string>
+    <string name="mark_circle">Круг / овал</string>
+    <string name="mark_rectangle">Прямоугольник</string>
+    <string name="mark_pen">Свободная линия</string>
+    <string name="mark_text">Текст</string>
+    <string name="mark_undo">Отменить</string>
+    <string name="mark_clear">Очистить отметки</string>
+    <string name="mark_original">Оригинал</string>
+    <string name="mark_annotated">Фото с отметками</string>
+    <string name="mark_zoom">Открыть фото / увеличить</string>
+    <string name="mark_drag">Проведи пальцем, чтобы поставить отметку.</string>
+    <string name="mark_tap">Введи текст и коснись фотографии.</string>
+    <string name="mark_original_notice">Оригинал не изменяется. Отметки сохраняются отдельным изображением.</string>
 </resources>

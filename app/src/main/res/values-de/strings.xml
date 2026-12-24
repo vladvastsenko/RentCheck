@@ -197,4 +197,18 @@
     <string name="exchange_encrypted">Verschlüsselte Kopie teilen</string>
     <string name="exchange_password">Passwort</string>
     <string name="exchange_password_hint">Mindestens 8 Zeichen verwenden. Passwort getrennt teilen. Verschlüsselte Kopien sind auf 64 MiB begrenzt.</string>
+    <string name="mark_edit">Foto markieren</string>
+    <string name="mark_arrow">Pfeil</string>
+    <string name="mark_circle">Kreis / Oval</string>
+    <string name="mark_rectangle">Rechteck</string>
+    <string name="mark_pen">Freihand</string>
+    <string name="mark_text">Text</string>
+    <string name="mark_undo">Rückgängig</string>
+    <string name="mark_clear">Markierungen löschen</string>
+    <string name="mark_original">Original</string>
+    <string name="mark_annotated">Markiertes Foto</string>
+    <string name="mark_zoom">Foto öffnen / zoomen</string>
+    <string name="mark_drag">Ziehen, um eine Markierung zu setzen.</string>
+    <string name="mark_tap">Text eingeben und auf das Foto tippen.</string>
+    <string name="mark_original_notice">Das Original bleibt unverändert. Markierungen werden als separates Bild gespeichert.</string>
 </resources>
