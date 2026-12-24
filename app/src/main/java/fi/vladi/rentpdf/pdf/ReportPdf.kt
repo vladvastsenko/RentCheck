@@ -194,7 +194,14 @@ object ReportPdf {
                         BitmapFactory.decodeFile(f.path,bounds)
                         var sample=1
                         while(maxOf(bounds.outWidth,bounds.outHeight)/sample>1400)sample*=2
-                        BitmapFactory.decodeFile(f.path,BitmapFactory.Options().apply{inSampleSize=sample})
+                        val image=BitmapFactory.decodeFile(f.path,BitmapFactory.Options().apply{inSampleSize=sample})
+                        if(image!=null&&f.extension=="img"){
+                            val exif=runCatching{androidx.exifinterface.media.ExifInterface(f.path)}.getOrNull()
+                            val matrix=Matrix().apply{if(exif?.isFlipped==true)postScale(-1f,1f);postRotate((exif?.rotationDegrees?:0).toFloat())}
+                            val adjusted=Bitmap.createBitmap(image,0,0,image.width,image.height,matrix,true)
+                            if(adjusted!==image)image.recycle()
+                            adjusted
+                        }else image
                     }.getOrNull()
                     bitmap?.let{bm->try{
                         val scale=minOf(cellW/bm.width,(cellH-17)/bm.height)

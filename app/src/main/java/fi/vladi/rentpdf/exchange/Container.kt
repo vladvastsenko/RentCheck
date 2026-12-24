@@ -12,7 +12,9 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
+import java.util.zip.ZipFile
+import java.util.zip.CRC32
+import java.util.zip.CheckedInputStream
 import java.util.zip.ZipOutputStream
 
 enum class PartyRole { OWNER,TENANT,REPRESENTATIVE,INSPECTOR,WITNESS,CUSTOM }
@@ -25,6 +27,7 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
     val hash get()=manifest.text("contentSha256")
     val parties get()=participants.getJSONArray("participants").objects()
     val signed get()=decisions.getJSONArray("decisions").objects()
+    val allSigned get()=parties.isNotEmpty()&&signed.size==parties.size&&signed.all{it.text("decision")=="SIGN"}
     val ready get()=manifest.getBoolean("ready")
     val closed get()=manifest.text("lifecycle")!="ACTIVE"
     val editable get()=!ready&&signed.isEmpty()&&!closed
@@ -35,7 +38,7 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
         manifest.text("lifecycle")=="ARCHIVED"->DocumentStatus.ARCHIVED
         manifest.text("lifecycle")=="ANNULLED"->DocumentStatus.ANNULLED
         signed.any{it.text("decision")=="REJECT"}->DocumentStatus.REJECTED
-        parties.isNotEmpty()&&signed.size==parties.size->DocumentStatus.SIGNED
+        allSigned->DocumentStatus.SIGNED
         signed.isNotEmpty()->DocumentStatus.PARTIAL
         manifest.getBoolean("sent")->DocumentStatus.WAITING
         ready->DocumentStatus.READY
@@ -153,16 +156,24 @@ object Container {
         require(stage.isDirectory&&stage.list().orEmpty().isEmpty())
         try{
             val names=mutableSetOf<String>();var total=0L
-            ZipInputStream(input.buffered()).use{zip->
-                while(true){
-                    val e=zip.nextEntry?:break
-                    require(!e.isDirectory&&allowed(e.name)&&names.add(e.name)&&names.size<=MAX_ENTRIES){"Invalid or duplicate ZIP entry"}
-                    val f=File(stage,e.name);f.parentFile!!.mkdirs()
-                    val max=if(e.name in roots)Canonical.MAX_JSON else MAX_FILE
-                    f.outputStream().use{total+=copyBounded(zip,it,minOf(max,MAX_TOTAL-total))}
-                    zip.closeEntry()
+            val archive=File.createTempFile("incoming-", ".zip",stage.parentFile!!)
+            try{
+                archive.outputStream().use{copyBounded(input,it,MAX_TOTAL+32L*1024*1024)}
+                ZipFile(archive).use{zip->
+                    val entries=zip.entries()
+                    while(entries.hasMoreElements()){
+                        val e=entries.nextElement()
+                        require(!e.isDirectory&&allowed(e.name)&&names.add(e.name)&&names.size<=MAX_ENTRIES){"Invalid or duplicate ZIP entry"}
+                        val f=File(stage,e.name);f.parentFile!!.mkdirs()
+                        val max=if(e.name in roots)Canonical.MAX_JSON else MAX_FILE
+                        require(e.size in 0..minOf(max,MAX_TOTAL-total))
+                        val checked=CheckedInputStream(zip.getInputStream(e),CRC32())
+                        val size=checked.use{f.outputStream().use{out->copyBounded(it,out,minOf(max,MAX_TOTAL-total))}}
+                        require(size==e.size&&checked.checksum.value==e.crc){"ZIP CRC mismatch"}
+                        total+=size
+                    }
                 }
-            }
+            }finally{archive.delete()}
             require(names.containsAll(roots))
             val s=PortableSession(stage,Canonical.readObject(File(stage,"manifest.json")),Canonical.readObject(File(stage,"document.json")),Canonical.readObject(File(stage,"participants.json")),Canonical.readObject(File(stage,"signatures.json")))
             val checks=Canonical.readObject(File(stage,"checksums.json"))
@@ -189,7 +200,7 @@ object Container {
         }
     }
     fun validate(s:PortableSession){
-        require(s.manifest.getInt("formatVersion")==1&&s.revision>=1&&s.revision<1000000)
+        require(s.manifest.get("formatVersion")==1&&s.manifest.get("revision") is Int&&s.revision>=1&&s.revision<1000000)
         s.id;iso(s.manifest.text("createdAt"));require(sha(s.hash)==s.contentHash())
         require(s.title==s.manifest.text("title"))
         require(s.manifest.text("lifecycle") in setOf("ACTIVE","ARCHIVED","ANNULLED"))
@@ -198,17 +209,19 @@ object Container {
         s.parties.forEach{p->require(p.text("name").isNotBlank()&&p.text("name").length<=300);val role=PartyRole.valueOf(p.text("role"));require(p.text("customRole").length<=300&&(role!=PartyRole.CUSTOM||p.text("customRole").isNotBlank()))}
         require(!s.ready||s.parties.isNotEmpty())
         require(s.signed.isEmpty()||s.ready)
+        require(s.manifest.get("ready") is Boolean && s.manifest.get("sent") is Boolean)
         require(s.signed.map{it.id("participantId")}.distinct().size==s.signed.size&&s.signed.map{it.id("id")}.distinct().size==s.signed.size)
-        val refs=mutableSetOf<String>()
+        val refs=mutableSetOf<String>();val assetHashes=mutableMapOf<String,String>()
+        fun verified(path:String,hash:String){val f=s.file(path);require(f.isFile&&assetHashes.getOrPut(path){Canonical.hash(f)}==hash)}
         val after=s.current;val before=s.baseline
         require(before==null||before.inspection.propertyId==after.inspection.propertyId)
         listOfNotNull(after,before).flatMap{it.rooms}.flatMap{it.items}.flatMap{it.photos}.forEach{p->
-            refs.add(p.original);require(s.file(p.original).isFile&&Canonical.hash(s.file(p.original))==p.sha256)
+            refs.add(p.original);verified(p.original,p.sha256)
         }
         // Optional interoperable attachments and annotated images are immutable referenced assets.
         listOf("attachments","annotations").forEach{key->s.document.getJSONArray(key).objects().forEach{a->
             val path=a.text("path");val hash=sha(a.text("sha256"));require(path=="$key/$hash."+(if(key=="attachments")"bin" else "img"))
-            refs.add(path);require(s.file(path).isFile&&Canonical.hash(s.file(path))==hash)
+            refs.add(path);verified(path,hash)
         }}
         s.document.getJSONArray("history").objects().forEach{e->e.id("id");iso(e.text("at"));e.text("action");e.nullString("parentSha256")?.let(::sha)}
         s.signed.forEach{d->

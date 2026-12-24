@@ -194,4 +194,7 @@
     <string name="exchange_intro">Crie um documento para assinatura a partir de uma inspeção ou importe um ficheiro recebido. Não precisa de conta nem Internet.</string>
     <string name="exchange_confirm_status">Alterar o estado do documento? Não será possível assinar novamente.</string>
     <string name="exchange_sign_hint">Para novas assinaturas, abra Assinatura e troca de ficheiros na inspeção.</string>
+    <string name="exchange_encrypted">Partilhar cópia cifrada</string>
+    <string name="exchange_password">Palavra-passe</string>
+    <string name="exchange_password_hint">Utilize pelo menos 8 caracteres. Partilhe a palavra-passe separadamente. Limite de 64 MiB para cópias cifradas.</string>
 </resources>

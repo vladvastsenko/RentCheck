@@ -194,4 +194,7 @@
     <string name="exchange_intro">Opret et dokument til underskrift fra en inspektion, eller importér en modtaget fil. Ingen konto eller internet kræves.</string>
     <string name="exchange_confirm_status">Skift dokumentstatus? Yderligere underskrift bliver umulig.</string>
     <string name="exchange_sign_hint">Åbn Underskrift og filudveksling fra inspektionen for nye underskrifter.</string>
+    <string name="exchange_encrypted">Del krypteret kopi</string>
+    <string name="exchange_password">Adgangskode</string>
+    <string name="exchange_password_hint">Brug mindst 8 tegn. Del adgangskoden separat. Krypterede kopier må højst være 64 MiB.</string>
 </resources>

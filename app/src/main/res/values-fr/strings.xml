@@ -194,4 +194,7 @@
     <string name="exchange_intro">Créez un document à signer à partir d\'une inspection ou importez un fichier reçu. Aucun compte ni Internet requis.</string>
     <string name="exchange_confirm_status">Modifier le statut du document ? Les signatures supplémentaires seront bloquées.</string>
     <string name="exchange_sign_hint">Pour de nouvelles signatures, ouvrez Signature et échange de fichiers depuis l\'inspection.</string>
+    <string name="exchange_encrypted">Partager une copie chiffrée</string>
+    <string name="exchange_password">Mot de passe</string>
+    <string name="exchange_password_hint">Utilisez au moins 8 caractères. Partagez le mot de passe séparément. Limite de 64 Mio pour les copies chiffrées.</string>
 </resources>

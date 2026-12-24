@@ -194,4 +194,7 @@
     <string name="exchange_intro">Создайте документ для подписания из проверки или импортируйте полученный файл. Регистрация и интернет не требуются.</string>
     <string name="exchange_confirm_status">Изменить статус документа? Дальнейшее подписание будет недоступно.</string>
     <string name="exchange_sign_hint">Для новых подписей откройте «Подписание и обмен файлами» из проверки.</string>
+    <string name="exchange_encrypted">Отправить зашифрованную копию</string>
+    <string name="exchange_password">Пароль</string>
+    <string name="exchange_password_hint">Не менее 8 символов. Передайте пароль отдельно. Размер зашифрованной копии ограничен 64 МиБ.</string>
 </resources>

@@ -194,4 +194,7 @@
     <string name="exchange_intro">Loo ülevaatusest allkirjastatav dokument või impordi saadud fail. Kontot ega internetti pole vaja.</string>
     <string name="exchange_confirm_status">Muuta dokumendi olekut? Edasine allkirjastamine pole võimalik.</string>
     <string name="exchange_sign_hint">Uute allkirjade jaoks ava ülevaatusest Allkirjastamine ja failivahetus.</string>
+    <string name="exchange_encrypted">Jaga krüpteeritud koopiat</string>
+    <string name="exchange_password">Parool</string>
+    <string name="exchange_password_hint">Kasuta vähemalt 8 märki. Jaga parooli eraldi. Krüpteeritud koopia piirang on 64 MiB.</string>
 </resources>

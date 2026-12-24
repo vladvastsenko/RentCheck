@@ -54,8 +54,9 @@ class ExchangeStore(context:Context){
             val slot=newId();save(slot,s);return slot
         }finally{root.deleteRecursively()}
     }
-    fun import(input:InputStream):ImportResult{
-        val incoming=Container.extract(input,stage())
+    fun import(input:InputStream,password:String?=null):ImportResult{
+        val temp=File.createTempFile("decoded-",".zip", cache)
+        val incoming=try{Envelope.decode(input,password,temp).use{Container.extract(it,stage())}}finally{temp.delete()}
         try{
             val same=list().filter{it.documentId==incoming.id}
             if(same.isEmpty())return ImportResult.Accepted(keep(incoming))
@@ -74,6 +75,12 @@ class ExchangeStore(context:Context){
     fun keep(s:PortableSession):String{
         val slot=newId()
         try{save(slot,s);return slot}finally{s.close()}
+    }
+    fun encryptedCopy(slot:String,password:String):File{
+        val source=saved(slot);require(source.length()<=Envelope.ENCRYPTED_LIMIT)
+        val out=File(dir,"encrypted-"+newId()+".rentpdf")
+        try{source.inputStream().use{input->out.outputStream().use{Envelope.encrypt(input,it,password)}};return out}
+        catch(t:Throwable){out.delete();throw t}
     }
     fun newRevision(slot:String):String{
         val s=open(slot)

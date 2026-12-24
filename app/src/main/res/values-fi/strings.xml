@@ -194,4 +194,7 @@
     <string name="exchange_intro">Luo allekirjoitusasiakirja tarkastuksesta tai tuo saatu tiedosto. Tiliä tai verkkoyhteyttä ei tarvita.</string>
     <string name="exchange_confirm_status">Muutetaanko asiakirjan tilaa? Allekirjoittaminen estyy.</string>
     <string name="exchange_sign_hint">Avaa tarkastuksesta Allekirjoitus ja tiedostojen vaihto uusia allekirjoituksia varten.</string>
+    <string name="exchange_encrypted">Jaa salattu kopio</string>
+    <string name="exchange_password">Salasana</string>
+    <string name="exchange_password_hint">Käytä vähintään 8 merkkiä. Jaa salasana erikseen. Salatun kopion enimmäiskoko on 64 MiB.</string>
 </resources>

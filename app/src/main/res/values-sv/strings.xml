@@ -194,4 +194,7 @@
     <string name="exchange_intro">Skapa ett signeringsdokument från en inspektion eller importera en mottagen fil. Inget konto eller internet krävs.</string>
     <string name="exchange_confirm_status">Ändra dokumentstatus? Ytterligare signering blir omöjlig.</string>
     <string name="exchange_sign_hint">Öppna Signering och filutbyte från inspektionen för nya underskrifter.</string>
+    <string name="exchange_encrypted">Dela krypterad kopia</string>
+    <string name="exchange_password">Lösenord</string>
+    <string name="exchange_password_hint">Använd minst 8 tecken. Dela lösenordet separat. Krypterade kopior får vara högst 64 MiB.</string>
 </resources>

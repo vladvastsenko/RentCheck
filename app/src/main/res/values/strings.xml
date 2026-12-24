@@ -194,4 +194,7 @@
     <string name="exchange_intro">Create a signing document from an inspection, or import a received file. No account or internet required.</string>
     <string name="exchange_confirm_status">Change document status? This will prevent further signing.</string>
     <string name="exchange_sign_hint">For new signatures, open Signing and file exchange from the inspection.</string>
+    <string name="exchange_encrypted">Share encrypted copy</string>
+    <string name="exchange_password">Password</string>
+    <string name="exchange_password_hint">Use at least 8 characters. Share the password separately. Encrypted copies are limited to 64 MiB.</string>
 </resources>

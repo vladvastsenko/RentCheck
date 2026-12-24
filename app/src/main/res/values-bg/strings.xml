@@ -194,4 +194,7 @@
     <string name="exchange_intro">Създайте документ за подписване от оглед или импортирайте получен файл. Не се изискват акаунт или интернет.</string>
     <string name="exchange_confirm_status">Да се промени ли статусът? Следващо подписване няма да е възможно.</string>
     <string name="exchange_sign_hint">За нови подписи отворете Подписване и обмен на файлове от огледа.</string>
+    <string name="exchange_encrypted">Споделяне на шифровано копие</string>
+    <string name="exchange_password">Парола</string>
+    <string name="exchange_password_hint">Използвайте поне 8 символа. Предайте паролата отделно. Ограничението е 64 MiB за шифровани копия.</string>
 </resources>

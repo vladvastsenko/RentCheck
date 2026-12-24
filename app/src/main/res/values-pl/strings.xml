@@ -194,4 +194,7 @@
     <string name="exchange_intro">Utwórz dokument do podpisania z kontroli lub importuj otrzymany plik. Konto ani Internet nie są potrzebne.</string>
     <string name="exchange_confirm_status">Zmienić stan dokumentu? Dalsze podpisywanie będzie niemożliwe.</string>
     <string name="exchange_sign_hint">Aby dodać podpisy, otwórz Podpisywanie i wymiana plików z kontroli.</string>
+    <string name="exchange_encrypted">Udostępnij zaszyfrowaną kopię</string>
+    <string name="exchange_password">Hasło</string>
+    <string name="exchange_password_hint">Użyj co najmniej 8 znaków. Przekaż hasło osobno. Limit zaszyfrowanych kopii to 64 MiB.</string>
 </resources>

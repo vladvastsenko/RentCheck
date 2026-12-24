@@ -17,12 +17,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.core.content.FileProvider
 import fi.vladi.rentpdf.R
 import fi.vladi.rentpdf.data.*
@@ -48,7 +50,8 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
     val ctx=LocalContext.current;val scope=rememberCoroutineScope()
     val store=remember{ExchangeStore(ctx.applicationContext)}
     var listing by remember{mutableStateOf(emptyList<StoredDocument>())}
-    var slot by remember{mutableStateOf<String?>(null)}
+    var slot by rememberSaveable{mutableStateOf<String?>(null)}
+    var createdSource by rememberSaveable{mutableStateOf(false)}
     var session by remember{mutableStateOf<PortableSession?>(null)}
     var conflict by remember{mutableStateOf<ImportResult.Conflict?>(null)}
     var busy by remember{mutableStateOf(false)}
@@ -56,6 +59,8 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
     var stamp by remember{mutableIntStateOf(0)}
     var pdf by remember{mutableStateOf<File?>(null)}
     var incomingPdf by remember{mutableStateOf<File?>(null)}
+    var passwordUri by remember{mutableStateOf<Uri?>(null)}
+    var encryptDialog by remember{mutableStateOf(false)}
     var photoFor by remember{mutableStateOf<String?>(null)}
     var options by remember{mutableStateOf(PdfOptions(settings.pdfLanguage,settings.pdfSecondLanguage))}
     fun closeCurrent(){session?.close();session=null;slot=null;pdf=null;incomingPdf=null}
@@ -83,16 +88,18 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
             old.close();session=next;stamp++;pdf=null;incomingPdf=null;refresh()
         }
     }
-    fun importUri(uri:Uri){
+    fun importUri(uri:Uri,password:String?=null){
         runWork{
-            val result=withContext(Dispatchers.IO){requireNotNull(ctx.contentResolver.openInputStream(uri)).use(store::import)}
+            val result=try{withContext(Dispatchers.IO){requireNotNull(ctx.contentResolver.openInputStream(uri)).use{store.import(it,password)}}}
+            catch(_:PasswordRequired){passwordUri=uri;return@runWork}
+            catch(e:javax.crypto.AEADBadTagException){passwordUri=uri;error=true;return@runWork}
             when(result){
                 is ImportResult.Accepted->{open(result.slot);refresh()}
                 is ImportResult.Conflict->{conflict?.incoming?.close();conflict=result}
             }
         }
     }
-    val importLauncher=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->uri?.let(::importUri)}
+    val importLauncher=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->uri?.let{importUri(it)}}
     val exportLauncher=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(Container.MIME)){uri->
         if(uri!=null)runWork{val id=requireNotNull(slot);withContext(Dispatchers.IO){requireNotNull(ctx.contentResolver.openOutputStream(uri)).use{out->store.saved(id).inputStream().use{it.copyTo(out)}}}}
     }
@@ -103,10 +110,11 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
     LaunchedEffect(Unit){
         runWork{
             refresh()
-            if(sourceId!=null){
+            if(slot!=null){open(requireNotNull(slot))}
+            else if(sourceId!=null&&!createdSource){
                 val after=requireNotNull(repo.dao.load(sourceId))
                 val before=after.inspection.baselineId?.let{repo.dao.load(it)}
-                open(withContext(Dispatchers.IO){store.create(after,before,photos)});refresh()
+                open(withContext(Dispatchers.IO){store.create(after,before,photos)});createdSource=true;refresh()
             }
         }
     }
@@ -118,6 +126,15 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
             text={Text(l.s(R.string.exchange_conflict_note)+"\n"+c.existing.joinToString("\n"){l.s(R.string.revision_number,it.revision)+" · "+it.hash.take(12)})},
             confirmButton={TextButton(enabled=!busy,onClick={runWork{val id=withContext(Dispatchers.IO){store.keep(c.incoming)};conflict=null;open(id);refresh()}}){Text(l.s(R.string.exchange_keep_both))}},
             dismissButton={TextButton(onClick={c.incoming.close();conflict=null}){Text(l.s(R.string.cancel))}})
+    }
+    passwordUri?.let{uri->PasswordDialog(l,false,{passwordUri=null}){password->passwordUri=null;importUri(uri,password)}}
+    if(encryptDialog)PasswordDialog(l,true,{encryptDialog=false}){password->
+        encryptDialog=false
+        runWork{
+            val file=withContext(Dispatchers.IO){store.encryptedCopy(requireNotNull(slot),password)}
+            val uri=FileProvider.getUriForFile(ctx,ctx.packageName+".files",file)
+            ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type=Container.MIME;putExtra(Intent.EXTRA_STREAM,uri);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},l.s(R.string.share)))
+        }
     }
     Column(Modifier.fillMaxSize()){
         if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -176,6 +193,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                         val uri=FileProvider.getUriForFile(ctx,ctx.packageName+".files",store.saved(id))
                         ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type=Container.MIME;putExtra(Intent.EXTRA_STREAM,uri);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},l.s(R.string.share)))
                     }},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_share))}
+                    OutlinedButton(enabled=!busy,onClick={encryptDialog=true},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_encrypted))}
                     OutlinedButton(enabled=!busy,onClick={exportLauncher.launch("RentPDF-"+s.id.take(8)+"-r"+s.revision+".rentpdf")},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.save)+" .rentpdf")}
                     OutlinedButton(enabled=!busy,onClick={importLauncher.launch(arrayOf("*/*"))},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_import))}
                     if(!s.editable)TextButton(enabled=!busy,onClick={confirmation="revision"}){Text(l.s(R.string.new_revision))}
@@ -186,7 +204,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                 }
                 item{
                     Text(l.s(R.string.pdf_report),style=MaterialTheme.typography.titleLarge)
-                    if(s.status==DocumentStatus.SIGNED){
+                    if(s.allSigned&&s.status!=DocumentStatus.ANNULLED){
                         ExchangeChoice(l.s(R.string.pdf_language),listOf("system")+supportedLanguages,options.language,{languageName(l,it)}){options=options.copy(language=it)}
                         Button(enabled=!busy,onClick={runWork{
                             val id=requireNotNull(slot)
@@ -282,4 +300,12 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
             TextButton(onClick={strokes=emptyList();active=emptyList()}){Text(l.s(R.string.clear_signature))}
         }
     },confirmButton={TextButton(enabled=ack&&strokes.isNotEmpty(),onClick={save(strokes)}){Text(l.s(R.string.sign))}},dismissButton={TextButton(onClick=dismiss){Text(l.s(R.string.cancel))}})
+}
+
+@Composable private fun PasswordDialog(l:Labels,creating:Boolean,dismiss:()->Unit,submit:(String)->Unit){
+    var password by remember{mutableStateOf("")}
+    AlertDialog(onDismissRequest=dismiss,title={Text(l.s(if(creating)R.string.exchange_encrypted else R.string.exchange_password))},
+        text={Column{Text(l.s(R.string.exchange_password_hint));OutlinedTextField(password,{password=it},label={Text(l.s(R.string.exchange_password))},visualTransformation=PasswordVisualTransformation(),singleLine=true)}},
+        confirmButton={TextButton(enabled=password.length >= (if(creating)8 else 1),onClick={submit(password)}){Text(l.s(R.string.confirm))}},
+        dismissButton={TextButton(onClick=dismiss){Text(l.s(R.string.cancel))}})
 }

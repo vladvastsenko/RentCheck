@@ -194,4 +194,7 @@
     <string name="exchange_intro">Ein Dokument aus einer Prüfung erstellen oder eine empfangene Datei importieren. Kein Konto oder Internet erforderlich.</string>
     <string name="exchange_confirm_status">Dokumentstatus ändern? Weitere Unterschriften sind dann nicht möglich.</string>
     <string name="exchange_sign_hint">Für neue Unterschriften Unterzeichnen und Dateiaustausch aus der Prüfung öffnen.</string>
+    <string name="exchange_encrypted">Verschlüsselte Kopie teilen</string>
+    <string name="exchange_password">Passwort</string>
+    <string name="exchange_password_hint">Mindestens 8 Zeichen verwenden. Passwort getrennt teilen. Verschlüsselte Kopien sind auf 64 MiB begrenzt.</string>
 </resources>

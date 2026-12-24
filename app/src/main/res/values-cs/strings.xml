@@ -194,4 +194,7 @@
     <string name="exchange_intro">Vytvořte dokument k podpisu z kontroly nebo importujte přijatý soubor. Účet ani internet nejsou nutné.</string>
     <string name="exchange_confirm_status">Změnit stav dokumentu? Další podpisy nebudou možné.</string>
     <string name="exchange_sign_hint">Pro nové podpisy otevřete z kontroly Podepisování a výměna souborů.</string>
+    <string name="exchange_encrypted">Sdílet šifrovanou kopii</string>
+    <string name="exchange_password">Heslo</string>
+    <string name="exchange_password_hint">Použijte alespoň 8 znaků. Heslo sdílejte zvlášť. Limit šifrované kopie je 64 MiB.</string>
 </resources>

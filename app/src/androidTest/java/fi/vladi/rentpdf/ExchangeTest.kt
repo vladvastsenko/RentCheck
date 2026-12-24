@@ -1,0 +1,143 @@
+package fi.vladi.rentpdf
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import fi.vladi.rentpdf.data.*
+import fi.vladi.rentpdf.exchange.*
+import fi.vladi.rentpdf.media.PhotoStore
+import fi.vladi.rentpdf.pdf.PdfOptions
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+@RunWith(AndroidJUnit4::class)
+class ExchangeTest {
+    private val instrumentation=InstrumentationRegistry.getInstrumentation()
+    private val ctx=instrumentation.targetContext
+    private fun stage()=File(ctx.cacheDir,"exchange-test-"+newId()).apply{mkdirs()}
+    private fun fixture(name:String):PortableSession=instrumentation.context.assets.open(name).use{Container.extract(it,stage())}
+    private fun bytes(s:PortableSession)=ByteArrayOutputStream().also{Container.write(s,it)}.toByteArray()
+    private fun roundtrip(s:PortableSession)=Container.extract(ByteArrayInputStream(bytes(s)),stage())
+    private val ink=listOf(listOf(Point(.1f,.2f),Point(.8f,.8f)))
+    @Test fun canonicalFixtureParallelMergeAndConflict()=runBlocking{
+        val a=fixture("v1-signed-a.rentpdf")
+        val b=fixture("v1-signed-b.rentpdf")
+        val conflict=fixture("v1-signed-conflict.rentpdf")
+        val different=fixture("v1-different-revision.rentpdf")
+        try{
+            val expected=instrumentation.context.assets.open("canonical-payload.sha256").bufferedReader().use{it.readText().trim()}
+            assertEquals(expected,a.hash);assertEquals(a.hash,b.hash);assertEquals(DocumentStatus.PARTIAL,a.status)
+            a.merge(b);assertEquals(3,a.signed.size);assertEquals(DocumentStatus.SIGNED,a.status)
+            a.merge(b);assertEquals(3,a.signed.size)
+            assertThrows(ExchangeConflict::class.java){a.merge(conflict)}
+            assertThrows(ExchangeConflict::class.java){a.merge(different)}
+            assertEquals(3,a.signed.size)
+            val reopened=roundtrip(a)
+            try{
+                assertEquals(expected,reopened.hash);assertEquals(DocumentStatus.SIGNED,reopened.status)
+                val pdf=finalPdf(ctx,reopened,PdfOptions("en","fi","A4",4))
+                try{PdfRenderer(ParcelFileDescriptor.open(pdf,ParcelFileDescriptor.MODE_READ_ONLY)).use{assertTrue(it.pageCount>=2)}}finally{pdf.delete()}
+            }finally{reopened.close()}
+        }finally{listOf(a,b,conflict,different).forEach{it.close()}}
+    }
+    @Test fun sequentialMultiPartySigningLocksContentAndPersistsPng(){
+        val s=fixture("v1-ready.rentpdf")
+        try{
+            val ids=s.parties.map{it.id("id")}
+            val hash=s.hash
+            assertThrows(IllegalArgumentException::class.java){s.sign(ids[0],ink,false)}
+            s.sign(ids[0],ink,true)
+            assertEquals(hash,s.hash)
+            assertThrows(IllegalStateException::class.java){s.editItem(s.current.rooms.first().items.first().item.id,"DAMAGED","Changed")}
+            assertThrows(IllegalStateException::class.java){s.sign(ids[0],ink,true)}
+            val first=s.decision(ids[0])!!
+            val png=BitmapFactory.decodeFile(s.file(first.text("path")).path)
+            try{assertTrue(png.hasAlpha());assertEquals(0,png.getPixel(0,0) ushr 24)}finally{png.recycle()}
+            val remote=roundtrip(s)
+            try{
+                remote.sign(ids[1],ink,true);remote.sign(ids[2],ink,true)
+                s.merge(remote);assertEquals(DocumentStatus.SIGNED,s.status)
+                val oldHash=s.hash
+                val revised=roundtrip(s)
+                try{
+                    revised.revise();assertEquals(2,revised.revision);assertNotEquals(oldHash,revised.hash);assertTrue(revised.signed.isEmpty())
+                    assertEquals(3,s.signed.size);assertEquals(DocumentStatus.DRAFT,revised.status)
+                    revised.editItem(revised.current.rooms.first().items.first().item.id,"DAMAGED","New comment")
+                    assertEquals("DAMAGED",revised.current.rooms.first().items.first().item.condition)
+                    assertEquals("GOOD",s.current.rooms.first().items.first().item.condition)
+                }finally{revised.close()}
+            }finally{remote.close()}
+        }finally{s.close()}
+    }
+    @Test fun encryptedEnvelopeRoundTripAndWrongPassword(){
+        val zip=instrumentation.context.assets.open("v1-ready.rentpdf").use{it.readBytes()}
+        val password="Test-ÄΩ-12345"
+        // Independent PBKDF2-HMAC-SHA256 test vector, one iteration.
+        val expected="120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b"
+        assertEquals(expected,Envelope.key("password","salt".toByteArray(),1).joinToString(""){(it.toInt() and 255).toString(16).padStart(2,'0')})
+        val encrypted=ByteArrayOutputStream().also{Envelope.encrypt(zip.inputStream(),it,password)}.toByteArray()
+        val temp=File(ctx.cacheDir,"decrypt-test-"+newId())
+        try{
+            assertThrows(PasswordRequired::class.java){Envelope.decode(encrypted.inputStream(),null,temp)}
+            assertThrows(Exception::class.java){Envelope.decode(encrypted.inputStream(),"wrong password",temp)}
+            val s=Envelope.decode(encrypted.inputStream(),password,temp).use{Container.extract(it,stage())}
+            try{assertEquals(3,s.parties.size)}finally{s.close()}
+        }finally{temp.delete()}
+    }
+    @Test fun invalidContainerRejectsTraversalCorruptionAndTampering(){
+        val malicious=ByteArrayOutputStream().also{out->ZipOutputStream(out).use{z->z.putNextEntry(ZipEntry("../outside"));z.write(1);z.closeEntry()}}.toByteArray()
+        assertThrows(IllegalArgumentException::class.java){Container.extract(ByteArrayInputStream(malicious),stage())}
+        val good=instrumentation.context.assets.open("v1-ready.rentpdf").use{it.readBytes()}
+        assertThrows(Exception::class.java){Container.extract(ByteArrayInputStream(good.copyOf(good.size/2)),stage())}
+        val damaged=good.copyOf();damaged[damaged.size/2]=(damaged[damaged.size/2].toInt() xor 127).toByte()
+        assertThrows(Exception::class.java){Container.extract(ByteArrayInputStream(damaged),stage())}
+        val s=fixture("v1-signed-a.rentpdf")
+        try{
+            s.document.getJSONObject("inspection").put("address","Tampered")
+            assertThrows(IllegalArgumentException::class.java){Container.validate(s)}
+            assertThrows(IllegalArgumentException::class.java){Container.write(s,ByteArrayOutputStream())}
+        }finally{s.close()}
+    }
+    @Test fun localCreationDraftEditingAndStoreReopen()=runBlocking{
+        val p=Property(name="Exchange test",owner="Owner",tenant="Tenant")
+        val i=Inspection(propertyId=p.id,kind="MOVE_IN",propertyName=p.name,address="Street",owner=p.owner,tenant=p.tenant)
+        val r=InspectionRoom(inspectionId=i.id,sourceId=newId(),kind="KITCHEN")
+        val item=Item(roomId=r.id,logicalId="FLOOR",kind="FLOOR")
+        val detail=InspectionDetails(i,listOf(RoomItems(r,listOf(ItemPhotos(item,emptyList())))),emptyList(),emptyList())
+        val store=ExchangeStore(ctx)
+        val id=store.create(detail,null,PhotoStore(ctx))
+        try{
+            val s=store.open(id)
+            try{
+                assertEquals(2,s.parties.size);assertTrue(s.editable)
+                s.addParty("Witness",PartyRole.WITNESS,"")
+                s.editItem(item.id,"GOOD","Checked")
+                val bmp=Bitmap.createBitmap(2000,2000,Bitmap.Config.ARGB_8888)
+                val png=ByteArrayOutputStream();bmp.compress(Bitmap.CompressFormat.PNG,100,png);bmp.recycle()
+                s.addPhoto(item.id,ByteArrayInputStream(png.toByteArray()))
+                assertEquals(1,s.current.rooms.first().items.first().photos.size)
+                s.prepare();s.sign(s.parties.first().id("id"),ink,true)
+                store.save(id,s)
+            }finally{s.close()}
+            val restored=ExchangeStore(ctx).open(id)
+            try{
+                assertEquals(DocumentStatus.PARTIAL,restored.status);assertEquals(3,restored.parties.size)
+                assertEquals("Checked",restored.current.rooms.first().items.first().item.comment)
+                val outcome=store.import(store.saved(id).inputStream().use{it.readBytes()}.inputStream())
+                assertEquals(ImportResult.Accepted(id),outcome)
+                restored.reject(restored.parties[1].id("id"),"Not agreed")
+                assertEquals(DocumentStatus.REJECTED,restored.status)
+            }finally{restored.close()}
+        }finally{store.saved(id).delete()}
+    }
+}

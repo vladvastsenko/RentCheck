@@ -194,4 +194,7 @@
     <string name="exchange_intro">Maak een te ondertekenen document vanuit een inspectie of importeer een ontvangen bestand. Geen account of internet nodig.</string>
     <string name="exchange_confirm_status">Documentstatus wijzigen? Verder ondertekenen is niet mogelijk.</string>
     <string name="exchange_sign_hint">Open Ondertekenen en bestanden uitwisselen vanuit de inspectie voor nieuwe handtekeningen.</string>
+    <string name="exchange_encrypted">Versleutelde kopie delen</string>
+    <string name="exchange_password">Wachtwoord</string>
+    <string name="exchange_password_hint">Gebruik minimaal 8 tekens. Deel het wachtwoord apart. Versleutelde kopieën zijn beperkt tot 64 MiB.</string>
 </resources>

@@ -194,4 +194,7 @@
     <string name="exchange_intro">Ustvarite dokument za podpis iz pregleda ali uvozite prejeto datoteko. Račun in internet nista potrebna.</string>
     <string name="exchange_confirm_status">Spremeniti stanje dokumenta? Nadaljnje podpisovanje ne bo mogoče.</string>
     <string name="exchange_sign_hint">Za nove podpise v pregledu odprite Podpisovanje in izmenjava datotek.</string>
+    <string name="exchange_encrypted">Deli šifrirano kopijo</string>
+    <string name="exchange_password">Geslo</string>
+    <string name="exchange_password_hint">Uporabite vsaj 8 znakov. Geslo delite ločeno. Šifrirane kopije so omejene na 64 MiB.</string>
 </resources>

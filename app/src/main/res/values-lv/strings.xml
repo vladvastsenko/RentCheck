@@ -194,4 +194,7 @@
     <string name="exchange_intro">Izveidojiet parakstāmu dokumentu no apskates vai importējiet saņemto failu. Konts un internets nav vajadzīgs.</string>
     <string name="exchange_confirm_status">Mainīt dokumenta statusu? Turpmāka parakstīšana nebūs iespējama.</string>
     <string name="exchange_sign_hint">Jauniem parakstiem no apskates atveriet Parakstīšana un failu apmaiņa.</string>
+    <string name="exchange_encrypted">Kopīgot šifrētu kopiju</string>
+    <string name="exchange_password">Parole</string>
+    <string name="exchange_password_hint">Izmantojiet vismaz 8 rakstzīmes. Kopīgojiet paroli atsevišķi. Šifrētas kopijas ierobežotas līdz 64 MiB.</string>
 </resources>

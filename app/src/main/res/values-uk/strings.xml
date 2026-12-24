@@ -194,4 +194,7 @@
     <string name="exchange_intro">Створіть документ для підписання з огляду або імпортуйте отриманий файл. Обліковий запис та інтернет не потрібні.</string>
     <string name="exchange_confirm_status">Змінити стан документа? Подальше підписання буде недоступним.</string>
     <string name="exchange_sign_hint">Для нових підписів відкрийте Підписання та обмін файлами з огляду.</string>
+    <string name="exchange_encrypted">Надіслати зашифровану копію</string>
+    <string name="exchange_password">Пароль</string>
+    <string name="exchange_password_hint">Використайте щонайменше 8 символів. Передайте пароль окремо. Розмір зашифрованої копії обмежено 64 МіБ.</string>
 </resources>

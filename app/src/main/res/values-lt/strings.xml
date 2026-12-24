@@ -194,4 +194,7 @@
     <string name="exchange_intro">Sukurkite pasirašomą dokumentą iš apžiūros arba importuokite gautą failą. Paskyra ar internetas nereikalingi.</string>
     <string name="exchange_confirm_status">Keisti dokumento būseną? Toliau pasirašyti nebus galima.</string>
     <string name="exchange_sign_hint">Naujiems parašams apžiūroje atidarykite Pasirašymas ir failų mainai.</string>
+    <string name="exchange_encrypted">Bendrinti užšifruotą kopiją</string>
+    <string name="exchange_password">Slaptažodis</string>
+    <string name="exchange_password_hint">Naudokite bent 8 simbolius. Slaptažodį perduokite atskirai. Užšifruotų kopijų riba – 64 MiB.</string>
 </resources>

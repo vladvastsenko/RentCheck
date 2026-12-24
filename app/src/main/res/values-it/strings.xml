@@ -194,4 +194,7 @@
     <string name="exchange_intro">Crea un documento da firmare da una verifica o importa un file ricevuto. Non servono account o Internet.</string>
     <string name="exchange_confirm_status">Cambiare lo stato? Non sarà più possibile firmare.</string>
     <string name="exchange_sign_hint">Apri Firma e scambio file dalla verifica per nuove firme.</string>
+    <string name="exchange_encrypted">Condividi copia cifrata</string>
+    <string name="exchange_password">Password</string>
+    <string name="exchange_password_hint">Usa almeno 8 caratteri. Condividi la password separatamente. Limite di 64 MiB per le copie cifrate.</string>
 </resources>

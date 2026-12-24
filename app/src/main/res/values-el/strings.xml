@@ -194,4 +194,7 @@
     <string name="exchange_intro">Δημιουργήστε έγγραφο προς υπογραφή από επιθεώρηση ή εισαγάγετε αρχείο. Δεν απαιτείται λογαριασμός ή διαδίκτυο.</string>
     <string name="exchange_confirm_status">Αλλαγή κατάστασης εγγράφου; Δεν θα επιτρέπονται άλλες υπογραφές.</string>
     <string name="exchange_sign_hint">Για νέες υπογραφές, ανοίξτε Υπογραφή και ανταλλαγή αρχείων από την επιθεώρηση.</string>
+    <string name="exchange_encrypted">Κοινοποίηση κρυπτογραφημένου αντιγράφου</string>
+    <string name="exchange_password">Κωδικός πρόσβασης</string>
+    <string name="exchange_password_hint">Χρησιμοποιήστε τουλάχιστον 8 χαρακτήρες. Μοιραστείτε τον κωδικό χωριστά. Όριο 64 MiB για κρυπτογραφημένα αντίγραφα.</string>
 </resources>

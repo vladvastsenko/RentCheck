@@ -23,7 +23,7 @@ android {
             buildConfigField("boolean", "DEVELOPER_PREMIUM", "true")
         }
     }
-    sourceSets.getByName("androidTest").assets.srcDir("schemas")
+    sourceSets.getByName("androidTest").assets.srcDirs("schemas","../docs/fixtures")
     bundle { language { enableSplit = false } }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }

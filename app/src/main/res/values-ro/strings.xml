@@ -194,4 +194,7 @@
     <string name="exchange_intro">Creează un document de semnat dintr-o inspecție sau importă un fișier primit. Nu este necesar cont sau internet.</string>
     <string name="exchange_confirm_status">Modifici starea documentului? Nu se va mai putea semna.</string>
     <string name="exchange_sign_hint">Pentru semnături noi, deschide Semnare și schimb de fișiere din inspecție.</string>
+    <string name="exchange_encrypted">Distribuie copie criptată</string>
+    <string name="exchange_password">Parolă</string>
+    <string name="exchange_password_hint">Folosește cel puțin 8 caractere. Transmite parola separat. Limita copiei criptate este 64 MiB.</string>
 </resources>

@@ -194,4 +194,7 @@
     <string name="exchange_intro">Hozzon létre aláírandó dokumentumot ellenőrzésből, vagy importáljon kapott fájlt. Fiók és internet nem szükséges.</string>
     <string name="exchange_confirm_status">Módosítja az állapotot? További aláírás nem lesz lehetséges.</string>
     <string name="exchange_sign_hint">Új aláíráshoz nyissa meg az Aláírás és fájlcsere funkciót az ellenőrzésből.</string>
+    <string name="exchange_encrypted">Titkosított példány megosztása</string>
+    <string name="exchange_password">Jelszó</string>
+    <string name="exchange_password_hint">Legalább 8 karaktert használjon. A jelszót külön ossza meg. A titkosított példány határa 64 MiB.</string>
 </resources>

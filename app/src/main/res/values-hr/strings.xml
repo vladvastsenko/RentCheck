@@ -194,4 +194,7 @@
     <string name="exchange_intro">Izradite dokument za potpis iz pregleda ili uvezite primljenu datoteku. Račun ili internet nisu potrebni.</string>
     <string name="exchange_confirm_status">Promijeniti status dokumenta? Daljnje potpisivanje neće biti moguće.</string>
     <string name="exchange_sign_hint">Za nove potpise otvorite Potpisivanje i razmjena datoteka iz pregleda.</string>
+    <string name="exchange_encrypted">Podijeli šifriranu kopiju</string>
+    <string name="exchange_password">Lozinka</string>
+    <string name="exchange_password_hint">Koristite najmanje 8 znakova. Lozinku podijelite zasebno. Ograničenje šifrirane kopije je 64 MiB.</string>
 </resources>
