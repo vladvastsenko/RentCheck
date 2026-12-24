@@ -28,6 +28,33 @@ jobs:
         run: python3 scripts/check-locales.py
       - name: Compile, test and assemble
         run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:compileDebugAndroidTestKotlin
+      - name: Sign trusted main APK with the permanent development key
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          RENTPDF_DEV_P12: ${{ secrets.ANDROID_DEV_KEYSTORE_BASE64 }}
+          RENTPDF_DEV_STORE_PASSWORD: ${{ secrets.ANDROID_DEV_KEYSTORE_PASSWORD }}
+          RENTPDF_DEV_ALIAS: ${{ secrets.ANDROID_DEV_KEY_ALIAS }}
+          RENTPDF_DEV_KEY_PASSWORD: ${{ secrets.ANDROID_DEV_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${RENTPDF_DEV_P12:?Missing ANDROID_DEV_KEYSTORE_BASE64}"
+          : "${RENTPDF_DEV_STORE_PASSWORD:?Missing ANDROID_DEV_KEYSTORE_PASSWORD}"
+          : "${RENTPDF_DEV_ALIAS:?Missing ANDROID_DEV_KEY_ALIAS}"
+          : "${RENTPDF_DEV_KEY_PASSWORD:?Missing ANDROID_DEV_KEY_PASSWORD}"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          printf '%s' "$RENTPDF_DEV_P12" | base64 --decode > "$tmp/dev.p12"
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          signer="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          "$signer" sign --ks "$tmp/dev.p12" --ks-type PKCS12 \
+            --ks-key-alias "$RENTPDF_DEV_ALIAS" \
+            --ks-pass env:RENTPDF_DEV_STORE_PASSWORD --key-pass env:RENTPDF_DEV_KEY_PASSWORD \
+            --v4-signing-enabled false --out "$tmp/signed.apk" "$apk"
+          "$signer" verify --verbose --print-certs "$tmp/signed.apk" > "$tmp/cert.txt"
+          cat "$tmp/cert.txt"
+          grep -Fqx 'Signer #1 certificate SHA-256 digest: 8915f8ebc054589abe026d3685312481608c6a49fc8cf001ba6068feb1f3ebcb' "$tmp/cert.txt"
+          mv "$tmp/signed.apk" "$apk"
       - name: Verify the debug APK
         run: |
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk
@@ -42,7 +69,14 @@ jobs:
             app/schemas/
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           name: RentPDF-0.4.2-dev
+          path: app/build/outputs/apk/debug/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request'
+        with:
+          name: RentPDF-dev-temporary-signature
           path: app/build/outputs/apk/debug/
           if-no-files-found: error
