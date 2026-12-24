@@ -1,0 +1,285 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+package fi.vladi.rentpdf.ui
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
+import fi.vladi.rentpdf.R
+import fi.vladi.rentpdf.data.*
+import fi.vladi.rentpdf.exchange.*
+import fi.vladi.rentpdf.media.PhotoStore
+import fi.vladi.rentpdf.pdf.PdfOptions
+import kotlinx.coroutines.*
+import org.json.JSONObject
+import java.io.File
+
+fun Labels.partyRole(p:JSONObject)=when(PartyRole.valueOf(p.text("role"))){
+    PartyRole.OWNER->s(R.string.owner);PartyRole.TENANT->s(R.string.tenant)
+    PartyRole.REPRESENTATIVE->s(R.string.exchange_representative);PartyRole.INSPECTOR->s(R.string.exchange_inspector)
+    PartyRole.WITNESS->s(R.string.exchange_witness);PartyRole.CUSTOM->p.text("customRole")
+}
+private fun Labels.roleName(role:PartyRole)=partyRole(obj("role" to role.name,"customRole" to s(R.string.exchange_custom)))
+private fun Labels.statusName(status:DocumentStatus)=s(when(status){
+    DocumentStatus.DRAFT->R.string.draft;DocumentStatus.READY->R.string.exchange_ready;DocumentStatus.WAITING->R.string.exchange_waiting
+    DocumentStatus.PARTIAL->R.string.exchange_partial;DocumentStatus.SIGNED->R.string.exchange_signed;DocumentStatus.REJECTED->R.string.exchange_rejected
+    DocumentStatus.ANNULLED->R.string.exchange_annulled;DocumentStatus.ARCHIVED->R.string.exchange_archived
+})
+@Composable fun ExchangeScreen(l:Labels,repo:Repository,photos:PhotoStore,settings:Settings,sourceId:String?,incomingUri:Uri?=null,consumed:()->Unit={}){
+    val ctx=LocalContext.current;val scope=rememberCoroutineScope()
+    val store=remember{ExchangeStore(ctx.applicationContext)}
+    var listing by remember{mutableStateOf(emptyList<StoredDocument>())}
+    var slot by remember{mutableStateOf<String?>(null)}
+    var session by remember{mutableStateOf<PortableSession?>(null)}
+    var conflict by remember{mutableStateOf<ImportResult.Conflict?>(null)}
+    var busy by remember{mutableStateOf(false)}
+    var error by remember{mutableStateOf(false)}
+    var stamp by remember{mutableIntStateOf(0)}
+    var pdf by remember{mutableStateOf<File?>(null)}
+    var incomingPdf by remember{mutableStateOf<File?>(null)}
+    var photoFor by remember{mutableStateOf<String?>(null)}
+    var options by remember{mutableStateOf(PdfOptions(settings.pdfLanguage,settings.pdfSecondLanguage))}
+    fun closeCurrent(){session?.close();session=null;slot=null;pdf=null;incomingPdf=null}
+    fun runWork(block:suspend ()->Unit){
+        if(busy)return
+        busy=true;error=false
+        scope.launch{
+            try{block()}catch(e:CancellationException){throw e}catch(_:Exception){error=true}
+            finally{busy=false}
+        }
+    }
+    suspend fun refresh(){listing=withContext(Dispatchers.IO){store.list()}}
+    suspend fun open(id:String){
+        val s=withContext(Dispatchers.IO){store.open(id)}
+        closeCurrent();slot=id;session=s;stamp++
+    }
+    fun mutate(block:(PortableSession)->Unit){
+        val id=slot?:return;val old=session?:return
+        runWork{
+            // Work on a validated private copy. Publish only after successful atomic save.
+            val next=withContext(Dispatchers.IO){
+                val s=store.open(id)
+                try{block(s);store.save(id,s);s}catch(t:Throwable){s.close();throw t}
+            }
+            old.close();session=next;stamp++;pdf=null;incomingPdf=null;refresh()
+        }
+    }
+    fun importUri(uri:Uri){
+        runWork{
+            val result=withContext(Dispatchers.IO){requireNotNull(ctx.contentResolver.openInputStream(uri)).use(store::import)}
+            when(result){
+                is ImportResult.Accepted->{open(result.slot);refresh()}
+                is ImportResult.Conflict->{conflict?.incoming?.close();conflict=result}
+            }
+        }
+    }
+    val importLauncher=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->uri?.let(::importUri)}
+    val exportLauncher=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(Container.MIME)){uri->
+        if(uri!=null)runWork{val id=requireNotNull(slot);withContext(Dispatchers.IO){requireNotNull(ctx.contentResolver.openOutputStream(uri)).use{out->store.saved(id).inputStream().use{it.copyTo(out)}}}}
+    }
+    val photoLauncher=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
+        val item=photoFor;photoFor=null
+        if(uri!=null&&item!=null)mutate{s->requireNotNull(ctx.contentResolver.openInputStream(uri)).use{s.addPhoto(item,it)}}
+    }
+    LaunchedEffect(Unit){
+        runWork{
+            refresh()
+            if(sourceId!=null){
+                val after=requireNotNull(repo.dao.load(sourceId))
+                val before=after.inspection.baselineId?.let{repo.dao.load(it)}
+                open(withContext(Dispatchers.IO){store.create(after,before,photos)});refresh()
+            }
+        }
+    }
+    LaunchedEffect(incomingUri,busy){if(incomingUri!=null&&!busy){consumed();importUri(incomingUri)}}
+    DisposableEffect(Unit){onDispose{session?.close();conflict?.incoming?.close()}}
+    BackHandler(enabled=session!=null&&!busy){closeCurrent()}
+    conflict?.let{c->
+        AlertDialog(onDismissRequest={c.incoming.close();conflict=null},title={Text(l.s(R.string.exchange_conflict))},
+            text={Text(l.s(R.string.exchange_conflict_note)+"\n"+c.existing.joinToString("\n"){l.s(R.string.revision_number,it.revision)+" · "+it.hash.take(12)})},
+            confirmButton={TextButton(enabled=!busy,onClick={runWork{val id=withContext(Dispatchers.IO){store.keep(c.incoming)};conflict=null;open(id);refresh()}}){Text(l.s(R.string.exchange_keep_both))}},
+            dismissButton={TextButton(onClick={c.incoming.close();conflict=null}){Text(l.s(R.string.cancel))}})
+    }
+    Column(Modifier.fillMaxSize()){
+        if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+        if(error)Text(l.s(R.string.exchange_error),color=MaterialTheme.colorScheme.error)
+        val s=session
+        if(s==null){
+            Button(enabled=!busy,onClick={importLauncher.launch(arrayOf(Container.MIME,"application/zip","application/octet-stream","*/*"))},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_import))}
+            LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp),contentPadding=PaddingValues(vertical=12.dp)){
+                item{Text(l.s(R.string.exchange_intro),style=MaterialTheme.typography.bodyMedium)}
+                items(listing,key={it.slot}){d->Card(enabled=!busy,onClick={runWork{open(d.slot)}},modifier=Modifier.fillMaxWidth()){
+                    Column(Modifier.padding(12.dp)){Text(d.title,style=MaterialTheme.typography.titleMedium);Text(l.s(R.string.revision_number,d.revision)+" · "+d.hash.take(12))}
+                }}
+            }
+        }else key(stamp){
+            var adding by remember{mutableStateOf(false)}
+            var signing by remember{mutableStateOf<String?>(null)}
+            var rejecting by remember{mutableStateOf<String?>(null)}
+            var editing by remember{mutableStateOf<Item?>(null)}
+            var confirmation by remember{mutableStateOf<String?>(null)}
+            val current=s.current
+            val signedCount=s.signed.count{it.text("decision")=="SIGN"}
+            val baseline=s.baseline
+            val reports=remember{File(s.stage,"reports").listFiles().orEmpty().filter{it.extension=="pdf"}}
+            LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp),contentPadding=PaddingValues(vertical=12.dp)){
+                item{
+                    TextButton(enabled=!busy,onClick={closeCurrent()}){Text(l.s(R.string.back))}
+                    Text(s.title,style=MaterialTheme.typography.headlineSmall)
+                    Text(l.statusName(s.status),color=MaterialTheme.colorScheme.primary)
+                    Text(l.s(R.string.revision_number,s.revision)+" · "+l.s(R.string.exchange_progress,signedCount,s.parties.size))
+                    Text("ID: "+s.id,style=MaterialTheme.typography.labelSmall)
+                    Text("SHA-256: "+s.hash,style=MaterialTheme.typography.labelSmall)
+                    Text(l.s(R.string.exchange_disclaimer),style=MaterialTheme.typography.bodySmall)
+                    TextButton(enabled=!busy,onClick={runWork{withContext(Dispatchers.IO){Container.validate(s)};stamp++}}){Text(l.s(R.string.verify_photo))}
+                }
+                item{Text(l.s(R.string.exchange_participants),style=MaterialTheme.typography.titleLarge)}
+                items(s.parties,key={it.id("id")}){p->
+                    val pid=p.id("id");val decision=s.decision(pid)
+                    Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp)){
+                        Text(p.text("name")+" · "+l.partyRole(p),style=MaterialTheme.typography.titleMedium)
+                        Text(when(decision?.text("decision")){"SIGN"->l.s(R.string.exchange_signed);"REJECT"->l.s(R.string.exchange_rejected);else->l.s(R.string.exchange_waiting)})
+                        decision?.let{d->Text(d.text("at"));if(d.text("decision")=="SIGN"){Text(l.s(R.string.exchange_ack));PortableImage(s.file(d.text("path")),100)}else Text(d.text("reason"))}
+                        if(s.editable)TextButton(enabled=!busy,onClick={mutate{it.removeParty(pid)}}){Text(l.s(R.string.delete))}
+                        if(s.ready&&!s.closed&&s.status!=DocumentStatus.REJECTED&&decision==null){
+                            Row{Button(enabled=!busy,onClick={signing=pid}){Text(l.s(R.string.sign))};TextButton(enabled=!busy,onClick={rejecting=pid}){Text(l.s(R.string.exchange_reject))}}
+                        }
+                    }}
+                }
+                if(s.editable)item{
+                    OutlinedButton(enabled=!busy,onClick={adding=true},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_add_party))}
+                    Button(enabled=!busy&&s.parties.isNotEmpty(),onClick={confirmation="ready"},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_ready))}
+                }
+                item{
+                    OutlinedButton(enabled=!busy,onClick={runWork{
+                        val id=requireNotNull(slot)
+                        if(!s.closed&&s.ready){withContext(Dispatchers.IO){s.shared();store.save(id,s)};stamp++}
+                        val uri=FileProvider.getUriForFile(ctx,ctx.packageName+".files",store.saved(id))
+                        ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type=Container.MIME;putExtra(Intent.EXTRA_STREAM,uri);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},l.s(R.string.share)))
+                    }},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_share))}
+                    OutlinedButton(enabled=!busy,onClick={exportLauncher.launch("RentPDF-"+s.id.take(8)+"-r"+s.revision+".rentpdf")},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.save)+" .rentpdf")}
+                    OutlinedButton(enabled=!busy,onClick={importLauncher.launch(arrayOf("*/*"))},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_import))}
+                    if(!s.editable)TextButton(enabled=!busy,onClick={confirmation="revision"}){Text(l.s(R.string.new_revision))}
+                    if(!s.closed)Row{
+                        TextButton(enabled=!busy,onClick={confirmation="ANNULLED"}){Text(l.s(R.string.exchange_annulled))}
+                        TextButton(enabled=!busy,onClick={confirmation="ARCHIVED"}){Text(l.s(R.string.exchange_archived))}
+                    }
+                }
+                item{
+                    Text(l.s(R.string.pdf_report),style=MaterialTheme.typography.titleLarge)
+                    if(s.status==DocumentStatus.SIGNED){
+                        ExchangeChoice(l.s(R.string.pdf_language),listOf("system")+supportedLanguages,options.language,{languageName(l,it)}){options=options.copy(language=it)}
+                        Button(enabled=!busy,onClick={runWork{
+                            val id=requireNotNull(slot)
+                            val f=withContext(Dispatchers.IO){val result=finalPdf(ctx,s,options);store.save(id,s);result}
+                            pdf=f;stamp++
+                        }},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.generate_pdf))}
+                    }
+                    reports.forEach{f->TextButton(enabled=!busy,onClick={runWork{
+                        incomingPdf=withContext(Dispatchers.IO){val dir=File(ctx.filesDir,"reports").apply{mkdirs()};val dest=File(dir,"Received_"+f.name);if(!dest.exists())f.copyTo(dest);dest}
+                    }}){Text(l.s(R.string.pdf_report)+" · "+f.name.take(12))}}
+                    (pdf?:incomingPdf)?.let{PdfViewer(l,it)}
+                }
+                item{Text(l.s(R.string.exchange_content),style=MaterialTheme.typography.titleLarge);Text(current.inspection.address);Text(l.kind(current.inspection.kind))}
+                current.rooms.forEach{r->
+                    item{Text(l.room(r.room.kind,r.room.name),style=MaterialTheme.typography.titleMedium)}
+                    items(r.items,key={it.item.id}){entry->
+                        Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp)){
+                            Text(l.element(entry.item)+" · "+l.condition(entry.item.condition))
+                            listOf(entry.item.comment,entry.item.damageSize,entry.item.repairCost,entry.item.repairDue,entry.item.repairStatus).filter{it.isNotBlank()}.forEach{Text(it)}
+                            if(entry.item.needsRepair)Text(l.s(R.string.repair_needed))
+                            entry.photos.forEach{p->PortableImage(s.file(p.original),200);Text("SHA-256: "+p.sha256,style=MaterialTheme.typography.labelSmall)}
+                            if(s.editable){Row{TextButton(enabled=!busy,onClick={editing=entry.item}){Text(l.s(R.string.edit))};TextButton(enabled=!busy,onClick={photoFor=entry.item.id;photoLauncher.launch(arrayOf("image/*"))}){Text(l.s(R.string.photos)+" +")}}}
+                        }}
+                    }
+                }
+                item{Text(l.s(R.string.handover),style=MaterialTheme.typography.titleLarge)}
+                items(current.records,key={it.id}){r->Text(r.label,style=MaterialTheme.typography.titleMedium);l.recordLines(r).forEach{(k,v)->Text("$k: $v")}}
+                baseline?.let{old->
+                    item{Text(l.s(R.string.comparison),style=MaterialTheme.typography.titleLarge);RecordComparison(l,old.records,current.records)}
+                    items(compare(old,current)){r->
+                        Text(l.room(r.room.kind,r.room.name)+" · "+l.element((r.after?:r.before)!!.item)+" · "+l.change(r.change))
+                        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                            Column(Modifier.weight(1f)){Text(l.s(R.string.before));r.before?.let{Text(l.condition(it.item.condition));Text(it.item.comment);it.photos.forEach{p->PortableImage(s.file(p.original),130)}}}
+                            Column(Modifier.weight(1f)){Text(l.s(R.string.after));r.after?.let{Text(l.condition(it.item.condition));Text(it.item.comment);it.photos.forEach{p->PortableImage(s.file(p.original),130)}}}
+                        }
+                    }
+                }
+            }
+            if(adding)PartyDialog(l,{adding=false}){name,role,custom->adding=false;mutate{it.addParty(name,role,custom)}}
+            signing?.let{id->SigningDialog(l,s.party(id),{signing=null}){strokes->signing=null;mutate{it.sign(id,strokes,true)}}}
+            rejecting?.let{id->
+                var reason by remember{mutableStateOf("")}
+                AlertDialog(onDismissRequest={rejecting=null},title={Text(l.s(R.string.exchange_reject))},text={OutlinedTextField(reason,{reason=it},label={Text(l.s(R.string.comment))})},
+                    confirmButton={TextButton(enabled=reason.isNotBlank(),onClick={rejecting=null;mutate{it.reject(id,reason)}}){Text(l.s(R.string.confirm))}},dismissButton={TextButton(onClick={rejecting=null}){Text(l.s(R.string.cancel))}})
+            }
+            editing?.let{item->
+                var condition by remember{mutableStateOf(item.condition)};var note by remember{mutableStateOf(item.comment)}
+                AlertDialog(onDismissRequest={editing=null},title={Text(l.element(item))},text={Column{ExchangeChoice(l.s(R.string.condition),Condition.entries.map{it.name},condition,l::condition){condition=it};OutlinedTextField(note,{note=it},label={Text(l.s(R.string.comment))})}},
+                    confirmButton={TextButton(onClick={editing=null;mutate{it.editItem(item.id,condition,note)}}){Text(l.s(R.string.save))}},dismissButton={TextButton(onClick={editing=null}){Text(l.s(R.string.cancel))}})
+            }
+            confirmation?.let{action->
+                AlertDialog(onDismissRequest={confirmation=null},text={Text(l.s(if(action=="ready")R.string.exchange_lock else if(action=="revision")R.string.revision_warning else R.string.exchange_confirm_status))},
+                    confirmButton={TextButton(onClick={
+                        confirmation=null
+                        when(action){"ready"->mutate{it.prepare()};"revision"->runWork{open(withContext(Dispatchers.IO){store.newRevision(requireNotNull(slot))});refresh()};else->mutate{it.setLifecycle(action)}}
+                    }){Text(l.s(R.string.confirm))}},dismissButton={TextButton(onClick={confirmation=null}){Text(l.s(R.string.cancel))}})
+            }
+        }
+    }
+}
+@Composable private fun PortableImage(file:File,height:Int){
+    val bitmap by produceState<Bitmap?>(null,file){value=withContext(Dispatchers.IO){runCatching{
+        val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true};BitmapFactory.decodeFile(file.path,bounds)
+        var sample=1;while(maxOf(bounds.outWidth,bounds.outHeight)/sample>1200)sample*=2
+        BitmapFactory.decodeFile(file.path,BitmapFactory.Options().apply{inSampleSize=sample})
+    }.getOrNull()}}
+    bitmap?.let{Image(it.asImageBitmap(),null,Modifier.fillMaxWidth().height(height.dp))}
+}
+@Composable private fun ExchangeChoice(label:String,values:List<String>,selected:String,display:(String)->String,choose:(String)->Unit){
+    var open by remember{mutableStateOf(false)}
+    Box{OutlinedButton(onClick={open=true},modifier=Modifier.fillMaxWidth()){Text(label+": "+display(selected))};DropdownMenu(open,{open=false}){values.forEach{v->DropdownMenuItem(text={Text(display(v))},onClick={choose(v);open=false})}}}
+}
+@Composable private fun PartyDialog(l:Labels,dismiss:()->Unit,save:(String,PartyRole,String)->Unit){
+    var name by remember{mutableStateOf("")};var role by remember{mutableStateOf(PartyRole.OWNER)};var custom by remember{mutableStateOf("")}
+    AlertDialog(onDismissRequest=dismiss,title={Text(l.s(R.string.exchange_add_party))},text={Column{
+        OutlinedTextField(name,{name=it},label={Text(l.s(R.string.name))})
+        ExchangeChoice(l.s(R.string.role),PartyRole.entries.map{it.name},role.name,{l.roleName(PartyRole.valueOf(it))}){role=PartyRole.valueOf(it)}
+        if(role==PartyRole.CUSTOM)OutlinedTextField(custom,{custom=it},label={Text(l.s(R.string.role))})
+    }},confirmButton={TextButton(enabled=name.isNotBlank()&&(role!=PartyRole.CUSTOM||custom.isNotBlank()),onClick={save(name,role,custom)}){Text(l.s(R.string.save))}},dismissButton={TextButton(onClick=dismiss){Text(l.s(R.string.cancel))}})
+}
+@Composable private fun SigningDialog(l:Labels,p:JSONObject,dismiss:()->Unit,save:(List<List<Point>>)->Unit){
+    var ack by remember{mutableStateOf(false)};var strokes by remember{mutableStateOf<List<List<Point>>>(emptyList())}
+    var active by remember{mutableStateOf<List<Point>>(emptyList())}
+    AlertDialog(onDismissRequest=dismiss,title={Text(p.text("name")+" · "+l.partyRole(p))},text={
+        Column(Modifier.verticalScroll(rememberScrollState())){
+            Text(l.s(R.string.exchange_disclaimer))
+            Row{Checkbox(ack,{ack=it});Text(l.s(R.string.exchange_ack),Modifier.padding(top=12.dp))}
+            Text(l.s(R.string.draw_signature))
+            SignatureInk(strokes+listOf(active),Modifier.fillMaxWidth().height(150.dp).pointerInput(Unit){
+                fun point(p:Offset)=Point((p.x/size.width.coerceAtLeast(1)).coerceIn(0f,1f),(p.y/size.height.coerceAtLeast(1)).coerceIn(0f,1f))
+                detectDragGestures(onDragStart={active=listOf(point(it))},onDragEnd={if(active.size>=2)strokes=strokes+listOf(active);active=emptyList()},onDragCancel={active=emptyList()}){change,_->change.consume();active=active+point(change.position)}
+            })
+            TextButton(onClick={strokes=emptyList();active=emptyList()}){Text(l.s(R.string.clear_signature))}
+        }
+    },confirmButton={TextButton(enabled=ack&&strokes.isNotEmpty(),onClick={save(strokes)}){Text(l.s(R.string.sign))}},dismissButton={TextButton(onClick=dismiss){Text(l.s(R.string.cancel))}})
+}

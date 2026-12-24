@@ -52,7 +52,7 @@ fun HandoverScreen(l:Labels,d:InspectionDetails,busy:Boolean,save:(HandoverRecor
         items(d.signatures,key={it.id}){sig->
             Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp)){Text(sig.role+" · "+sig.name);Text(l.date(sig.signedAt));SignatureInk(SignatureCodec.decode(sig.strokes),Modifier.fillMaxWidth().height(100.dp));if(!locked)TextButton(enabled=!busy,onClick={removeSign=sig}){Text(l.s(R.string.delete))}}}
         }
-        if(!locked)item{Button(enabled=!busy,onClick={signing=true},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.sign))}}
+        item{Text(l.s(R.string.exchange_sign_hint),style=MaterialTheme.typography.bodySmall)}
         item{Text(l.s(R.string.neutral_note),style=MaterialTheme.typography.bodySmall)}
     }
     editing?.let{original->RecordDialog(l,original,{editing=null}){save(it);editing=null}}

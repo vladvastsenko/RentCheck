@@ -43,11 +43,13 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
-fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:Labels,store:PhotoStore){
+fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:Labels,store:PhotoStore,incoming:Uri?=null,consumed:()->Unit={}){
     val properties by repo.dao.properties().collectAsStateWithLifecycle(initialValue=emptyList())
     val inspections by repo.dao.inspections().collectAsStateWithLifecycle(initialValue=emptyList())
     var page by rememberSaveable{mutableStateOf("home")}
     var propertyId by rememberSaveable{mutableStateOf("")}
+    var exchangeSource by rememberSaveable{mutableStateOf<String?>(null)}
+    LaunchedEffect(incoming){if(incoming!=null){exchangeSource=null;page="exchange"}}
     var inspectionId by rememberSaveable{mutableStateOf("")}
     var roomId by rememberSaveable{mutableStateOf("")}
     var itemId by rememberSaveable{mutableStateOf("")}
@@ -82,7 +84,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     val property=properties.find{it.id==propertyId}
     val current=inspections.find{it.id==inspectionId}
     val details by remember(inspectionId){repo.dao.details(inspectionId)}.collectAsStateWithLifecycle(initialValue=null)
-    val title=when(page){"properties"->l.s(R.string.properties);"new"->l.s(R.string.new_check);"property"->property?.name.orEmpty();"history"->l.s(R.string.history);"inspection"->current?.let{l.kind(it.kind)}.orEmpty();"room"->details?.rooms?.find{it.room.id==roomId}?.room?.let{l.room(it.kind,it.name)}.orEmpty();"item"->l.s(R.string.element);"compare","compare_detail"->l.s(R.string.comparison);"handover"->l.s(R.string.handover);"pdf"->l.s(R.string.pdf_report);"settings"->l.s(R.string.settings);"documents"->l.s(R.string.documents);"calendar"->l.s(R.string.calendar);else->"RentPDF"}
+    val title=when(page){"properties"->l.s(R.string.properties);"new"->l.s(R.string.new_check);"property"->property?.name.orEmpty();"history"->l.s(R.string.history);"inspection"->current?.let{l.kind(it.kind)}.orEmpty();"room"->details?.rooms?.find{it.room.id==roomId}?.room?.let{l.room(it.kind,it.name)}.orEmpty();"item"->l.s(R.string.element);"compare","compare_detail"->l.s(R.string.comparison);"handover"->l.s(R.string.handover);"pdf"->l.s(R.string.pdf_report);"exchange"->l.s(R.string.exchange_title);"settings"->l.s(R.string.settings);"documents"->l.s(R.string.documents);"calendar"->l.s(R.string.calendar);else->"RentPDF"}
     Scaffold(containerColor=MaterialTheme.colorScheme.background,topBar={
         TopAppBar(title={Text(title)},navigationIcon={if(page!="home")IconButton(onClick={if(!busy)back()}){Icon(Icons.AutoMirrored.Filled.ArrowBack,l.s(R.string.back))}},actions={
             if(Entitlement().premium)Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.padding(end=16.dp)){PremiumCrown();Text(l.s(R.string.premium),color=Color(0xFFBD8B25))}
@@ -92,12 +94,12 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
             Column(Modifier.widthIn(max=760.dp).fillMaxWidth().padding(horizontal=16.dp)){
                 if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
                 when(page){
-                    "home"->Home(l,settings,properties.size,inspections.size){page=it}
+                    "home"->Home(l,settings,properties.size,inspections.size){exchangeSource=null;page=it}
                     "properties"->Properties(l,properties,{p->act{repo.dao.saveProperty(p)}},{propertyId=it;page="property"})
                     "property"->if(property!=null)PropertyScreen(l,repo,property,inspections.filter{it.propertyId==property.id},::act,{page="new"},{inspectionId=it;page="inspection"})
                     "new"->NewCheck(l,properties,inspections,propertyId){p,k,b->act{inspectionId=repo.start(p,k,b);propertyId=p;page="inspection"}}
                     "history"->History(l,inspections){inspectionId=it;page="inspection"}
-                    "inspection"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->InspectionScreen(l,d,{roomId=it;page="room"},{act{repo.finish(d.inspection.id)}},{page="compare_detail"},{page="handover"},{act{inspectionId=repo.revise(d.inspection.id);page="inspection"}},{page="pdf"})}
+                    "inspection"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->InspectionScreen(l,d,{roomId=it;page="room"},{act{repo.finish(d.inspection.id)}},{page="compare_detail"},{page="handover"},{act{inspectionId=repo.revise(d.inspection.id);page="inspection"}},{page="pdf"},{exchangeSource=d.inspection.id;page="exchange"})}
                     "room"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->d.rooms.find{it.room.id==roomId}?.let{r->RoomScreen(l,r,d.inspection.completedAt!=null,busy,{itemId=it;itemDirty=false;page="item"},{name->act{repo.addItem(r.room.id,name)}},{item,condition->act{repo.update(item.copy(condition=condition))}})}}
                     "item"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->d.rooms.find{it.room.id==roomId}?.items?.find{it.item.id==itemId}?.let{item->ItemScreen(l,item,d.inspection.completedAt!=null,store,busy,{v->act{repo.update(v)}},{uri->act{val photo=store.importPhoto(item.item.id,uri);try{repo.addPhoto(photo)}catch(e:Throwable){store.discard(photo);throw e}}},{act{val photos=repo.removeItem(item.item);photos.forEach(store::discard);itemDirty=false;page="room"}},{scope.launch{snackbar.showSnackbar(l.s(R.string.failed))}},{itemDirty=it},{p->act{if(repo.removePhoto(p))store.discard(p)}})}}
                     "handover"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->HandoverScreen(l,d,busy,{v->act{repo.saveRecord(v)}},{v->act{repo.removeRecord(v)}},{v->act{repo.sign(v)}},{v->act{repo.removeSignature(v)}})}
@@ -105,6 +107,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
                     "compare"->History(l,inspections.filter{it.baselineId!=null}){inspectionId=it;page="compare_detail"}
                     "compare_detail"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->CompareScreen(l,repo,d,store)}
                     "settings"->SettingsScreen(l,settings){value->act{settingsRepo.save(value)}}
+                    "exchange"->ExchangeScreen(l,repo,store,settings,exchangeSource,incoming,consumed)
                     "documents"->DocumentsScreen(l)
                     "calendar"->Text(l.s(R.string.future_module),Modifier.padding(20.dp))
                 }
@@ -122,6 +125,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
         item{HomeCard(l.s(R.string.properties),Icons.Default.Home,Color(0xFF087F80)){open("properties")}}
         item{HomeCard(l.s(R.string.history),Icons.AutoMirrored.Filled.List,Color(0xFF4168A3)){open("history")}}
         item{HomeCard(l.s(R.string.comparison),Icons.AutoMirrored.Filled.CompareArrows,Color(0xFF8A5EAE)){open("compare")}}
+        item{HomeCard(l.s(R.string.exchange_title),Icons.Default.Edit,Color(0xFF087F83)){open("exchange")}}
         item{HomeCard(l.s(R.string.documents),Icons.Default.Description,Color(0xFFB36B25)){open("documents")}}
         item{HomeCard(l.s(R.string.calendar),Icons.Default.DateRange,Color(0xFF668347)){open("calendar")}}
         item{HomeCard(l.s(R.string.settings),Icons.Default.Settings,Color(0xFF52686C)){open("settings")}}
@@ -213,7 +217,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
 @Composable private fun History(l:Labels,inspections:List<Inspection>,open:(String)->Unit){
     LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(vertical=12.dp)){if(inspections.isEmpty())item{Text(l.s(R.string.no_checks))};items(inspections,key={it.id}){v->CheckCard(l,v){open(v.id)}}}
 }
-@Composable private fun InspectionScreen(l:Labels,d:InspectionDetails,open:(String)->Unit,finish:()->Unit,compare:()->Unit,handover:()->Unit,revise:()->Unit,pdf:()->Unit){
+@Composable private fun InspectionScreen(l:Labels,d:InspectionDetails,open:(String)->Unit,finish:()->Unit,compare:()->Unit,handover:()->Unit,revise:()->Unit,pdf:()->Unit,exchange:()->Unit){
     var confirm by remember{mutableStateOf(false)}
     var revisionConfirm by remember{mutableStateOf(false)}
     val all=d.rooms.flatMap{it.items}
@@ -222,6 +226,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
         item{Text(d.inspection.propertyName,style=MaterialTheme.typography.headlineSmall);Text(l.s(R.string.progress,checked,all.size));LinearProgressIndicator(progress={if(all.isEmpty())0f else checked.toFloat()/all.size},modifier=Modifier.fillMaxWidth())}
         items(d.rooms,key={it.room.id}){r->Card(onClick={open(r.room.id)},modifier=Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp)){Text(l.room(r.room.kind,r.room.name),style=MaterialTheme.typography.titleLarge);Text(l.s(R.string.progress,r.items.count{it.item.condition!=Condition.UNCHECKED.name},r.items.size))}}}
         item{OutlinedButton(onClick=handover,modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.handover))}}
+        item{Button(onClick=exchange,modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_title))}}
         item{OutlinedButton(onClick=pdf,modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.pdf_report))}}
         if(d.inspection.revision>1)item{Text(l.s(R.string.revision_number,d.inspection.revision))}
         if(d.inspection.baselineId!=null)item{OutlinedButton(onClick=compare,modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.comparison))}}

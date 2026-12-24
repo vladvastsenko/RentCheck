@@ -17,8 +17,11 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 data class PdfOptions(val language:String="system",val second:String="",val paper:String="A4",val photosPerPage:Int=4,val comparison:Boolean=false)
+data class PdfParty(val role:String,val name:String,val signedAt:String?,val acknowledged:Boolean,val png:File?)
+data class SigningAppendix(val documentId:String,val revision:Int,val hash:String,val parties:List<PdfParty>)
 object ReportPdf {
-    suspend fun generate(context:Context, after:InspectionDetails,before:InspectionDetails?,options:PdfOptions,store:PhotoStore):File=withContext(Dispatchers.IO){
+    suspend fun generate(context:Context, after:InspectionDetails,before:InspectionDetails?,options:PdfOptions,store:PhotoStore):File=generate(context,after,before,options,{p->store.file(p.preview)},null)
+    suspend fun generate(context:Context,after:InspectionDetails,before:InspectionDetails?,options:PdfOptions,photoFile:(Photo)->File,appendix:SigningAppendix?):File=withContext(Dispatchers.IO){
         require(!options.comparison || (before!=null && after.inspection.baselineId==before.inspection.id))
         require(options.photosPerPage in listOf(2,4,6,9,12))
         val a=Labels(localizedContext(context,options.language))
@@ -41,7 +44,8 @@ object ReportPdf {
             writer.paragraph(label(R.string.revision_number,inspection.revision)+" · "+label(if(inspection.completedAt==null)R.string.draft else R.string.completed))
             inspection.revisionOf?.let{writer.paragraph(label(R.string.new_revision)+": "+it)}
             inspection.completedAt?.let{writer.paragraph(label(R.string.completed)+": "+a.date(it))}
-            writer.paragraph("ID: "+inspection.id,9f)
+            writer.paragraph("ID: "+(appendix?.documentId?:inspection.id),9f)
+            appendix?.let{writer.paragraph("SHA-256: "+it.hash,9f)}
             writer.paragraph(label(R.string.neutral_note),10f)
             if(options.comparison){
                 val old=requireNotNull(before)
@@ -58,7 +62,7 @@ object ReportPdf {
                         writer.paragraph(label(R.string.hash_notice),9f)
                         listOf(label(R.string.before) to left,label(R.string.after) to right).forEach{(side,photos)->photos.forEachIndexed{i,p->writer.paragraph("$side ${i+1}: "+photoCaption(a,b,p),8f)}}
                         (0 until maxOf(left.size,right.size)).chunked((options.photosPerPage/2).coerceAtLeast(1)).forEach{indices->
-                            writer.photoPage(indices.flatMap{i->listOf(left.getOrNull(i) to (label(R.string.before)+" ${i+1}"),right.getOrNull(i) to (label(R.string.after)+" ${i+1}"))},2,options.photosPerPage/2,store)
+                            writer.photoPage(indices.flatMap{i->listOf(left.getOrNull(i) to (label(R.string.before)+" ${i+1}"),right.getOrNull(i) to (label(R.string.after)+" ${i+1}"))},2,options.photosPerPage/2,photoFile)
                         }
                     }
                 }
@@ -82,7 +86,7 @@ object ReportPdf {
                             writer.paragraph(label(R.string.hash_notice),9f)
                             entry.photos.forEachIndexed{i,p->writer.paragraph("${label(R.string.photos)} ${i+1}: "+photoCaption(a,b,p),8f)}
                             val columns=if(options.photosPerPage in listOf(9,12))3 else 2
-                            entry.photos.mapIndexed{i,p->p to (label(R.string.photos)+" ${i+1}")}.chunked(options.photosPerPage).forEach{group->writer.photoPage(group,columns,(options.photosPerPage+columns-1)/columns,store)}
+                            entry.photos.mapIndexed{i,p->p to (label(R.string.photos)+" ${i+1}")}.chunked(options.photosPerPage).forEach{group->writer.photoPage(group,columns,(options.photosPerPage+columns-1)/columns,photoFile)}
                         }
                     }
                 }
@@ -95,6 +99,19 @@ object ReportPdf {
                 signatures.forEach{sig->
                     writer.paragraph(sig.role+" · "+sig.name+" · "+a.date(sig.signedAt))
                     writer.signature(SignatureCodec.decode(sig.strokes))
+                }
+            }
+            appendix?.let{aData->
+                writer.startSection()
+                writer.heading(label(R.string.signatures),18f)
+                writer.paragraph("ID: "+aData.documentId+" · "+label(R.string.revision_number,aData.revision),10f)
+                writer.paragraph("SHA-256: "+aData.hash,9f)
+                writer.paragraph(label(R.string.exchange_disclaimer),10f)
+                aData.parties.forEach{p->
+                    writer.heading(p.role+" · "+p.name,13f)
+                    p.signedAt?.let{writer.paragraph(it)}
+                    if(p.acknowledged)writer.paragraph(label(R.string.exchange_ack))
+                    p.png?.let{writer.signaturePng(it)}
                 }
             }
             writer.finish()
@@ -164,7 +181,7 @@ object ReportPdf {
                 if(remaining.isNotEmpty())newPage()
             }
         }
-        fun photoPage(entries:List<Pair<Photo?,String>>,columns:Int,rows:Int,store:PhotoStore){
+        fun photoPage(entries:List<Pair<Photo?,String>>,columns:Int,rows:Int,photoFile:(Photo)->File){
             newPage()
             val gap=8f;val cellW=(content-gap*(columns-1))/columns;val cellH=(bottom-y-gap*(rows-1))/rows
             entries.forEachIndexed{i,(photo,caption)->
@@ -172,7 +189,13 @@ object ReportPdf {
                 paint.color=Color.DKGRAY;paint.textSize=10f;canvas.drawText(caption,x,top+12,paint)
                 paint.color=Color.LTGRAY;paint.style=Paint.Style.STROKE;canvas.drawRect(x,top+17,x+cellW,top+cellH,paint);paint.style=Paint.Style.FILL
                 photo?.let{p->
-                    val bitmap=runCatching{BitmapFactory.decodeFile(store.file(p.preview).path,BitmapFactory.Options().apply{inSampleSize=if(rows>=3)4 else 2})}.getOrNull()
+                    val bitmap=runCatching{
+                        val f=photoFile(p);val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
+                        BitmapFactory.decodeFile(f.path,bounds)
+                        var sample=1
+                        while(maxOf(bounds.outWidth,bounds.outHeight)/sample>1400)sample*=2
+                        BitmapFactory.decodeFile(f.path,BitmapFactory.Options().apply{inSampleSize=sample})
+                    }.getOrNull()
                     bitmap?.let{bm->try{
                         val scale=minOf(cellW/bm.width,(cellH-17)/bm.height)
                         val w=bm.width*scale;val h=bm.height*scale
@@ -181,6 +204,16 @@ object ReportPdf {
                 }
             }
             y=bottom
+        }
+        fun startSection(){newPage()}
+        fun signaturePng(file:File){
+            ensure(110f)
+            val image=requireNotNull(BitmapFactory.decodeFile(file.path))
+            try{
+                val scale=minOf(260f/image.width,90f/image.height)
+                canvas.drawBitmap(image,null,RectF(margin,y,margin+image.width*scale,y+image.height*scale),null)
+                y+=image.height*scale+12
+            }finally{image.recycle()}
         }
         fun signature(strokes:List<List<Point>>){
             ensure(95f);paint.color=Color.rgb(38,52,61);paint.strokeWidth=1.6f;paint.strokeCap=Paint.Cap.ROUND

@@ -43,6 +43,6 @@ jobs:
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
-          name: RentPDF-0.2.0-dev
+          name: RentPDF-0.3.0-dev
           path: app/build/outputs/apk/debug/
           if-no-files-found: error
