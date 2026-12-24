@@ -250,13 +250,17 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                     if(s.editable)OutlinedButton(enabled=!busy,onClick={attachmentLauncher.launch(arrayOf("*/*"))},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.documents)+" +")}
                     s.document.getJSONArray("annotations").objects().filterNot{it.has("photoId")}.forEach{a->PortableImage(s.file(a.text("path")),200);Text("SHA-256: "+a.text("sha256"),style=MaterialTheme.typography.labelSmall)}
                 }
-                item{Text(l.s(R.string.exchange_content),style=MaterialTheme.typography.titleLarge);Text(current.inspection.address);Text(l.kind(current.inspection.kind))}
+                item{Text(l.s(R.string.exchange_content),style=MaterialTheme.typography.titleLarge);Text(current.inspection.address);Text(l.kind(current.inspection.kind))
+                    val date=current.inspection.observedDate.ifBlank{DateOnly.fromTimestamp(current.inspection.createdAt)}
+                    if(s.editable)DateField(l,R.string.inspection_date,date,enabled=!busy,allowClear=false){value->mutate{it.setInspectionDate(value)}}
+                    else Text(l.s(R.string.inspection_date)+": "+l.dateOnly(date))
+                }
                 current.rooms.forEach{r->
                     item{Text(l.room(r.room.kind,r.room.name),style=MaterialTheme.typography.titleMedium)}
                     items(r.items,key={it.item.id}){entry->
                         Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp)){
                             Text(l.element(entry.item)+" · "+l.condition(entry.item.condition))
-                            listOf(entry.item.comment,entry.item.damageSize,entry.item.repairCost,entry.item.repairDue,entry.item.repairStatus).filter{it.isNotBlank()}.forEach{Text(it)}
+                            listOf(entry.item.comment,entry.item.damageSize,entry.item.repairCost,l.dateOnly(entry.item.repairDue),entry.item.repairStatus).filter{it.isNotBlank()}.forEach{Text(it)}
                             if(entry.item.needsRepair)Text(l.s(R.string.repair_needed))
                             entry.photos.forEach{p->PortablePhoto(l,s,p,200);Text("SHA-256: "+p.sha256,style=MaterialTheme.typography.labelSmall)
                                 if(s.editable)TextButton(enabled=!busy,onClick={editingPhoto=p}){Text(l.s(R.string.mark_edit))}
@@ -266,7 +270,10 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                     }
                 }
                 item{Text(l.s(R.string.handover),style=MaterialTheme.typography.titleLarge)}
-                items(current.records,key={it.id}){r->Text(r.label,style=MaterialTheme.typography.titleMedium);l.recordLines(r).forEach{(k,v)->Text("$k: $v")}}
+                items(current.records,key={it.id}){r->
+                    Text(r.label,style=MaterialTheme.typography.titleMedium);l.recordLines(r).forEach{(k,v)->Text("$k: $v")}
+                    if(s.editable)DateField(l,recordDateLabel(r),r.recordDate,enabled=!busy){value->mutate{it.setRecordDate(r.id,value)}}
+                }
                 baseline?.let{old->
                     item{Text(l.s(R.string.comparison),style=MaterialTheme.typography.titleLarge);RecordComparison(l,old.records,current.records)}
                     items(compare(old,current)){r->
@@ -287,9 +294,9 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                     confirmButton={TextButton(enabled=reason.isNotBlank(),onClick={rejecting=null;mutate{it.reject(id,reason)}}){Text(l.s(R.string.confirm))}},dismissButton={TextButton(onClick={rejecting=null}){Text(l.s(R.string.cancel))}})
             }
             editing?.let{item->
-                var condition by remember{mutableStateOf(item.condition)};var note by remember{mutableStateOf(item.comment)}
-                AlertDialog(onDismissRequest={editing=null},title={Text(l.element(item))},text={Column{ExchangeChoice(l.s(R.string.condition),Condition.entries.map{it.name},condition,l::condition){condition=it};OutlinedTextField(note,{note=it},label={Text(l.s(R.string.comment))})}},
-                    confirmButton={TextButton(onClick={editing=null;mutate{it.editItem(item.id,condition,note)}}){Text(l.s(R.string.save))}},dismissButton={TextButton(onClick={editing=null}){Text(l.s(R.string.cancel))}})
+                var condition by remember{mutableStateOf(item.condition)};var note by remember{mutableStateOf(item.comment)};var due by remember{mutableStateOf(item.repairDue)}
+                AlertDialog(onDismissRequest={editing=null},title={Text(l.element(item))},text={Column(Modifier.verticalScroll(rememberScrollState())){ExchangeChoice(l.s(R.string.condition),Condition.entries.map{it.name},condition,l::condition){condition=it};OutlinedTextField(note,{note=it},label={Text(l.s(R.string.comment))});DateField(l,R.string.repair_due,due){due=it}}},
+                    confirmButton={TextButton(onClick={editing=null;mutate{it.editItem(item.id,condition,note,due)}}){Text(l.s(R.string.save))}},dismissButton={TextButton(onClick={editing=null}){Text(l.s(R.string.cancel))}})
             }
             confirmation?.let{action->
                 AlertDialog(onDismissRequest={confirmation=null},text={Text(l.s(if(action=="ready")R.string.exchange_lock else if(action=="revision")R.string.revision_warning else R.string.exchange_confirm_status))},

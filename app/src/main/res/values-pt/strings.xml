@@ -211,4 +211,9 @@
     <string name="mark_drag">Arraste para colocar uma marca.</string>
     <string name="mark_tap">Introduza texto e toque na foto.</string>
     <string name="mark_original_notice">O original não muda. As marcas são guardadas numa imagem separada.</string>
+    <string name="inspection_date">Data da inspeção</string>
+    <string name="handover_date">Data de entrega das chaves</string>
+    <string name="reading_date">Data da leitura do contador</string>
+    <string name="record_date">Data do registo</string>
+    <string name="clear_date">Limpar data</string>
 </resources>

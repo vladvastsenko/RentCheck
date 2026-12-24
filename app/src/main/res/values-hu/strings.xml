@@ -211,4 +211,9 @@
     <string name="mark_drag">Húzással helyezze el a jelölést.</string>
     <string name="mark_tap">Írja be a szöveget, majd érintse meg a fotót.</string>
     <string name="mark_original_notice">Az eredeti változatlan. A jelölések külön képként mentődnek.</string>
+    <string name="inspection_date">Ellenőrzés dátuma</string>
+    <string name="handover_date">Kulcsátadás dátuma</string>
+    <string name="reading_date">Mérőleolvasás dátuma</string>
+    <string name="record_date">Bejegyzés dátuma</string>
+    <string name="clear_date">Dátum törlése</string>
 </resources>

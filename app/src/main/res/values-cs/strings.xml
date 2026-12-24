@@ -211,4 +211,9 @@
     <string name="mark_drag">Tažením umístěte značku.</string>
     <string name="mark_tap">Zadejte text a klepněte na fotografii.</string>
     <string name="mark_original_notice">Originál zůstává beze změny. Značky se ukládají jako samostatný obrázek.</string>
+    <string name="inspection_date">Datum kontroly</string>
+    <string name="handover_date">Datum předání klíčů</string>
+    <string name="reading_date">Datum odečtu měřidla</string>
+    <string name="record_date">Datum záznamu</string>
+    <string name="clear_date">Vymazat datum</string>
 </resources>

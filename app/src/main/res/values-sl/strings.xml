@@ -211,4 +211,9 @@
     <string name="mark_drag">Povlecite za postavitev oznake.</string>
     <string name="mark_tap">Vnesite besedilo in tapnite fotografijo.</string>
     <string name="mark_original_notice">Izvirnik ostane nespremenjen. Oznake se shranijo kot ločena slika.</string>
+    <string name="inspection_date">Datum pregleda</string>
+    <string name="handover_date">Datum predaje ključev</string>
+    <string name="reading_date">Datum odčitka števca</string>
+    <string name="record_date">Datum zapisa</string>
+    <string name="clear_date">Počisti datum</string>
 </resources>

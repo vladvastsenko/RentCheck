@@ -211,4 +211,9 @@
     <string name="mark_drag">Sleep om een markering te plaatsen.</string>
     <string name="mark_tap">Voer tekst in en tik op de foto.</string>
     <string name="mark_original_notice">Het origineel blijft ongewijzigd. Markeringen worden als aparte afbeelding opgeslagen.</string>
+    <string name="inspection_date">Inspectiedatum</string>
+    <string name="handover_date">Datum sleuteloverdracht</string>
+    <string name="reading_date">Opnamedatum meterstand</string>
+    <string name="record_date">Registratiedatum</string>
+    <string name="clear_date">Datum wissen</string>
 </resources>

@@ -26,7 +26,8 @@ data class Inspection(
     val propertyId: String, val kind: String, val baselineId: String? = null,
     val propertyName: String, val address: String, val owner: String, val tenant: String,
     val createdAt: Long = System.currentTimeMillis(), val completedAt: Long? = null,
-    val revisionOf: String? = null, @ColumnInfo(defaultValue="1") val revision: Int = 1
+    val revisionOf: String? = null, @ColumnInfo(defaultValue="1") val revision: Int = 1,
+    @ColumnInfo(defaultValue="''") val observedDate:String = ""
 )
 @Entity(tableName="inspection_rooms", foreignKeys=[ForeignKey(entity=Inspection::class,parentColumns=["id"],childColumns=["inspectionId"],onDelete=ForeignKey.CASCADE)], indices=[Index("inspectionId"),Index(value=["inspectionId","sourceId"],unique=true)])
 data class InspectionRoom(@PrimaryKey val id: String = newId(), val inspectionId: String, val sourceId: String, val kind: String, val name: String = "")
@@ -43,7 +44,7 @@ val Photo.displayFile:String get()=annotation?:preview
 
 enum class RecordKind { KEY, METER, INVENTORY }
 @Entity(tableName="handover",foreignKeys=[ForeignKey(entity=Inspection::class,parentColumns=["id"],childColumns=["inspectionId"],onDelete=ForeignKey.CASCADE)],indices=[Index("inspectionId"),Index(value=["inspectionId","logicalId"],unique=true)])
-data class HandoverRecord(@PrimaryKey val id:String=newId(),val inspectionId:String,val logicalId:String=newId(),val category:String,val label:String,val identifier:String="",val issued:String="",val returned:String="",val reading:String="",val unit:String="",val quantity:String="",val condition:String=Condition.UNCHECKED.name,val note:String="")
+data class HandoverRecord(@PrimaryKey val id:String=newId(),val inspectionId:String,val logicalId:String=newId(),val category:String,val label:String,val identifier:String="",val issued:String="",val returned:String="",val reading:String="",val unit:String="",val quantity:String="",val condition:String=Condition.UNCHECKED.name,val note:String="",@ColumnInfo(defaultValue="''") val recordDate:String="")
 @Entity(tableName="signatures",foreignKeys=[ForeignKey(entity=Inspection::class,parentColumns=["id"],childColumns=["inspectionId"],onDelete=ForeignKey.CASCADE)],indices=[Index("inspectionId")])
 data class Signature(@PrimaryKey val id:String=newId(),val inspectionId:String,val name:String,val role:String,val strokes:String,val signedAt:Long=System.currentTimeMillis())
 

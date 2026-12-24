@@ -211,4 +211,9 @@
     <string name="mark_drag">Velciet, lai pievienotu atzīmi.</string>
     <string name="mark_tap">Ievadiet tekstu un pieskarieties foto.</string>
     <string name="mark_original_notice">Oriģināls nemainās. Atzīmes tiek saglabātas atsevišķā attēlā.</string>
+    <string name="inspection_date">Pārbaudes datums</string>
+    <string name="handover_date">Atslēgu nodošanas datums</string>
+    <string name="reading_date">Skaitītāja nolasīšanas datums</string>
+    <string name="record_date">Ieraksta datums</string>
+    <string name="clear_date">Notīrīt datumu</string>
 </resources>

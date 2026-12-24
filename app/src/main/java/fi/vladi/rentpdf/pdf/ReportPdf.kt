@@ -41,6 +41,7 @@ object ReportPdf {
             writer.heading(inspection.propertyName,16f)
             listOf(label(R.string.address) to inspection.address,label(R.string.owner) to inspection.owner,label(R.string.tenant) to inspection.tenant).filter{it.second.isNotBlank()}.forEach{(key,value)->writer.paragraph("$key: $value")}
             writer.paragraph(both{it.kind(inspection.kind)}+" · "+a.date(inspection.createdAt))
+            if(inspection.observedDate.isNotBlank())writer.paragraph(label(R.string.inspection_date)+": "+both{it.dateOnly(inspection.observedDate)})
             writer.paragraph(label(R.string.revision_number,inspection.revision)+" · "+label(if(inspection.completedAt==null)R.string.draft else R.string.completed))
             inspection.revisionOf?.let{writer.paragraph(label(R.string.new_revision)+": "+it)}
             inspection.completedAt?.let{writer.paragraph(label(R.string.completed)+": "+a.date(it))}
@@ -50,12 +51,13 @@ object ReportPdf {
             if(options.comparison){
                 val old=requireNotNull(before)
                 writer.paragraph(label(R.string.before)+": "+a.date(old.inspection.createdAt)+" · "+old.inspection.id)
+                if(old.inspection.observedDate.isNotBlank())writer.paragraph(label(R.string.inspection_date)+": "+both{it.dateOnly(old.inspection.observedDate)})
                 compare(old,after).forEach{r->
                     writer.heading(both{it.room(r.room.kind,r.room.name)}+" · "+both{it.element((r.after?:r.before)!!.item)},13f)
                     writer.paragraph(both{it.change(r.change)},12f)
                     listOf(label(R.string.before) to r.before,label(R.string.after) to r.after).forEach{(side,entry)->
                         writer.paragraph(side+": "+(entry?.let{both{l->l.condition(it.item.condition)}}?:"—"))
-                        entry?.let{writeItemNotes(writer,it.item){id,args->label(id,*args)}}
+                        entry?.let{writeItemNotes(writer,it.item,a,b){id,args->label(id,*args)}}
                     }
                     val left=r.before?.photos.orEmpty();val right=r.after?.photos.orEmpty()
                     if(left.isNotEmpty()||right.isNotEmpty()){
@@ -82,7 +84,7 @@ object ReportPdf {
                     writer.heading(both{it.room(r.room.kind,r.room.name)},16f)
                     r.items.forEach{entry->
                         writer.heading(both{it.element(entry.item)}+" · "+both{it.condition(entry.item.condition)},13f)
-                        writeItemNotes(writer,entry.item){id,args->label(id,*args)}
+                        writeItemNotes(writer,entry.item,a,b){id,args->label(id,*args)}
                         if(entry.photos.isNotEmpty()){
                             writer.paragraph(label(R.string.hash_notice),9f)
                             if(entry.photos.any{it.annotation!=null})writer.paragraph("* "+label(R.string.mark_annotated)+" · "+label(R.string.mark_original_notice),9f)
@@ -134,9 +136,9 @@ object ReportPdf {
         val first=a.recordLines(record);val second=b?.recordLines(record)
         return first.mapIndexed{i,(key,value)->listOfNotNull(key,second?.getOrNull(i)?.first).distinct().joinToString(" / ")+": "+listOfNotNull(value,second?.getOrNull(i)?.second).distinct().joinToString(" / ")}.joinToString("\n")
     }
-    private fun writeItemNotes(w:Writer,item:Item,label:(Int,Array<out Any>)->String){
+    private fun writeItemNotes(w:Writer,item:Item,a:Labels,b:Labels?,label:(Int,Array<out Any>)->String){
         // Use the same user-entered evidence in both languages, without translating it automatically.
-        listOf(R.string.comment to item.comment,R.string.damage_size to item.damageSize,R.string.repair_cost to item.repairCost,R.string.repair_due to item.repairDue,R.string.repair_status to item.repairStatus).filter{it.second.isNotBlank()}.forEach{(k,v)->w.paragraph(label(k,emptyArray())+": "+v)}
+        listOf(R.string.comment to item.comment,R.string.damage_size to item.damageSize,R.string.repair_cost to item.repairCost,R.string.repair_due to listOfNotNull(a.dateOnly(item.repairDue),b?.dateOnly(item.repairDue)).distinct().joinToString(" / "),R.string.repair_status to item.repairStatus).filter{it.second.isNotBlank()}.forEach{(k,v)->w.paragraph(label(k,emptyArray())+": "+v)}
         if(item.needsRepair)w.paragraph(label(R.string.repair_needed,emptyArray()))
     }
     private fun photoCaption(l:Labels,b:Labels?,p:Photo):String{

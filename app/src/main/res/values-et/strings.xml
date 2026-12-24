@@ -211,4 +211,9 @@
     <string name="mark_drag">Lohista märgi lisamiseks.</string>
     <string name="mark_tap">Sisesta tekst ja puuduta fotot.</string>
     <string name="mark_original_notice">Originaal jääb muutmata. Märgid salvestatakse eraldi pildina.</string>
+    <string name="inspection_date">Kontrolli kuupäev</string>
+    <string name="handover_date">Võtmete üleandmise kuupäev</string>
+    <string name="reading_date">Näidu kuupäev</string>
+    <string name="record_date">Kirje kuupäev</string>
+    <string name="clear_date">Tühjenda kuupäev</string>
 </resources>

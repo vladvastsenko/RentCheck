@@ -211,4 +211,9 @@
     <string name="mark_drag">Trascina per posizionare un segno.</string>
     <string name="mark_tap">Inserisci il testo e tocca la foto.</string>
     <string name="mark_original_notice">L\'originale non cambia. Le annotazioni sono salvate come immagine separata.</string>
+    <string name="inspection_date">Data dell’ispezione</string>
+    <string name="handover_date">Data di consegna delle chiavi</string>
+    <string name="reading_date">Data di lettura del contatore</string>
+    <string name="record_date">Data di registrazione</string>
+    <string name="clear_date">Cancella data</string>
 </resources>

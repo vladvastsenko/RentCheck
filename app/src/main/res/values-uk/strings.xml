@@ -211,4 +211,9 @@
     <string name="mark_drag">Проведіть пальцем, щоб поставити позначку.</string>
     <string name="mark_tap">Введіть текст і торкніться фотографії.</string>
     <string name="mark_original_notice">Оригінал не змінюється. Позначки зберігаються окремим зображенням.</string>
+    <string name="inspection_date">Дата перевірки</string>
+    <string name="handover_date">Дата передачі ключів</string>
+    <string name="reading_date">Дата зняття показань</string>
+    <string name="record_date">Дата запису</string>
+    <string name="clear_date">Очистити дату</string>
 </resources>

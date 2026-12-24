@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import fi.vladi.rentpdf.data.Point
+import fi.vladi.rentpdf.data.DateOnly
 import fi.vladi.rentpdf.data.newId
 import fi.vladi.rentpdf.media.MarkCodec
 import fi.vladi.rentpdf.media.MarkRenderer
@@ -70,10 +71,24 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
         check(editable);party(id)
         participants.put("participants",arr(parties.filterNot{it.id("id")==id}));advance("REMOVE_PARTICIPANT",id)
     }
-    fun editItem(itemId:String,condition:String,comment:String){
+    fun editItem(itemId:String,condition:String,comment:String,repairDue:String?=null){
         check(editable);fi.vladi.rentpdf.data.Condition.valueOf(condition);require(comment.length<=100000)
         val item=Snapshot.item(document.getJSONObject("inspection"),itemId)
+        if(repairDue!=null){
+            require(repairDue==item.optString("repairDue")||repairDue.isEmpty()||DateOnly.valid(repairDue))
+            item.put("repairDue",repairDue)
+        }
         item.put("condition",condition).put("comment",comment);advance("EDIT_ITEM",itemId)
+    }
+    fun setInspectionDate(date:String){
+        check(editable);require(DateOnly.valid(date))
+        val inspection=document.getJSONObject("inspection")
+        if(inspection.optString("observedDate")!=date){inspection.put("observedDate",date);advance("SET_INSPECTION_DATE")}
+    }
+    fun setRecordDate(id:String,date:String){
+        check(editable);require(date.isEmpty()||DateOnly.valid(date))
+        val record=document.getJSONObject("inspection").getJSONArray("records").objects().single{it.id("id")==id}
+        if(record.optString("recordDate")!=date){if(date.isEmpty())record.remove("recordDate")else record.put("recordDate",date);advance("SET_RECORD_DATE",id)}
     }
     fun addPhoto(itemId:String,input:InputStream){
         check(editable)

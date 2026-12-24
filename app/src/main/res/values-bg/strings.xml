@@ -211,4 +211,9 @@
     <string name="mark_drag">Плъзнете, за да поставите отметка.</string>
     <string name="mark_tap">Въведете текст, после докоснете снимката.</string>
     <string name="mark_original_notice">Оригиналът остава непроменен. Отметките се запазват като отделно изображение.</string>
+    <string name="inspection_date">Дата на проверката</string>
+    <string name="handover_date">Дата на предаване на ключовете</string>
+    <string name="reading_date">Дата на отчитане на измервателния уред</string>
+    <string name="record_date">Дата на записа</string>
+    <string name="clear_date">Изчисти датата</string>
 </resources>

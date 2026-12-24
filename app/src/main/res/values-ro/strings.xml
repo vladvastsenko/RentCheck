@@ -211,4 +211,9 @@
     <string name="mark_drag">Trage pentru a plasa un marcaj.</string>
     <string name="mark_tap">Introdu textul, apoi atinge fotografia.</string>
     <string name="mark_original_notice">Originalul rămâne neschimbat. Marcajele se salvează ca imagine separată.</string>
+    <string name="inspection_date">Data inspecției</string>
+    <string name="handover_date">Data predării cheilor</string>
+    <string name="reading_date">Data citirii contorului</string>
+    <string name="record_date">Data înregistrării</string>
+    <string name="clear_date">Șterge data</string>
 </resources>

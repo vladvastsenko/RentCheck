@@ -211,4 +211,9 @@
     <string name="mark_drag">Ziehen, um eine Markierung zu setzen.</string>
     <string name="mark_tap">Text eingeben und auf das Foto tippen.</string>
     <string name="mark_original_notice">Das Original bleibt unverändert. Markierungen werden als separates Bild gespeichert.</string>
+    <string name="inspection_date">Prüfdatum</string>
+    <string name="handover_date">Datum der Schlüsselübergabe</string>
+    <string name="reading_date">Ablesedatum</string>
+    <string name="record_date">Erfassungsdatum</string>
+    <string name="clear_date">Datum löschen</string>
 </resources>

@@ -211,4 +211,9 @@
     <string name="mark_drag">Σύρετε για να τοποθετήσετε σήμανση.</string>
     <string name="mark_tap">Εισαγάγετε κείμενο και αγγίξτε τη φωτογραφία.</string>
     <string name="mark_original_notice">Το πρωτότυπο μένει αμετάβλητο. Οι σημάνσεις αποθηκεύονται σε ξεχωριστή εικόνα.</string>
+    <string name="inspection_date">Ημερομηνία επιθεώρησης</string>
+    <string name="handover_date">Ημερομηνία παράδοσης κλειδιών</string>
+    <string name="reading_date">Ημερομηνία ένδειξης μετρητή</string>
+    <string name="record_date">Ημερομηνία καταχώρισης</string>
+    <string name="clear_date">Εκκαθάριση ημερομηνίας</string>
 </resources>

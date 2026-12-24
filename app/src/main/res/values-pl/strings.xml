@@ -211,4 +211,9 @@
     <string name="mark_drag">Przeciągnij, aby dodać oznaczenie.</string>
     <string name="mark_tap">Wpisz tekst i dotknij zdjęcia.</string>
     <string name="mark_original_notice">Oryginał pozostaje bez zmian. Oznaczenia są zapisywane jako osobny obraz.</string>
+    <string name="inspection_date">Data kontroli</string>
+    <string name="handover_date">Data przekazania kluczy</string>
+    <string name="reading_date">Data odczytu licznika</string>
+    <string name="record_date">Data wpisu</string>
+    <string name="clear_date">Wyczyść datę</string>
 </resources>

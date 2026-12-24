@@ -27,9 +27,19 @@ class InspectionNavigationTest {
         ui.waitUntil(timeoutMillis=10000){runCatching{ui.onAllNodes(hasTestTag(tag) and isEnabled()).fetchSemanticsNodes().isNotEmpty()}.getOrDefault(false)}
         ui.onNodeWithTag(tag).assertIsEnabled().performClick()
     }
+    private fun chooseDate(tag:String,day:Int,scroll:Boolean=true){
+        if(scroll)ui.onNodeWithTag(tag).performScrollTo()
+        tap(tag)
+        waitFor("calendar-picker")
+        ui.onNode(hasText(day.toString()) and hasClickAction()).assertIsEnabled().performClick()
+        ui.onNodeWithTag("calendar-confirm").performScrollTo()
+        tap("calendar-confirm")
+    }
     @Test fun startEachInspectionFromHomeWithoutPreconfiguredRoomsAndSaveAnElement(){
         val ctx=InstrumentationRegistry.getInstrumentation().targetContext
         val dao=RentDatabase.get(ctx).dao()
+        runBlocking{SettingsRepository(ctx).save(Settings(language="en"))}
+        val month=DateOnly.today()
         // The workflow runs on a clean emulator, no seeded properties or rooms.
         assertTrue(runBlocking{dao.properties().first().isEmpty()})
         tap("new-check")
@@ -37,18 +47,25 @@ class InspectionNavigationTest {
         waitFor("property-name")
         val name="UI home "+newId().take(6)
         ui.onNodeWithTag("property-name").performTextInput(name)
+        chooseDate("lease-start",5)
+        chooseDate("lease-end",25)
         tap("save-property")
         waitFor("start-inspection")
         val property=runBlocking{dao.properties().first().single{it.name==name}}
+        assertEquals(month.withDayOfMonth(5).toString(),property.leaseStart)
+        assertEquals(month.withDayOfMonth(25).toString(),property.leaseEnd)
         CheckKind.entries.forEachIndexed{index,kind->
             if(index!=0)tap("new-check")
             tap("select-kind")
             tap("select-kind-${kind.name}")
+            if(index==0)chooseDate("new-inspection-date",10)
+            ui.onNodeWithTag("start-inspection").performScrollTo()
             tap("start-inspection")
             waitFor("inspection-screen")
             assertEquals(0,runBlocking{dao.roomList(property.id).size})
             val created=runBlocking{dao.inspections().first().filter{it.propertyId==property.id&&it.kind==kind.name}}
             assertEquals(kind.name,created.single().kind)
+            if(index==0)assertEquals(month.withDayOfMonth(10).toString(),created.single().observedDate)
             if(kind!=CheckKind.CUSTOM){
                 tap("navigate-back") // history
                 tap("navigate-back") // home
@@ -65,12 +82,14 @@ class InspectionNavigationTest {
         tap("select-condition-GOOD")
         ui.onNodeWithTag("item-screen").performScrollToNode(hasTestTag("item-comment"))
         ui.onNodeWithTag("item-comment").performTextInput("Checked in UI")
+        ui.onNodeWithTag("item-screen").performScrollToNode(hasTestTag("repair-due"))
+        chooseDate("repair-due",20,false)
         ui.onNodeWithTag("item-screen").performScrollToNode(hasTestTag("save-item"))
         tap("save-item")
         ui.waitUntil(timeoutMillis=10000){
             runBlocking{
                 val current=dao.inspections().first().single{it.propertyId==property.id&&it.kind==CheckKind.CUSTOM.name}
-                dao.load(current.id)?.rooms?.flatMap{it.items}?.any{it.item.kind==ElementKind.FLOOR.name&&it.item.condition==Condition.GOOD.name&&it.item.comment=="Checked in UI"}==true
+                dao.load(current.id)?.rooms?.flatMap{it.items}?.any{it.item.kind==ElementKind.FLOOR.name&&it.item.condition==Condition.GOOD.name&&it.item.comment=="Checked in UI"&&it.item.repairDue==month.withDayOfMonth(20).toString()}==true
             }
         }
         assertEquals(RoomKind.KITCHEN.name,runBlocking{dao.roomList(property.id).single().kind})

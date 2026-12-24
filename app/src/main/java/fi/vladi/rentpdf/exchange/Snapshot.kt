@@ -35,12 +35,12 @@ object Snapshot {
                 }))
             }),"records" to arr(d.records.map{r->obj("id" to r.id,"logicalId" to r.logicalId,"category" to r.category,
                 "label" to r.label,"identifier" to r.identifier,"issued" to r.issued,"returned" to r.returned,
-                "reading" to r.reading,"unit" to r.unit,"quantity" to r.quantity,"condition" to r.condition,"note" to r.note)}))
+                "reading" to r.reading,"unit" to r.unit,"quantity" to r.quantity,"condition" to r.condition,"note" to r.note).apply{if(r.recordDate.isNotEmpty()){require(DateOnly.valid(r.recordDate));put("recordDate",r.recordDate)}}})).apply{if(i.observedDate.isNotEmpty()){require(DateOnly.valid(i.observedDate));put("observedDate",i.observedDate)}}
     }
     fun decode(j:JSONObject,baselineId:String?=null,revision:Int=1):InspectionDetails {
         val i=Inspection(id=j.id("id"),propertyId=j.id("propertyId"),kind=CheckKind.valueOf(j.text("kind")).name,
             baselineId=baselineId,propertyName=j.text("propertyName"),address=j.text("address"),owner=j.text("owner"),
-            tenant=j.text("tenant"),createdAt=Instant.parse(iso(j.text("createdAt"))).toEpochMilli(),revision=revision)
+            tenant=j.text("tenant"),createdAt=Instant.parse(iso(j.text("createdAt"))).toEpochMilli(),revision=revision,observedDate=optionalDate(j,"observedDate"))
         require(i.propertyName.isNotBlank())
         val rooms=j.getJSONArray("rooms").objects().map{r->
             val room=InspectionRoom(id=r.id("id"),inspectionId=i.id,sourceId=r.id("sourceId"),kind=RoomKind.valueOf(r.text("kind")).name,name=r.text("name"))
@@ -64,7 +64,7 @@ object Snapshot {
         val records=j.getJSONArray("records").objects().map{r->HandoverRecord(id=r.id("id"),inspectionId=i.id,logicalId=r.id("logicalId"),
             category=RecordKind.valueOf(r.text("category")).name,label=r.text("label"),identifier=r.text("identifier"),issued=r.text("issued"),
             returned=r.text("returned"),reading=r.text("reading"),unit=r.text("unit"),quantity=r.text("quantity"),
-            condition=Condition.valueOf(r.text("condition")).name,note=r.text("note"))}
+            condition=Condition.valueOf(r.text("condition")).name,note=r.text("note"),recordDate=optionalDate(r,"recordDate"))}
         require(records.map{it.logicalId}.distinct().size==records.size&&records.map{it.id}.distinct().size==records.size)
         return InspectionDetails(i,rooms,records,emptyList())
     }
@@ -74,5 +74,6 @@ object Snapshot {
             byPhoto[p.id]?.let{a->p.copy(annotation=a.text("path"),annotationSha256=a.text("sha256"),marks=a.getJSONArray("marks").toString())}?:p
         })})})
     }
+    private fun optionalDate(j:JSONObject,key:String):String=if(!j.has(key))"" else j.text(key).also{require(it.isEmpty()||DateOnly.valid(it))}
     fun item(j:JSONObject,id:String):JSONObject=j.getJSONArray("rooms").objects().flatMap{it.getJSONArray("items").objects()}.single{it.id("id")==id}
 }

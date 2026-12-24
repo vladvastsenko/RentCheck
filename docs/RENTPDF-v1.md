@@ -45,3 +45,6 @@ Plain ZIP remains the default. Encrypted `.rentpdf` starts with exactly 9 ASCII 
 * v1-encrypted.rentpdf: independently generated AES-GCM envelope; test password Test-ÄΩ-12345. Never reuse the fixture salt/nonce in production.
 * canonical-payload.json and canonical-payload.sha256: exact reference bytes and expected digest (no newline in JSON).
 Android instrumentation reads fixtures directly and tests canonicalization, merging, duplicate import, rejection, revisions, transparent PNG and PDF rendering. Physical Android-to-Android, Android-to-iOS and iOS-to-iOS tests require actual devices and a future Swift implementation.
+
+### Optional date-only fields (Android 0.4.2)
+New inspection snapshots may contain an optional `observedDate` and handover records may contain an optional `recordDate` (both ISO 8601 `YYYY-MM-DD`, years 1900–2100). Absence means not recorded. They are distinct from automatic UTC timestamps for creation, photos and signatures. Existing containers are not rewritten; optional fields participate in canonical content hashing when present. New repairDue values use the same format, and older free-text repairDue values remain valid and unchanged until explicitly edited.

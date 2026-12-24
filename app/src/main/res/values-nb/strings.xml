@@ -211,4 +211,9 @@
     <string name="mark_drag">Dra for å plassere en markering.</string>
     <string name="mark_tap">Skriv tekst og trykk på bildet.</string>
     <string name="mark_original_notice">Originalen er uendret. Markeringer lagres som et eget bilde.</string>
+    <string name="inspection_date">Inspeksjonsdato</string>
+    <string name="handover_date">Dato for nøkkeloverlevering</string>
+    <string name="reading_date">Avlesningsdato</string>
+    <string name="record_date">Registreringsdato</string>
+    <string name="clear_date">Tøm dato</string>
 </resources>

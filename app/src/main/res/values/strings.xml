@@ -211,4 +211,9 @@
     <string name="mark_drag">Drag to place a mark.</string>
     <string name="mark_tap">Enter text, then tap the photo.</string>
     <string name="mark_original_notice">The original is unchanged. Marks are saved as a separate image.</string>
+    <string name="inspection_date">Inspection date</string>
+    <string name="handover_date">Key handover date</string>
+    <string name="reading_date">Meter reading date</string>
+    <string name="record_date">Record date</string>
+    <string name="clear_date">Clear date</string>
 </resources>

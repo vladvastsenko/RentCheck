@@ -211,4 +211,9 @@
     <string name="mark_drag">Проведи пальцем, чтобы поставить отметку.</string>
     <string name="mark_tap">Введи текст и коснись фотографии.</string>
     <string name="mark_original_notice">Оригинал не изменяется. Отметки сохраняются отдельным изображением.</string>
+    <string name="inspection_date">Дата проверки</string>
+    <string name="handover_date">Дата передачи ключей</string>
+    <string name="reading_date">Дата снятия показаний</string>
+    <string name="record_date">Дата записи</string>
+    <string name="clear_date">Очистить дату</string>
 </resources>

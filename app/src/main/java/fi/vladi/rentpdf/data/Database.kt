@@ -41,9 +41,10 @@ interface RentDao {
     @Insert suspend fun insertSignature(value:Signature)
     @Query("SELECT * FROM signatures WHERE id=:id") suspend fun signature(id:String):Signature?
     @Delete suspend fun deleteSignature(value:Signature)
+    @Query("UPDATE inspections SET observedDate=:date WHERE id=:id AND completedAt IS NULL") suspend fun setInspectionDate(id:String,date:String):Int
     @Query("UPDATE inspections SET completedAt=:time WHERE id=:id AND completedAt IS NULL") suspend fun complete(id:String,time:Long):Int
 }
-@Database(entities=[Property::class,RoomSpec::class,Inspection::class,InspectionRoom::class,Item::class,Photo::class,HandoverRecord::class,Signature::class],version=3,exportSchema=true)
+@Database(entities=[Property::class,RoomSpec::class,Inspection::class,InspectionRoom::class,Item::class,Photo::class,HandoverRecord::class,Signature::class],version=4,exportSchema=true)
 abstract class RentDatabase: RoomDatabase() {
     abstract fun dao():RentDao
     companion object {
@@ -67,19 +68,26 @@ abstract class RentDatabase: RoomDatabase() {
                 db.execSQL("ALTER TABLE photos ADD COLUMN marks TEXT NOT NULL DEFAULT ''")
             }
         }
+        val MIGRATION_3_4=object:Migration(3,4){
+            override fun migrate(db:SupportSQLiteDatabase){
+                db.execSQL("ALTER TABLE inspections ADD COLUMN observedDate TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE handover ADD COLUMN recordDate TEXT NOT NULL DEFAULT ''")
+            }
+        }
         @Volatile private var instance:RentDatabase?=null
         fun get(context:Context):RentDatabase = instance ?: synchronized(this){
-            instance ?: Room.databaseBuilder(context.applicationContext,RentDatabase::class.java,"rentcheck.db").addMigrations(MIGRATION_1_2,MIGRATION_2_3).build().also{instance=it}
+            instance ?: Room.databaseBuilder(context.applicationContext,RentDatabase::class.java,"rentcheck.db").addMigrations(MIGRATION_1_2,MIGRATION_2_3,MIGRATION_3_4).build().also{instance=it}
         }
     }
 }
 class Repository(private val db:RentDatabase) {
     val dao=db.dao()
-    suspend fun start(propertyId:String,kind:CheckKind,baselineId:String?):String = db.withTransaction {
+    suspend fun start(propertyId:String,kind:CheckKind,baselineId:String?,observedDate:String=DateOnly.today().toString()):String = db.withTransaction {
+        require(DateOnly.valid(observedDate))
         val p=requireNotNull(dao.property(propertyId))
         val baseline=baselineId?.let { requireNotNull(dao.load(it)) }
         require(baseline==null || (kind==CheckKind.MOVE_OUT && baseline.inspection.kind==CheckKind.MOVE_IN.name && baseline.inspection.completedAt!=null && baseline.inspection.propertyId==p.id))
-        val inspection=Inspection(propertyId=p.id,kind=kind.name,baselineId=baselineId,propertyName=p.name,address=p.address,owner=p.owner,tenant=p.tenant)
+        val inspection=Inspection(propertyId=p.id,kind=kind.name,baselineId=baselineId,propertyName=p.name,address=p.address,owner=p.owner,tenant=p.tenant,observedDate=observedDate)
         val current=dao.roomList(p.id)
         dao.insertInspection(inspection)
         // Keep stable room and item identities; assessments and photos must be captured again.
@@ -95,7 +103,7 @@ class Repository(private val db:RentDatabase) {
             dao.insertItems(template(RoomKind.valueOf(spec.kind)).map { Item(roomId=room.id,logicalId=it.name,kind=it.name) })
         }
         baseline?.records.orEmpty().forEach { old ->
-            dao.saveRecord(old.copy(id=newId(),inspectionId=inspection.id,issued="",returned="",reading="",quantity="",condition=Condition.UNCHECKED.name,note=""))
+            dao.saveRecord(old.copy(id=newId(),inspectionId=inspection.id,issued="",returned="",reading="",quantity="",condition=Condition.UNCHECKED.name,note="",recordDate=""))
         }
         inspection.id
     }
@@ -129,7 +137,11 @@ class Repository(private val db:RentDatabase) {
     private suspend fun draftInspection(id:String){
         check(requireNotNull(dao.inspection(id)).completedAt==null){"Inspection is completed"}
     }
+    suspend fun setInspectionDate(id:String,date:String)=db.withTransaction{
+        require(DateOnly.valid(date));draftInspection(id);check(dao.setInspectionDate(id,date)==1)
+    }
     suspend fun saveRecord(value:HandoverRecord)=db.withTransaction{
+        require(value.recordDate.isEmpty()||DateOnly.valid(value.recordDate))
         draftInspection(value.inspectionId); require(value.label.isNotBlank())
         dao.record(value.id)?.let{require(it.inspectionId==value.inspectionId && it.logicalId==value.logicalId && it.category==value.category)}
         require(value.category in RecordKind.entries.map{it.name});dao.saveRecord(value)

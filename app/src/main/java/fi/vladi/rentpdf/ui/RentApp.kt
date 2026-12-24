@@ -106,9 +106,9 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
                     "home"->Home(l,settings,properties.size,inspections.size){exchangeSource=null;page=it}
                     "properties"->Properties(l,properties,{p->act{repo.dao.saveProperty(p)}},{propertyId=it;page="property"})
                     "property"->if(property!=null)PropertyScreen(l,repo,property,inspections.filter{it.propertyId==property.id},::act,{page="new"},{inspectionId=it;page="inspection"})
-                    "new"->NewCheck(l,properties,inspections,propertyId,busy,{p->act{repo.dao.saveProperty(p)}}){p,k,b->act{inspectionId=repo.start(p,k,b);propertyId=p;page="inspection"}}
+                    "new"->NewCheck(l,properties,inspections,propertyId,busy,{p->act{repo.dao.saveProperty(p)}}){p,k,b,date->act{inspectionId=repo.start(p,k,b,date);propertyId=p;page="inspection"}}
                     "history"->History(l,inspections){inspectionId=it;page="inspection"}
-                    "inspection"->details?.let{d->InspectionScreen(l,d,busy,{roomId=it;page="room"},{act{repo.finish(d.inspection.id)}},{page="compare_detail"},{page="handover"},{act{inspectionId=repo.revise(d.inspection.id);page="inspection"}},{page="pdf"},{exchangeSource=d.inspection.id;page="exchange"},{kind,name->act{roomId=repo.addInspectionRoom(d.inspection.id,kind,name);page="room"}})}
+                    "inspection"->details?.let{d->InspectionScreen(l,d,busy,{roomId=it;page="room"},{act{repo.finish(d.inspection.id)}},{page="compare_detail"},{page="handover"},{act{inspectionId=repo.revise(d.inspection.id);page="inspection"}},{page="pdf"},{exchangeSource=d.inspection.id;page="exchange"},{kind,name->act{roomId=repo.addInspectionRoom(d.inspection.id,kind,name);page="room"}},{date->act{repo.setInspectionDate(d.inspection.id,date)}})}
                     "room"->details?.let{d->
                         val r=d.rooms.find{it.room.id==roomId}
                         if(r==null)Box(Modifier.fillMaxWidth().padding(24.dp),contentAlignment=Alignment.Center){CircularProgressIndicator()}
@@ -177,8 +177,8 @@ private data class InspectionLoad(val id:String,val details:InspectionDetails?)
             Field(l.s(R.string.owner),p.owner){p=p.copy(owner=it)}
             Field(l.s(R.string.tenant),p.tenant){p=p.copy(tenant=it)}
             Field(l.s(R.string.contact),p.contact){p=p.copy(contact=it)}
-            Field(l.s(R.string.lease_start),p.leaseStart){p=p.copy(leaseStart=it)}
-            Field(l.s(R.string.lease_end),p.leaseEnd){p=p.copy(leaseEnd=it)}
+            DateField(l,R.string.lease_start,p.leaseStart,Modifier.testTag("lease-start")){p=p.copy(leaseStart=it)}
+            DateField(l,R.string.lease_end,p.leaseEnd,Modifier.testTag("lease-end")){p=p.copy(leaseEnd=it)}
             Field(l.s(R.string.deposit),p.deposit){p=p.copy(deposit=it)}
             Field(l.s(R.string.currency),p.currency){p=p.copy(currency=it)}
         }
@@ -191,7 +191,7 @@ private data class InspectionLoad(val id:String,val details:InspectionDetails?)
     var roomEdit by remember{mutableStateOf<RoomSpec?>(null)}
     var delete by remember{mutableStateOf<RoomSpec?>(null)}
     LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(vertical=12.dp)){
-        item{Card(Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp)){Text(p.name,style=MaterialTheme.typography.headlineSmall);listOf(p.address,p.type,p.area,p.owner,p.tenant,p.contact,p.leaseStart,p.leaseEnd,p.deposit.takeIf{it.isNotBlank()}?.let{"$it ${p.currency}"}.orEmpty()).filter{it.isNotBlank()}.forEach{Text(it)};TextButton(onClick={edit=true}){Text(l.s(R.string.edit))}}}}
+        item{Card(Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp)){Text(p.name,style=MaterialTheme.typography.headlineSmall);listOf(p.address,p.type,p.area,p.owner,p.tenant,p.contact,l.dateOnly(p.leaseStart),l.dateOnly(p.leaseEnd),p.deposit.takeIf{it.isNotBlank()}?.let{"$it ${p.currency}"}.orEmpty()).filter{it.isNotBlank()}.forEach{Text(it)};TextButton(onClick={edit=true}){Text(l.s(R.string.edit))}}}}
         item{Button(onClick=newCheck,modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.new_check))}}
         item{Text(l.s(R.string.rooms_count,rooms.size),style=MaterialTheme.typography.titleLarge)}
         items(rooms,key={it.id}){room->Card(Modifier.fillMaxWidth()){Row(Modifier.padding(8.dp),verticalAlignment=Alignment.CenterVertically){Text(l.room(room.kind,room.name),Modifier.weight(1f).padding(8.dp));IconButton(onClick={roomEdit=room}){Icon(Icons.Default.Edit,l.s(R.string.edit))};IconButton(onClick={act{repo.dao.saveRoom(room.copy(id=newId()))}}){Icon(Icons.Default.ContentCopy,l.s(R.string.copy))};IconButton(onClick={delete=room}){Icon(Icons.Default.Delete,l.s(R.string.delete))}}}}
@@ -210,10 +210,11 @@ private data class InspectionLoad(val id:String,val details:InspectionDetails?)
     var expanded by remember{mutableStateOf(false)}
     Column{Text(label,style=MaterialTheme.typography.labelMedium);Box{OutlinedButton(onClick={expanded=true},modifier=Modifier.fillMaxWidth().then(if(tag.isNotEmpty())Modifier.testTag(tag) else Modifier)){Text(display(selected),Modifier.weight(1f));Icon(Icons.Default.ArrowDropDown,null)};DropdownMenu(expanded,{expanded=false}){values.forEach{v->DropdownMenuItem(text={Text(display(v))},modifier=if(tag.isNotEmpty())Modifier.testTag("$tag-$v") else Modifier,onClick={choose(v);expanded=false})}}}}
 }
-@Composable private fun NewCheck(l:Labels,properties:List<Property>,history:List<Inspection>,initial:String,busy:Boolean,saveProperty:(Property)->Unit,create:(String,CheckKind,String?)->Unit){
+@Composable private fun NewCheck(l:Labels,properties:List<Property>,history:List<Inspection>,initial:String,busy:Boolean,saveProperty:(Property)->Unit,create:(String,CheckKind,String?,String)->Unit){
     var selected by rememberSaveable{mutableStateOf(initial)}
     var kind by rememberSaveable{mutableStateOf(CheckKind.MOVE_IN.name)}
     var baseline by rememberSaveable{mutableStateOf("")}
+    var date by rememberSaveable{mutableStateOf(DateOnly.today().toString())}
     var addingProperty by rememberSaveable{mutableStateOf(false)}
     val choices=history.filter{it.propertyId==selected&&it.kind==CheckKind.MOVE_IN.name&&it.completedAt!=null}
     LaunchedEffect(properties){if(properties.none{it.id==selected})selected=properties.firstOrNull()?.id.orEmpty()}
@@ -226,10 +227,11 @@ private data class InspectionLoad(val id:String,val details:InspectionDetails?)
             Choice(l.s(R.string.properties),properties.map{it.id},selected,{id->properties.find{it.id==id}?.name.orEmpty()},"select-property"){selected=it;baseline=""}
             Choice(l.s(R.string.check_kind),CheckKind.entries.map{it.name},kind,l::kind,"select-kind"){kind=it;baseline=""}
             if(kind==CheckKind.MOVE_OUT.name){
-                Choice(l.s(R.string.baseline),listOf("")+choices.map{it.id},baseline,{id->choices.find{it.id==id}?.let{l.date(it.createdAt)}?:l.s(R.string.no_baseline)}){baseline=it}
+                Choice(l.s(R.string.baseline),listOf("")+choices.map{it.id},baseline,{id->choices.find{it.id==id}?.let{l.dateOnly(it.observedDate.ifBlank{DateOnly.fromTimestamp(it.createdAt)})}?:l.s(R.string.no_baseline)}){baseline=it}
                 Text(l.s(R.string.baseline_note),style=MaterialTheme.typography.bodySmall)
             }
-            Button(enabled=!busy&&properties.any{it.id==selected},onClick={create(selected,CheckKind.valueOf(kind),baseline.takeIf{kind==CheckKind.MOVE_OUT.name&&it.isNotBlank()})},modifier=Modifier.fillMaxWidth().testTag("start-inspection")){Text(l.s(R.string.start))}
+            DateField(l,R.string.inspection_date,date,Modifier.testTag("new-inspection-date"),enabled=!busy,allowClear=false){date=it}
+            Button(enabled=!busy&&properties.any{it.id==selected},onClick={create(selected,CheckKind.valueOf(kind),baseline.takeIf{kind==CheckKind.MOVE_OUT.name&&it.isNotBlank()},date)},modifier=Modifier.fillMaxWidth().testTag("start-inspection")){Text(l.s(R.string.start))}
             Text(l.s(R.string.rooms_required),style=MaterialTheme.typography.bodySmall)
         }
     }
@@ -237,12 +239,12 @@ private data class InspectionLoad(val id:String,val details:InspectionDetails?)
 }
 
 @Composable private fun CheckCard(l:Labels,v:Inspection,open:()->Unit){
-    Card(onClick=open,modifier=Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp)){Text(v.propertyName,style=MaterialTheme.typography.titleMedium);Text("${l.kind(v.kind)} · ${l.date(v.createdAt)}");Text(l.s(if(v.completedAt==null)R.string.draft else R.string.completed),color=MaterialTheme.colorScheme.primary)}}
+    Card(onClick=open,modifier=Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp)){Text(v.propertyName,style=MaterialTheme.typography.titleMedium);Text("${l.kind(v.kind)} · ${l.dateOnly(v.observedDate.ifBlank{DateOnly.fromTimestamp(v.createdAt)})}");Text(l.s(if(v.completedAt==null)R.string.draft else R.string.completed),color=MaterialTheme.colorScheme.primary)}}
 }
 @Composable private fun History(l:Labels,inspections:List<Inspection>,open:(String)->Unit){
     LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(vertical=12.dp)){if(inspections.isEmpty())item{Text(l.s(R.string.no_checks))};items(inspections,key={it.id}){v->CheckCard(l,v){open(v.id)}}}
 }
-@Composable private fun InspectionScreen(l:Labels,d:InspectionDetails,busy:Boolean,open:(String)->Unit,finish:()->Unit,compare:()->Unit,handover:()->Unit,revise:()->Unit,pdf:()->Unit,exchange:()->Unit,addRoom:(RoomKind,String)->Unit){
+@Composable private fun InspectionScreen(l:Labels,d:InspectionDetails,busy:Boolean,open:(String)->Unit,finish:()->Unit,compare:()->Unit,handover:()->Unit,revise:()->Unit,pdf:()->Unit,exchange:()->Unit,addRoom:(RoomKind,String)->Unit,setDate:(String)->Unit){
     var addingRoom by rememberSaveable(d.inspection.id){mutableStateOf(false)}
     var confirm by remember{mutableStateOf(false)}
     var revisionConfirm by remember{mutableStateOf(false)}
@@ -251,6 +253,11 @@ private data class InspectionLoad(val id:String,val details:InspectionDetails?)
     val draft=d.inspection.completedAt==null
     LazyColumn(Modifier.testTag("inspection-screen"),verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(vertical=12.dp)){
         item{Text(d.inspection.propertyName,style=MaterialTheme.typography.headlineSmall);Text(l.s(R.string.progress,checked,all.size));LinearProgressIndicator(progress={if(all.isEmpty())0f else checked.toFloat()/all.size},modifier=Modifier.fillMaxWidth())}
+        item{
+            val date=d.inspection.observedDate.ifBlank{DateOnly.fromTimestamp(d.inspection.createdAt)}
+            if(draft)DateField(l,R.string.inspection_date,date,Modifier.testTag("inspection-date"),enabled=!busy,allowClear=false,change=setDate)
+            else Text(l.s(R.string.inspection_date)+": "+l.dateOnly(date))
+        }
         items(d.rooms,key={it.room.id}){r->Card(onClick={open(r.room.id)},modifier=Modifier.fillMaxWidth().testTag("inspection-room")){Column(Modifier.padding(16.dp)){Text(l.room(r.room.kind,r.room.name),style=MaterialTheme.typography.titleLarge);Text(l.s(R.string.progress,r.items.count{it.item.condition!=Condition.UNCHECKED.name},r.items.size))}}}
         if(draft)item{
             if(d.rooms.isEmpty())Text(l.s(R.string.rooms_required))
@@ -321,9 +328,9 @@ private fun statusColor(value:String):Color=when(value){Condition.NEW.name,Condi
             item{Field(l.s(R.string.comment),value.comment,Modifier.testTag("item-comment")){value=value.copy(comment=it)}}
             item{Field(l.s(R.string.damage_size),value.damageSize){value=value.copy(damageSize=it)}}
             item{Row(verticalAlignment=Alignment.CenterVertically){Checkbox(value.needsRepair,{value=value.copy(needsRepair=it)});Text(l.s(R.string.repair_needed))}}
-            item{Field(l.s(R.string.repair_cost),value.repairCost){value=value.copy(repairCost=it)};Field(l.s(R.string.repair_due),value.repairDue){value=value.copy(repairDue=it)};Field(l.s(R.string.repair_status),value.repairStatus){value=value.copy(repairStatus=it)}}
+            item{Field(l.s(R.string.repair_cost),value.repairCost){value=value.copy(repairCost=it)};DateField(l,R.string.repair_due,value.repairDue,Modifier.testTag("repair-due")){value=value.copy(repairDue=it)};Field(l.s(R.string.repair_status),value.repairStatus){value=value.copy(repairStatus=it)}}
             item{Button(enabled=!busy&&value!=original,onClick={save(value)},modifier=Modifier.fillMaxWidth().testTag("save-item")){Text(l.s(R.string.save))}}
-        }else item{Text(l.condition(original.condition));listOf(original.comment,original.damageSize,original.repairCost,original.repairDue,original.repairStatus).filter{it.isNotBlank()}.forEach{Text(it)}}
+        }else item{Text(l.condition(original.condition));listOf(original.comment,original.damageSize,original.repairCost,l.dateOnly(original.repairDue),original.repairStatus).filter{it.isNotBlank()}.forEach{Text(it)}}
         item{Text(l.s(R.string.photos),style=MaterialTheme.typography.titleLarge)}
         items(entry.photos,key={it.id}){p->Column{PhotoView(l,store,p);PhotoMetadata(l,store,p)
             if(!readOnly)Row{TextButton(onClick={editingPhoto=p},enabled=!busy){Text(l.s(R.string.mark_edit))};TextButton(onClick={photoToDelete=p},enabled=!busy){Text(l.s(R.string.delete_photo))}}}}

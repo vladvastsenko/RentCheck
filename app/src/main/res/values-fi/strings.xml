@@ -211,4 +211,9 @@
     <string name="mark_drag">Vedä merkintä paikalleen.</string>
     <string name="mark_tap">Kirjoita teksti ja napauta kuvaa.</string>
     <string name="mark_original_notice">Alkuperäinen säilyy muuttumattomana. Merkinnät tallennetaan erillisenä kuvana.</string>
+    <string name="inspection_date">Tarkastuspäivä</string>
+    <string name="handover_date">Avainten luovutuspäivä</string>
+    <string name="reading_date">Mittarin lukupäivä</string>
+    <string name="record_date">Kirjauspäivä</string>
+    <string name="clear_date">Tyhjennä päivämäärä</string>
 </resources>

@@ -119,7 +119,8 @@ class ExchangeTest {
         val i=Inspection(propertyId=p.id,kind="MOVE_IN",propertyName=p.name,address="Street",owner=p.owner,tenant=p.tenant)
         val r=InspectionRoom(inspectionId=i.id,sourceId=newId(),kind="KITCHEN")
         val item=Item(roomId=r.id,logicalId="FLOOR",kind="FLOOR")
-        val detail=InspectionDetails(i,listOf(RoomItems(r,listOf(ItemPhotos(item,emptyList())))),emptyList(),emptyList())
+        val record=HandoverRecord(inspectionId=i.id,category=RecordKind.KEY.name,label="Key",recordDate="2026-01-02")
+        val detail=InspectionDetails(i.copy(observedDate="2026-01-01"),listOf(RoomItems(r,listOf(ItemPhotos(item,emptyList())))),listOf(record),emptyList())
         val store=ExchangeStore(ctx)
         val id=store.create(detail,null,PhotoStore(ctx))
         try{
@@ -127,7 +128,10 @@ class ExchangeTest {
             try{
                 assertEquals(2,s.parties.size);assertTrue(s.editable)
                 s.addParty("Witness",PartyRole.WITNESS,"")
-                s.editItem(item.id,"GOOD","Checked")
+                assertEquals("2026-01-01",s.current.inspection.observedDate)
+                s.setInspectionDate("2026-01-03")
+                s.setRecordDate(record.id,"2026-01-04")
+                s.editItem(item.id,"GOOD","Checked","2026-02-15")
                 val bmp=Bitmap.createBitmap(2000,2000,Bitmap.Config.ARGB_8888)
                 val png=ByteArrayOutputStream();bmp.compress(Bitmap.CompressFormat.PNG,100,png);bmp.recycle()
                 s.addPhoto(item.id,ByteArrayInputStream(png.toByteArray()))
@@ -141,6 +145,11 @@ class ExchangeTest {
             try{
                 assertEquals(DocumentStatus.PARTIAL,restored.status);assertEquals(3,restored.parties.size)
                 assertEquals("Checked",restored.current.rooms.first().items.first().item.comment)
+                assertEquals("2026-02-15",restored.current.rooms.first().items.first().item.repairDue)
+                assertEquals("2026-01-03",restored.current.inspection.observedDate)
+                assertEquals("2026-01-04",restored.current.records.single().recordDate)
+                assertTrue(runCatching{restored.setRecordDate(record.id,"2026-02-01")}.isFailure)
+                assertTrue(runCatching{restored.setInspectionDate("2026-02-01")}.isFailure)
                 val outcome=store.import(store.saved(id).inputStream().use{it.readBytes()}.inputStream())
                 assertEquals(ImportResult.Accepted(id),outcome)
                 restored.reject(restored.parties[1].id("id"),"Not agreed")

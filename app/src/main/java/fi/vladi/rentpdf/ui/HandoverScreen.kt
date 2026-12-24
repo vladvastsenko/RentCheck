@@ -23,11 +23,12 @@ import fi.vladi.rentpdf.R
 import fi.vladi.rentpdf.data.*
 
 fun Labels.recordKind(kind:String):String=s(when(kind){RecordKind.KEY.name->R.string.keys;RecordKind.METER.name->R.string.meters;else->R.string.inventory})
+fun recordDateLabel(r:HandoverRecord)=when(r.category){RecordKind.KEY.name->R.string.handover_date;RecordKind.METER.name->R.string.reading_date;else->R.string.record_date}
 fun Labels.recordLines(r:HandoverRecord):List<Pair<String,String>> = when(r.category){
     RecordKind.KEY.name->listOf(s(R.string.identifier) to r.identifier,s(R.string.issued) to r.issued,s(R.string.returned) to r.returned)
     RecordKind.METER.name->listOf(s(R.string.identifier) to r.identifier,s(R.string.reading) to r.reading,s(R.string.unit) to r.unit)
     else->listOf(s(R.string.identifier) to r.identifier,s(R.string.quantity) to r.quantity,s(R.string.condition) to condition(r.condition))
-}.filter{it.second.isNotBlank()}+listOf(s(R.string.comment) to r.note).filter{it.second.isNotBlank()}
+}.filter{it.second.isNotBlank()}+listOf(s(recordDateLabel(r)) to dateOnly(r.recordDate),s(R.string.comment) to r.note).filter{it.second.isNotBlank()}
 
 @Composable
 fun HandoverScreen(l:Labels,d:InspectionDetails,busy:Boolean,save:(HandoverRecord)->Unit,delete:(HandoverRecord)->Unit,sign:(Signature)->Unit,deleteSignature:(Signature)->Unit){
@@ -46,7 +47,7 @@ fun HandoverScreen(l:Labels,d:InspectionDetails,busy:Boolean,save:(HandoverRecor
                     if(!locked)Row{TextButton(enabled=!busy,onClick={editing=r}){Text(l.s(R.string.edit))};TextButton(enabled=!busy,onClick={removing=r}){Text(l.s(R.string.delete))}}
                 }}
             }
-            if(!locked)item{OutlinedButton(enabled=!busy,onClick={editing=HandoverRecord(inspectionId=d.inspection.id,category=kind.name,label="")},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.add_record))}}
+            if(!locked)item{OutlinedButton(enabled=!busy,onClick={editing=HandoverRecord(inspectionId=d.inspection.id,category=kind.name,label="",recordDate=DateOnly.today().toString())},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.add_record))}}
         }
         item{Text(l.s(R.string.signatures),style=MaterialTheme.typography.titleLarge)}
         items(d.signatures,key={it.id}){sig->
@@ -72,6 +73,7 @@ fun HandoverScreen(l:Labels,d:InspectionDetails,busy:Boolean,save:(HandoverRecor
                 RecordKind.METER.name->{field(R.string.reading,r.reading){r=r.copy(reading=it)};field(R.string.unit,r.unit){r=r.copy(unit=it)}}
                 else->{field(R.string.quantity,r.quantity){r=r.copy(quantity=it)};ConditionPicker(l,r.condition){r=r.copy(condition=it)}}
             }
+            DateField(l,recordDateLabel(r),r.recordDate){r=r.copy(recordDate=it)}
             field(R.string.comment,r.note){r=r.copy(note=it)}
         }
     },confirmButton={TextButton(enabled=r.label.isNotBlank(),onClick={save(r.copy(label=r.label.trim()))}){Text(l.s(R.string.save))}},dismissButton={TextButton(onClick=close){Text(l.s(R.string.cancel))}})

@@ -211,4 +211,9 @@
     <string name="mark_drag">Vilkite žymai pridėti.</string>
     <string name="mark_tap">Įveskite tekstą ir palieskite nuotrauką.</string>
     <string name="mark_original_notice">Originalas nekeičiamas. Žymos išsaugomos atskirame vaizde.</string>
+    <string name="inspection_date">Patikros data</string>
+    <string name="handover_date">Raktų perdavimo data</string>
+    <string name="reading_date">Skaitiklio rodmenų data</string>
+    <string name="record_date">Įrašo data</string>
+    <string name="clear_date">Išvalyti datą</string>
 </resources>

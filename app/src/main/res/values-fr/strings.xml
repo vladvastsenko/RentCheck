@@ -211,4 +211,9 @@
     <string name="mark_drag">Faites glisser pour placer une marque.</string>
     <string name="mark_tap">Saisissez le texte puis touchez la photo.</string>
     <string name="mark_original_notice">L\'original reste intact. Les annotations sont enregistrées dans une image séparée.</string>
+    <string name="inspection_date">Date d’inspection</string>
+    <string name="handover_date">Date de remise des clés</string>
+    <string name="reading_date">Date du relevé de compteur</string>
+    <string name="record_date">Date de saisie</string>
+    <string name="clear_date">Effacer la date</string>
 </resources>
