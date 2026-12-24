@@ -31,4 +31,26 @@ class RepositoryTest {
             assertEquals("Original",repo.dao.load(moveIn)!!.rooms.first().items.first().item.comment)
         } finally { db.close() }
     }
+    @Test fun databaseRetainsInspectionAfterReopen() = runBlocking {
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        val name="rentcheck-test-"+newId()+".db"
+        var db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).build()
+        try {
+            val p=Property(name="Persistent property")
+            val repo=Repository(db)
+            repo.dao.saveProperty(p)
+            repo.dao.saveRoom(RoomSpec(propertyId=p.id,kind=RoomKind.BATH.name))
+            val id=repo.start(p.id,CheckKind.MOVE_IN,null)
+            val item=repo.dao.load(id)!!.rooms.first().items.first().item
+            repo.update(item.copy(condition=Condition.DAMAGED.name,comment="Saved"))
+            repo.finish(id)
+            db.close()
+            db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).build()
+            val detail=db.dao().load(id)!!
+            assertNotNull(detail.inspection.completedAt)
+            assertEquals("Persistent property",detail.inspection.propertyName)
+            assertEquals("Saved",detail.rooms.first().items.first().item.comment)
+            assertEquals(Condition.DAMAGED.name,detail.rooms.first().items.first().item.condition)
+        } finally { db.close();ctx.deleteDatabase(name) }
+    }
 }

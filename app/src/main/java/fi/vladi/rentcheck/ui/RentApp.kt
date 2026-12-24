@@ -17,6 +17,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -93,7 +95,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
                     "new"->NewCheck(l,properties,inspections,propertyId){p,k,b->act{inspectionId=repo.start(p,k,b);propertyId=p;page="inspection"}}
                     "history"->History(l,inspections){inspectionId=it;page="inspection"}
                     "inspection"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->InspectionScreen(l,d,{roomId=it;page="room"},{act{repo.finish(d.inspection.id)}},{page="compare_detail"})}
-                    "room"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->d.rooms.find{it.room.id==roomId}?.let{r->RoomScreen(l,r,d.inspection.completedAt!=null,{itemId=it;itemDirty=false;page="item"},{name->act{repo.addItem(r.room.id,name)}})}}
+                    "room"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->d.rooms.find{it.room.id==roomId}?.let{r->RoomScreen(l,r,d.inspection.completedAt!=null,busy,{itemId=it;itemDirty=false;page="item"},{name->act{repo.addItem(r.room.id,name)}},{item,condition->act{repo.update(item.copy(condition=condition))}})}}
                     "item"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->d.rooms.find{it.room.id==roomId}?.items?.find{it.item.id==itemId}?.let{item->ItemScreen(l,item,d.inspection.completedAt!=null,store,busy,{v->act{repo.update(v)}},{uri->act{val photo=store.importPhoto(item.item.id,uri);try{repo.addPhoto(photo)}catch(e:Throwable){store.discard(photo);throw e}}},{act{val photos=repo.removeItem(item.item);photos.forEach(store::discard);itemDirty=false;page="room"}},{scope.launch{snackbar.showSnackbar(l.s(R.string.failed))}},{itemDirty=it},{p->act{repo.removePhoto(p);store.discard(p)}})}}
                     "compare"->History(l,inspections.filter{it.baselineId!=null}){inspectionId=it;page="compare_detail"}
                     "compare_detail"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->CompareScreen(l,repo,d,store)}
@@ -112,8 +114,8 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
         }
         item { Button(onClick={open("new")},modifier=Modifier.fillMaxWidth().height(56.dp)){Icon(Icons.Default.Add,null);Spacer(Modifier.width(8.dp));Text(l.s(R.string.new_check))} }
         item{HomeCard(l.s(R.string.properties),Icons.Default.Home,Color(0xFF087F80)){open("properties")}}
-        item{HomeCard(l.s(R.string.history),Icons.Default.List,Color(0xFF4168A3)){open("history")}}
-        item{HomeCard(l.s(R.string.comparison),Icons.Default.CompareArrows,Color(0xFF8A5EAE)){open("compare")}}
+        item{HomeCard(l.s(R.string.history),Icons.AutoMirrored.Filled.List,Color(0xFF4168A3)){open("history")}}
+        item{HomeCard(l.s(R.string.comparison),Icons.AutoMirrored.Filled.CompareArrows,Color(0xFF8A5EAE)){open("compare")}}
         item{HomeCard(l.s(R.string.documents),Icons.Default.Description,Color(0xFFB36B25)){open("documents")}}
         item{HomeCard(l.s(R.string.calendar),Icons.Default.DateRange,Color(0xFF668347)){open("calendar")}}
         item{HomeCard(l.s(R.string.settings),Icons.Default.Settings,Color(0xFF52686C)){open("settings")}}
@@ -219,13 +221,24 @@ private fun date(time:Long)=DateFormat.getDateTimeInstance(DateFormat.MEDIUM,Dat
 }
 @Composable private fun Confirm(l:Labels,message:String,result:(Boolean)->Unit){AlertDialog(onDismissRequest={result(false)},text={Text(message)},confirmButton={TextButton(onClick={result(true)}){Text(l.s(R.string.confirm))}},dismissButton={TextButton(onClick={result(false)}){Text(l.s(R.string.cancel))}})}
 private fun statusColor(value:String):Color=when(value){Condition.NEW.name,Condition.EXCELLENT.name,Condition.GOOD.name->Color(0xFF2E7D60);Condition.FAIR.name,Condition.WORN.name->Color(0xFFAB721D);Condition.DAMAGED.name,Condition.BROKEN.name->Color(0xFFBE4942);else->Color(0xFF7C8789)}
-@Composable private fun RoomScreen(l:Labels,r:RoomItems,readOnly:Boolean,open:(String)->Unit,add:(String)->Unit){
+@Composable private fun RoomScreen(l:Labels,r:RoomItems,readOnly:Boolean,busy:Boolean,open:(String)->Unit,add:(String)->Unit,rate:(Item,String)->Unit){
     var adding by remember{mutableStateOf(false)}
     LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp),contentPadding=PaddingValues(vertical=12.dp)){
-        items(r.items,key={it.item.id}){entry->Card(onClick={open(entry.item.id)},modifier=Modifier.fillMaxWidth()){Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(12.dp).background(statusColor(entry.item.condition),MaterialTheme.shapes.small));Spacer(Modifier.width(12.dp));Column(Modifier.weight(1f)){Text(l.element(entry.item),style=MaterialTheme.typography.titleMedium);Text(l.condition(entry.item.condition));if(entry.item.comment.isNotBlank())Text(entry.item.comment,maxLines=2)};if(entry.photos.isNotEmpty())Text("📷 ${entry.photos.size}")}}}
+        items(r.items,key={it.item.id}){entry->Card(onClick={open(entry.item.id)},modifier=Modifier.fillMaxWidth()){Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(12.dp).background(statusColor(entry.item.condition),MaterialTheme.shapes.small));Spacer(Modifier.width(12.dp));Column(Modifier.weight(1f)){Text(l.element(entry.item),style=MaterialTheme.typography.titleMedium);if(readOnly)Text(l.condition(entry.item.condition))else QuickRating(l,entry.item,busy){rate(entry.item,it)};if(entry.item.comment.isNotBlank())Text(entry.item.comment,maxLines=2)};if(entry.photos.isNotEmpty())Text("📷 ${entry.photos.size}")}}}
         if(!readOnly)item{OutlinedButton(onClick={adding=true},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.add_element))}}
     }
     if(adding){var name by remember{mutableStateOf("")};AlertDialog(onDismissRequest={adding=false},title={Text(l.s(R.string.add_element))},text={Field(l.s(R.string.name),name){name=it}},confirmButton={TextButton(enabled=name.isNotBlank(),onClick={add(name);adding=false}){Text(l.s(R.string.save))}},dismissButton={TextButton(onClick={adding=false}){Text(l.s(R.string.cancel))}})}
+}
+@Composable private fun QuickRating(l:Labels,item:Item,busy:Boolean,onRate:(String)->Unit){
+    var expanded by remember{mutableStateOf(false)}
+    Box{
+        AssistChip(onClick={expanded=true},enabled=!busy,label={Text(l.condition(item.condition))},trailingIcon={Icon(Icons.Default.ArrowDropDown,null)})
+        DropdownMenu(expanded,{expanded=false}){
+            Condition.entries.forEach{condition->
+                DropdownMenuItem(text={Text(l.condition(condition.name))},leadingIcon={Box(Modifier.size(12.dp).background(statusColor(condition.name),MaterialTheme.shapes.small))},onClick={expanded=false;onRate(condition.name)})
+            }
+        }
+    }
 }
 @Composable private fun ItemScreen(l:Labels,entry:ItemPhotos,readOnly:Boolean,store:PhotoStore,busy:Boolean,save:(Item)->Unit,onImport:(Uri)->Unit,remove:()->Unit,error:()->Unit,onDirty:(Boolean)->Unit,deletePhoto:(Photo)->Unit){
     val original=entry.item
