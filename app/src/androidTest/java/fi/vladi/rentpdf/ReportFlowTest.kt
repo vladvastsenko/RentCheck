@@ -1,0 +1,89 @@
+package fi.vladi.rentpdf
+import android.graphics.Bitmap
+import android.graphics.pdf.PdfRenderer
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import android.database.sqlite.SQLiteDatabase
+import androidx.room.Room
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import fi.vladi.rentpdf.data.*
+import fi.vladi.rentpdf.media.PhotoStore
+import fi.vladi.rentpdf.pdf.*
+import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+@RunWith(AndroidJUnit4::class)
+class ReportFlowTest {
+    @Test fun v1DataSurvivesMigration()=runBlocking{
+        val instrumentation=InstrumentationRegistry.getInstrumentation()
+        val ctx=instrumentation.targetContext
+        val name="migration-"+newId()+".db"
+        val file=ctx.getDatabasePath(name);file.parentFile!!.mkdirs()
+        val schema=JSONObject(instrumentation.context.assets.open("fi.vladi.rentpdf.data.RentDatabase/1.json").bufferedReader().use{it.readText()}).getJSONObject("database")
+        SQLiteDatabase.openOrCreateDatabase(file,null).use{db->
+            val entities=schema.getJSONArray("entities")
+            for(i in 0 until entities.length()){
+                val e=entities.getJSONObject(i);val table=e.getString("tableName")
+                db.execSQL(e.getString("createSql").replace("${'$'}{TABLE_NAME}",table))
+                val indexes=e.optJSONArray("indices")
+                if(indexes!=null)for(j in 0 until indexes.length())db.execSQL(indexes.getJSONObject(j).getString("createSql").replace("${'$'}{TABLE_NAME}",table))
+            }
+            val sql=schema.getJSONArray("setupQueries")
+            for(i in 0 until sql.length())db.execSQL(sql.getString(i))
+            db.execSQL("INSERT INTO properties (id,name,address,type,area,owner,tenant,contact,leaseStart,leaseEnd,deposit,currency) VALUES ('old','Old home','','','','','','','','','','EUR')")
+            db.version=1
+        }
+        val db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).addMigrations(RentDatabase.MIGRATION_1_2).build()
+        try{
+            assertEquals("Old home",db.dao().property("old")!!.name)
+            db.dao().saveRoom(RoomSpec(propertyId="old",kind="KITCHEN"))
+            val id=Repository(db).start("old",CheckKind.MOVE_IN,null)
+            assertEquals(1,db.dao().load(id)!!.inspection.revision)
+        }finally{db.close();ctx.deleteDatabase(name)}
+    }
+    @Test fun completedReportRevisionComparisonAndBilingualPdf()=runBlocking{
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        val db=Room.inMemoryDatabaseBuilder(ctx,RentDatabase::class.java).build()
+        val store=PhotoStore(ctx)
+        var photo:Photo?=null
+        var output:File?=null
+        val source=File(ctx.cacheDir,"test-image-"+newId()+".png")
+        try{
+            val repo=Repository(db);val p=Property(name="Test apartment",address="Example address")
+            repo.dao.saveProperty(p);repo.dao.saveRoom(RoomSpec(propertyId=p.id,kind="KITCHEN"))
+            val start=repo.start(p.id,CheckKind.MOVE_IN,null)
+            val item=repo.dao.load(start)!!.rooms.first().items.first().item
+            repo.update(item.copy(condition="GOOD",comment="Original"))
+            val bmp=Bitmap.createBitmap(20,20,Bitmap.Config.ARGB_8888)
+            source.outputStream().use{bmp.compress(Bitmap.CompressFormat.PNG,100,it)};bmp.recycle()
+            val originalPhoto=store.importPhoto(item.id,Uri.fromFile(source));photo=originalPhoto
+            assertEquals(64,originalPhoto.sha256.length);assertTrue(store.verify(originalPhoto));repo.addPhoto(originalPhoto)
+            val rec=HandoverRecord(inspectionId=start,category="METER",label="Electricity",identifier="123",reading="100",unit="kWh")
+            repo.saveRecord(rec)
+            val sig=Signature(inspectionId=start,name="Tester",role="Tenant",strokes=SignatureCodec.encode(listOf(listOf(Point(0f,0f),Point(1f,1f)))))
+            repo.sign(sig);repo.finish(start)
+            val corrected=repo.revise(start)
+            val revision=repo.dao.load(corrected)!!
+            assertEquals(2,revision.inspection.revision);assertEquals(start,revision.inspection.revisionOf);assertTrue(revision.signatures.isEmpty())
+            val shared=revision.rooms.flatMap{it.items}.flatMap{it.photos}.first()
+            assertFalse(repo.removePhoto(shared));assertTrue(store.verify(originalPhoto))
+            val moveOut=repo.start(p.id,CheckKind.MOVE_OUT,start)
+            val current=repo.dao.load(moveOut)!!
+            val same=current.rooms.flatMap{it.items}.first{it.item.logicalId==item.logicalId}
+            repo.update(same.item.copy(condition="DAMAGED"))
+            repo.saveRecord(current.records.first().copy(reading="125"))
+            val after=repo.dao.load(moveOut)!!;val before=repo.dao.load(start)!!
+            assertEquals("25",meterDifference(before.records.first(),after.records.first()))
+            assertTrue(compare(before,after).any{it.change==Change.NEW_DAMAGE})
+            val pdf=ReportPdf.generate(ctx,after,before,PdfOptions("en","fi","A4",4,true),store);output=pdf
+            assertTrue(pdf.length()>1000)
+            PdfRenderer(ParcelFileDescriptor.open(pdf,ParcelFileDescriptor.MODE_READ_ONLY)).use{assertTrue(it.pageCount>=1)}
+            assertEquals("Original",repo.dao.load(start)!!.rooms.first().items.first().item.comment)
+        }finally{output?.delete();photo?.let(store::discard);source.delete();db.close()}
+    }
+}

@@ -12,6 +12,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.rentpdf.data.*
 import fi.vladi.rentpdf.ui.*
 import fi.vladi.rentpdf.media.PhotoStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class MainActivity:ComponentActivity(){
     override fun onCreate(savedInstanceState:Bundle?){
@@ -19,13 +21,19 @@ class MainActivity:ComponentActivity(){
         enableEdgeToEdge()
         val repo=Repository(RentDatabase.get(this))
         val settingsRepo=SettingsRepository(applicationContext)
+        val store=PhotoStore(applicationContext)
         setContent{
+            LaunchedEffect(Unit){
+                withContext(Dispatchers.IO){repo.dao.unhashedPhotos().forEach{photo->
+                    runCatching{val file=store.file(photo.original);repo.dao.fillPhotoMetadata(photo.id,store.hash(file),store.captureDate(file))}
+                }}
+            }
             val settings by settingsRepo.values.collectAsStateWithLifecycle(initialValue=Settings())
             val dark=when(settings.theme){"dark"->true;"light"->false;else->isSystemInDarkTheme()}
             val colors=if(dark)darkColorScheme(primary=Color(0xFF9EF3D8),secondary=Color(0xFFBCC7C8),surface=Color(0xFF182425),background=Color(0xFF101A1B))
                 else lightColorScheme(primary=Color(0xFF087F83),secondary=Color(0xFF26343D),tertiary=Color(0xFF9EF3D8),background=Color(0xFFF2F5F5),surface=Color.White)
             val labels=remember(settings.language){Labels(localizedContext(this,settings.language))}
-            MaterialTheme(colorScheme=colors){RentApp(repo,settingsRepo,settings,labels,PhotoStore(applicationContext))}
+            MaterialTheme(colorScheme=colors){RentApp(repo,settingsRepo,settings,labels,store)}
         }
     }
 }

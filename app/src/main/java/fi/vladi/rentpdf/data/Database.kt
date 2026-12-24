@@ -2,6 +2,8 @@ package fi.vladi.rentpdf.data
 
 import android.content.Context
 import androidx.room.*
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -28,15 +30,37 @@ interface RentDao {
     @Query("SELECT * FROM photos WHERE itemId=:itemId") suspend fun itemPhotos(itemId:String):List<Photo>
     @Query("SELECT * FROM photos WHERE id=:id") suspend fun photo(id:String):Photo?
     @Delete suspend fun deletePhoto(value:Photo)
+    @Query("SELECT COUNT(*) FROM photos WHERE original=:name") suspend fun photoReferences(name:String):Int
+    @Query("SELECT * FROM photos WHERE sha256=''") suspend fun unhashedPhotos():List<Photo>
+    @Query("UPDATE photos SET sha256=:hash,capturedAt=:captured WHERE id=:id AND sha256=''") suspend fun fillPhotoMetadata(id:String,hash:String,captured:String?)
+    @Upsert suspend fun saveRecord(value:HandoverRecord)
+    @Query("SELECT * FROM handover WHERE id=:id") suspend fun record(id:String):HandoverRecord?
+    @Delete suspend fun deleteRecord(value:HandoverRecord)
+    @Insert suspend fun insertSignature(value:Signature)
+    @Query("SELECT * FROM signatures WHERE id=:id") suspend fun signature(id:String):Signature?
+    @Delete suspend fun deleteSignature(value:Signature)
     @Query("UPDATE inspections SET completedAt=:time WHERE id=:id AND completedAt IS NULL") suspend fun complete(id:String,time:Long):Int
 }
-@Database(entities=[Property::class,RoomSpec::class,Inspection::class,InspectionRoom::class,Item::class,Photo::class],version=1,exportSchema=true)
+@Database(entities=[Property::class,RoomSpec::class,Inspection::class,InspectionRoom::class,Item::class,Photo::class,HandoverRecord::class,Signature::class],version=2,exportSchema=true)
 abstract class RentDatabase: RoomDatabase() {
     abstract fun dao():RentDao
     companion object {
+        val MIGRATION_1_2=object:Migration(1,2){
+            override fun migrate(db:SupportSQLiteDatabase){
+                db.execSQL("ALTER TABLE inspections ADD COLUMN revisionOf TEXT")
+                db.execSQL("ALTER TABLE inspections ADD COLUMN revision INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE photos ADD COLUMN sha256 TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE photos ADD COLUMN capturedAt TEXT")
+                db.execSQL("CREATE TABLE IF NOT EXISTS handover (id TEXT NOT NULL PRIMARY KEY, inspectionId TEXT NOT NULL, logicalId TEXT NOT NULL, category TEXT NOT NULL, label TEXT NOT NULL, identifier TEXT NOT NULL, issued TEXT NOT NULL, returned TEXT NOT NULL, reading TEXT NOT NULL, unit TEXT NOT NULL, quantity TEXT NOT NULL, condition TEXT NOT NULL, note TEXT NOT NULL, FOREIGN KEY(inspectionId) REFERENCES inspections(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_handover_inspectionId ON handover(inspectionId)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_handover_inspectionId_logicalId ON handover(inspectionId,logicalId)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS signatures (id TEXT NOT NULL PRIMARY KEY, inspectionId TEXT NOT NULL, name TEXT NOT NULL, role TEXT NOT NULL, strokes TEXT NOT NULL, signedAt INTEGER NOT NULL, FOREIGN KEY(inspectionId) REFERENCES inspections(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_signatures_inspectionId ON signatures(inspectionId)")
+            }
+        }
         @Volatile private var instance:RentDatabase?=null
         fun get(context:Context):RentDatabase = instance ?: synchronized(this){
-            instance ?: Room.databaseBuilder(context.applicationContext,RentDatabase::class.java,"rentcheck.db").build().also{instance=it}
+            instance ?: Room.databaseBuilder(context.applicationContext,RentDatabase::class.java,"rentcheck.db").addMigrations(MIGRATION_1_2).build().also{instance=it}
         }
     }
 }
@@ -62,7 +86,42 @@ class Repository(private val db:RentDatabase) {
             dao.insertRoom(room)
             dao.insertItems(template(RoomKind.valueOf(spec.kind)).map { Item(roomId=room.id,logicalId=it.name,kind=it.name) })
         }
+        baseline?.records.orEmpty().forEach { old ->
+            dao.saveRecord(old.copy(id=newId(),inspectionId=inspection.id,issued="",returned="",reading="",quantity="",condition=Condition.UNCHECKED.name,note=""))
+        }
         inspection.id
+    }
+    suspend fun revise(id:String):String=db.withTransaction {
+        val old=requireNotNull(dao.load(id));check(old.inspection.completedAt!=null)
+        val next=old.inspection.copy(id=newId(),createdAt=System.currentTimeMillis(),completedAt=null,revisionOf=id,revision=old.inspection.revision+1)
+        dao.insertInspection(next)
+        old.rooms.forEach { r->
+            val room=r.room.copy(id=newId(),inspectionId=next.id);dao.insertRoom(room)
+            r.items.forEach { entry->
+                val item=entry.item.copy(id=newId(),roomId=room.id);dao.insertItems(listOf(item))
+                entry.photos.forEach{dao.insertPhoto(it.copy(id=newId(),itemId=item.id))}
+            }
+        }
+        old.records.forEach{dao.saveRecord(it.copy(id=newId(),inspectionId=next.id))}
+        // A corrected report requires new signatures, never reuse previous consent.
+        next.id
+    }
+    private suspend fun draftInspection(id:String){
+        check(requireNotNull(dao.inspection(id)).completedAt==null){"Inspection is completed"}
+    }
+    suspend fun saveRecord(value:HandoverRecord)=db.withTransaction{
+        draftInspection(value.inspectionId); require(value.label.isNotBlank())
+        dao.record(value.id)?.let{require(it.inspectionId==value.inspectionId && it.logicalId==value.logicalId && it.category==value.category)}
+        require(value.category in RecordKind.entries.map{it.name});dao.saveRecord(value)
+    }
+    suspend fun removeRecord(value:HandoverRecord)=db.withTransaction{
+        val record=requireNotNull(dao.record(value.id));draftInspection(record.inspectionId);dao.deleteRecord(record)
+    }
+    suspend fun sign(value:Signature)=db.withTransaction{
+        draftInspection(value.inspectionId);require(value.name.isNotBlank()&&value.role.isNotBlank()&&value.strokes.isNotBlank());dao.insertSignature(value)
+    }
+    suspend fun removeSignature(value:Signature)=db.withTransaction{
+        val signature=requireNotNull(dao.signature(value.id));draftInspection(signature.inspectionId);dao.deleteSignature(signature)
     }
     private suspend fun requireDraft(roomId:String) {
         val room=requireNotNull(dao.inspectionRoom(roomId))
@@ -82,14 +141,14 @@ class Repository(private val db:RentDatabase) {
         val current=requireNotNull(dao.item(item.id));requireDraft(current.roomId)
         val photos=dao.itemPhotos(current.id)
         dao.deleteItem(current)
-        photos
+        photos.filter{dao.photoReferences(it.original)==0}
     }
     suspend fun addPhoto(photo:Photo) = db.withTransaction {
         requireDraft(requireNotNull(dao.item(photo.itemId)).roomId)
         dao.insertPhoto(photo)
     }
     suspend fun removePhoto(photo:Photo) = db.withTransaction {
-        val current=requireNotNull(dao.photo(photo.id));requireDraft(requireNotNull(dao.item(current.itemId)).roomId);dao.deletePhoto(current)
+        val current=requireNotNull(dao.photo(photo.id));requireDraft(requireNotNull(dao.item(current.itemId)).roomId);dao.deletePhoto(current);dao.photoReferences(current.original)==0
     }
     suspend fun finish(id:String) = db.withTransaction {
         val details=requireNotNull(dao.load(id))

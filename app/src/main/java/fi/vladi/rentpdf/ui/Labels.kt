@@ -67,6 +67,7 @@ class Labels(val context:Context) {
         }
         return if(id!=0)context.getString(id) else value
     }
+    fun date(time:Long)=java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM,java.text.DateFormat.SHORT,context.resources.configuration.locales[0]).format(java.util.Date(time))
     fun kind(value:String)=code("kind_",value)
     fun condition(value:String)=code("condition_",value)
     fun change(value:Change)=code("change_",value.name)

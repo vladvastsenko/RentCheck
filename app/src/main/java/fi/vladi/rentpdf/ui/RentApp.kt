@@ -63,14 +63,15 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     fun back(force:Boolean=false){
         if(page=="item"&&itemDirty&&!force){discardDialog=true;return}
         itemDirty=false
-        page=when(page){"property"->"properties";"inspection"->"history";"room"->"inspection";"item"->"room";"compare_detail"->"compare";else->"home"}
+        page=when(page){"property"->"properties";"inspection"->"history";"room"->"inspection";"item"->"room";"compare_detail"->"compare";"handover"->"inspection";"pdf"->"inspection";else->"home"}
     }
     LaunchedEffect(Unit){if(splash){delay(2000);splash=false}}
     BackHandler(enabled=!splash&&page!="home"){if(!busy)back()}
     if(splash){Surface(color=MaterialTheme.colorScheme.primary,modifier=Modifier.fillMaxSize()){
         Column(verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){
             Icon(Icons.Default.Home,null,Modifier.size(76.dp),tint=MaterialTheme.colorScheme.onPrimary)
-            Text("RentPDF",style=MaterialTheme.typography.headlineLarge,color=MaterialTheme.colorScheme.onPrimary)
+            Text(l.s(R.string.app_name),style=MaterialTheme.typography.headlineLarge,color=MaterialTheme.colorScheme.onPrimary)
+            Text(l.s(R.string.home_intro),color=MaterialTheme.colorScheme.onPrimary)
             Text(if(settings.name.isBlank())l.s(R.string.welcome)else l.s(R.string.welcome_name,settings.name),color=MaterialTheme.colorScheme.onPrimary)
             Spacer(Modifier.height(20.dp));Text("VLADI Mobile Tools & Vision",color=MaterialTheme.colorScheme.onPrimary)
         }
@@ -79,10 +80,10 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     val property=properties.find{it.id==propertyId}
     val current=inspections.find{it.id==inspectionId}
     val details by remember(inspectionId){repo.dao.details(inspectionId)}.collectAsStateWithLifecycle(initialValue=null)
-    val title=when(page){"properties"->l.s(R.string.properties);"new"->l.s(R.string.new_check);"property"->property?.name.orEmpty();"history"->l.s(R.string.history);"inspection"->current?.let{l.kind(it.kind)}.orEmpty();"room"->details?.rooms?.find{it.room.id==roomId}?.room?.let{l.room(it.kind,it.name)}.orEmpty();"item"->l.s(R.string.element);"compare","compare_detail"->l.s(R.string.comparison);"settings"->l.s(R.string.settings);"documents"->l.s(R.string.documents);"calendar"->l.s(R.string.calendar);else->"RentPDF"}
+    val title=when(page){"properties"->l.s(R.string.properties);"new"->l.s(R.string.new_check);"property"->property?.name.orEmpty();"history"->l.s(R.string.history);"inspection"->current?.let{l.kind(it.kind)}.orEmpty();"room"->details?.rooms?.find{it.room.id==roomId}?.room?.let{l.room(it.kind,it.name)}.orEmpty();"item"->l.s(R.string.element);"compare","compare_detail"->l.s(R.string.comparison);"handover"->l.s(R.string.handover);"pdf"->l.s(R.string.pdf_report);"settings"->l.s(R.string.settings);"documents"->l.s(R.string.documents);"calendar"->l.s(R.string.calendar);else->"RentPDF"}
     Scaffold(containerColor=MaterialTheme.colorScheme.background,topBar={
         TopAppBar(title={Text(title)},navigationIcon={if(page!="home")IconButton(onClick={if(!busy)back()}){Icon(Icons.AutoMirrored.Filled.ArrowBack,l.s(R.string.back))}},actions={
-            if(BuildConfig.DEBUG)Text("DEV",color=Color(0xFFBD8B25),modifier=Modifier.padding(end=16.dp))
+            if(Entitlement().premium)Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.padding(end=16.dp)){Icon(Icons.Default.Star,null,tint=Color(0xFFBD8B25));Text(l.s(R.string.premium),color=Color(0xFFBD8B25))}
         })
     },snackbarHost={SnackbarHost(snackbar)}){padding->
         Box(Modifier.fillMaxSize().padding(padding),contentAlignment=Alignment.TopCenter){
@@ -94,13 +95,16 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
                     "property"->if(property!=null)PropertyScreen(l,repo,property,inspections.filter{it.propertyId==property.id},::act,{page="new"},{inspectionId=it;page="inspection"})
                     "new"->NewCheck(l,properties,inspections,propertyId){p,k,b->act{inspectionId=repo.start(p,k,b);propertyId=p;page="inspection"}}
                     "history"->History(l,inspections){inspectionId=it;page="inspection"}
-                    "inspection"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->InspectionScreen(l,d,{roomId=it;page="room"},{act{repo.finish(d.inspection.id)}},{page="compare_detail"})}
+                    "inspection"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->InspectionScreen(l,d,{roomId=it;page="room"},{act{repo.finish(d.inspection.id)}},{page="compare_detail"},{page="handover"},{act{inspectionId=repo.revise(d.inspection.id);page="inspection"}},{page="pdf"})}
                     "room"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->d.rooms.find{it.room.id==roomId}?.let{r->RoomScreen(l,r,d.inspection.completedAt!=null,busy,{itemId=it;itemDirty=false;page="item"},{name->act{repo.addItem(r.room.id,name)}},{item,condition->act{repo.update(item.copy(condition=condition))}})}}
-                    "item"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->d.rooms.find{it.room.id==roomId}?.items?.find{it.item.id==itemId}?.let{item->ItemScreen(l,item,d.inspection.completedAt!=null,store,busy,{v->act{repo.update(v)}},{uri->act{val photo=store.importPhoto(item.item.id,uri);try{repo.addPhoto(photo)}catch(e:Throwable){store.discard(photo);throw e}}},{act{val photos=repo.removeItem(item.item);photos.forEach(store::discard);itemDirty=false;page="room"}},{scope.launch{snackbar.showSnackbar(l.s(R.string.failed))}},{itemDirty=it},{p->act{repo.removePhoto(p);store.discard(p)}})}}
+                    "item"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->d.rooms.find{it.room.id==roomId}?.items?.find{it.item.id==itemId}?.let{item->ItemScreen(l,item,d.inspection.completedAt!=null,store,busy,{v->act{repo.update(v)}},{uri->act{val photo=store.importPhoto(item.item.id,uri);try{repo.addPhoto(photo)}catch(e:Throwable){store.discard(photo);throw e}}},{act{val photos=repo.removeItem(item.item);photos.forEach(store::discard);itemDirty=false;page="room"}},{scope.launch{snackbar.showSnackbar(l.s(R.string.failed))}},{itemDirty=it},{p->act{if(repo.removePhoto(p))store.discard(p)}})}}
+                    "handover"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->HandoverScreen(l,d,busy,{v->act{repo.saveRecord(v)}},{v->act{repo.removeRecord(v)}},{v->act{repo.sign(v)}},{v->act{repo.removeSignature(v)}})}
+                    "pdf"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->PdfScreen(l,settings,d,repo,store)}
                     "compare"->History(l,inspections.filter{it.baselineId!=null}){inspectionId=it;page="compare_detail"}
                     "compare_detail"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->CompareScreen(l,repo,d,store)}
                     "settings"->SettingsScreen(l,settings){value->act{settingsRepo.save(value)}}
-                    "documents","calendar"->Text(l.s(R.string.future_module),Modifier.padding(20.dp))
+                    "documents"->DocumentsScreen(l)
+                    "calendar"->Text(l.s(R.string.future_module),Modifier.padding(20.dp))
                 }
             }
         }
@@ -193,30 +197,35 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
         Choice(l.s(R.string.properties),properties.map{it.id},selected,{id->properties.find{it.id==id}?.name.orEmpty()}){selected=it;baseline=""}
         Choice(l.s(R.string.check_kind),CheckKind.entries.map{it.name},kind,l::kind){kind=it;baseline=""}
         if(kind==CheckKind.MOVE_OUT.name){
-            Choice(l.s(R.string.baseline),listOf("")+choices.map{it.id},baseline,{id->choices.find{it.id==id}?.let{date(it.createdAt)}?:l.s(R.string.no_baseline)}){baseline=it}
+            Choice(l.s(R.string.baseline),listOf("")+choices.map{it.id},baseline,{id->choices.find{it.id==id}?.let{l.date(it.createdAt)}?:l.s(R.string.no_baseline)}){baseline=it}
             Text(l.s(R.string.baseline_note),style=MaterialTheme.typography.bodySmall)
         }
         Button(enabled=selected.isNotBlank(),onClick={create(selected,CheckKind.valueOf(kind),baseline.takeIf{kind==CheckKind.MOVE_OUT.name&&it.isNotBlank()})},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.start))}
         Text(l.s(R.string.rooms_required),style=MaterialTheme.typography.bodySmall)
     }
 }
-private fun date(time:Long)=DateFormat.getDateTimeInstance(DateFormat.MEDIUM,DateFormat.SHORT).format(Date(time))
+
 @Composable private fun CheckCard(l:Labels,v:Inspection,open:()->Unit){
-    Card(onClick=open,modifier=Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp)){Text(v.propertyName,style=MaterialTheme.typography.titleMedium);Text("${l.kind(v.kind)} · ${date(v.createdAt)}");Text(l.s(if(v.completedAt==null)R.string.draft else R.string.completed),color=MaterialTheme.colorScheme.primary)}}
+    Card(onClick=open,modifier=Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp)){Text(v.propertyName,style=MaterialTheme.typography.titleMedium);Text("${l.kind(v.kind)} · ${l.date(v.createdAt)}");Text(l.s(if(v.completedAt==null)R.string.draft else R.string.completed),color=MaterialTheme.colorScheme.primary)}}
 }
 @Composable private fun History(l:Labels,inspections:List<Inspection>,open:(String)->Unit){
     LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(vertical=12.dp)){if(inspections.isEmpty())item{Text(l.s(R.string.no_checks))};items(inspections,key={it.id}){v->CheckCard(l,v){open(v.id)}}}
 }
-@Composable private fun InspectionScreen(l:Labels,d:InspectionDetails,open:(String)->Unit,finish:()->Unit,compare:()->Unit){
+@Composable private fun InspectionScreen(l:Labels,d:InspectionDetails,open:(String)->Unit,finish:()->Unit,compare:()->Unit,handover:()->Unit,revise:()->Unit,pdf:()->Unit){
     var confirm by remember{mutableStateOf(false)}
+    var revisionConfirm by remember{mutableStateOf(false)}
     val all=d.rooms.flatMap{it.items}
     val checked=all.count{it.item.condition!=Condition.UNCHECKED.name}
     LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(vertical=12.dp)){
         item{Text(d.inspection.propertyName,style=MaterialTheme.typography.headlineSmall);Text(l.s(R.string.progress,checked,all.size));LinearProgressIndicator(progress={if(all.isEmpty())0f else checked.toFloat()/all.size},modifier=Modifier.fillMaxWidth())}
         items(d.rooms,key={it.room.id}){r->Card(onClick={open(r.room.id)},modifier=Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp)){Text(l.room(r.room.kind,r.room.name),style=MaterialTheme.typography.titleLarge);Text(l.s(R.string.progress,r.items.count{it.item.condition!=Condition.UNCHECKED.name},r.items.size))}}}
+        item{OutlinedButton(onClick=handover,modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.handover))}}
+        item{OutlinedButton(onClick=pdf,modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.pdf_report))}}
+        if(d.inspection.revision>1)item{Text(l.s(R.string.revision_number,d.inspection.revision))}
         if(d.inspection.baselineId!=null)item{OutlinedButton(onClick=compare,modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.comparison))}}
-        if(d.inspection.completedAt==null)item{Button(onClick={confirm=true},modifier=Modifier.fillMaxWidth(),enabled=all.isNotEmpty()){Text(l.s(R.string.finish))}}else item{Text(l.s(R.string.completed))}
+        if(d.inspection.completedAt==null)item{Button(onClick={confirm=true},modifier=Modifier.fillMaxWidth(),enabled=all.isNotEmpty()){Text(l.s(R.string.finish))}}else item{Text(l.s(R.string.completed));OutlinedButton(onClick={revisionConfirm=true},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.new_revision))}}
     }
+    if(revisionConfirm)Confirm(l,l.s(R.string.revision_warning)){yes->revisionConfirm=false;if(yes)revise()}
     if(confirm)Confirm(l,l.s(R.string.finish_warning)){yes->confirm=false;if(yes)finish()}
 }
 @Composable private fun Confirm(l:Labels,message:String,result:(Boolean)->Unit){AlertDialog(onDismissRequest={result(false)},text={Text(message)},confirmButton={TextButton(onClick={result(true)}){Text(l.s(R.string.confirm))}},dismissButton={TextButton(onClick={result(false)}){Text(l.s(R.string.cancel))}})}
@@ -266,7 +275,7 @@ private fun statusColor(value:String):Color=when(value){Condition.NEW.name,Condi
             item{Button(enabled=!busy&&value!=original,onClick={save(value)},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.save))}}
         }else item{Text(l.condition(original.condition));listOf(original.comment,original.damageSize,original.repairCost,original.repairDue,original.repairStatus).filter{it.isNotBlank()}.forEach{Text(it)}}
         item{Text(l.s(R.string.photos),style=MaterialTheme.typography.titleLarge)}
-        items(entry.photos,key={it.id}){p->Column{PhotoView(store,p);if(!readOnly)TextButton(onClick={photoToDelete=p},enabled=!busy){Text(l.s(R.string.delete_photo))}}}
+        items(entry.photos,key={it.id}){p->Column{PhotoView(store,p);PhotoMetadata(l,store,p);if(!readOnly)TextButton(onClick={photoToDelete=p},enabled=!busy){Text(l.s(R.string.delete_photo))}}}
         if(!readOnly){
             item{Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(enabled=!busy,onClick={try{val f=store.cameraFile();capturePath=f.path;camera.launch(store.cameraUri(f))}catch(_:Exception){if(capturePath.isNotEmpty())File(capturePath).delete();capturePath="";error()}},modifier=Modifier.weight(1f)){Text(l.s(R.string.camera))};OutlinedButton(enabled=!busy,onClick={gallery.launch("image/*")},modifier=Modifier.weight(1f)){Text(l.s(R.string.gallery))}}}
             item{TextButton(onClick={confirm=true},enabled=!busy){Text(l.s(R.string.delete),color=MaterialTheme.colorScheme.error)}}
@@ -286,6 +295,7 @@ private val ItemSaver=androidx.compose.runtime.saveable.listSaver<Item,String>(s
     val rows=remember(before,after){before?.let{compare(it,after)}.orEmpty()}
     LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(vertical=12.dp)){
         item{Text(l.s(R.string.neutral_note));Text(l.s(R.string.before_after),style=MaterialTheme.typography.titleLarge)}
+        if(before!=null)item{RecordComparison(l,before!!.records,after.records)}
         items(rows){r->Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
             Text(l.room(r.room.kind,r.room.name)+" · "+l.element((r.after?:r.before)!!.item),style=MaterialTheme.typography.titleMedium)
             Text(l.change(r.change),color=MaterialTheme.colorScheme.primary)
@@ -299,9 +309,10 @@ private val ItemSaver=androidx.compose.runtime.saveable.listSaver<Item,String>(s
         Field(l.s(R.string.name),value.name){value=value.copy(name=it)}
         Choice(l.s(R.string.theme),listOf("system","light","dark"),value.theme,{when(it){"light"->l.s(R.string.light);"dark"->l.s(R.string.dark);else->l.s(R.string.system)}}){value=value.copy(theme=it)}
         Choice(l.s(R.string.language),listOf("system","en","fi","ru"),value.language,{languageLabel(l,it)}){value=value.copy(language=it)}
-        Choice(l.s(R.string.pdf_language),listOf("system","en","fi","ru"),value.pdfLanguage,{languageLabel(l,it)}){value=value.copy(pdfLanguage=it)}
+        Choice(l.s(R.string.pdf_language),listOf("system")+supportedLanguages,value.pdfLanguage,{languageName(l,it)}){value=value.copy(pdfLanguage=it)}
+        Choice(l.s(R.string.second_language),listOf("")+supportedLanguages,value.pdfSecondLanguage,{languageName(l,it)}){value=value.copy(pdfSecondLanguage=it)}
         Button(onClick={save(value)},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.save))}
-        if(BuildConfig.DEBUG)Text(l.s(R.string.dev_mode),color=MaterialTheme.colorScheme.primary)
+        if(BuildConfig.DEVELOPER_PREMIUM)Text(l.s(R.string.dev_mode),color=MaterialTheme.colorScheme.primary)
         Text("RentPDF ${BuildConfig.VERSION_NAME}");Text("VLADI Mobile Tools & Vision · vladi.fi")
     }
 }

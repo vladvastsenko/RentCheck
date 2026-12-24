@@ -1,0 +1,188 @@
+package fi.vladi.rentpdf.pdf
+
+import android.content.Context
+import android.graphics.*
+import android.graphics.pdf.PdfDocument
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
+import android.util.AtomicFile
+import fi.vladi.rentpdf.R
+import fi.vladi.rentpdf.data.*
+import fi.vladi.rentpdf.data.Point
+import fi.vladi.rentpdf.media.PhotoStore
+import fi.vladi.rentpdf.ui.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+
+data class PdfOptions(val language:String="system",val second:String="",val paper:String="A4",val photosPerPage:Int=4,val comparison:Boolean=false)
+object ReportPdf {
+    suspend fun generate(context:Context, after:InspectionDetails,before:InspectionDetails?,options:PdfOptions,store:PhotoStore):File=withContext(Dispatchers.IO){
+        require(!options.comparison || (before!=null && after.inspection.baselineId==before.inspection.id))
+        require(options.photosPerPage in listOf(2,4,6,9,12))
+        val a=Labels(localizedContext(context,options.language))
+        val b=options.second.takeIf{it.isNotBlank()&&it!=options.language}?.let{Labels(localizedContext(context,it))}
+        fun label(id:Int,vararg args:Any)=b?.s(id,*args)?.let{second->listOf(a.s(id,*args),second).distinct().joinToString(" / ")}?:a.s(id,*args)
+        fun both(value:(Labels)->String)=listOfNotNull(value(a),b?.let(value)).distinct().joinToString(" / ")
+        val inspection=after.inspection
+        val directory=File(context.filesDir,"reports").apply{check(isDirectory||mkdirs())}
+        val safe=inspection.propertyName.replace(Regex("[^\\p{L}\\p{N}._-]+"),"_").trim('.','_').take(50).ifBlank{"Property"}
+        val filename="${safe}_RentPDF_${inspection.id.take(8)}_${newId().take(8)}.pdf"
+        val output=File(directory,filename)
+        val document=PdfDocument()
+        try {
+            val writer=Writer(document,if(options.paper=="A3")842 else 595,if(options.paper=="A3")1191 else 842)
+            writer.heading(label(if(options.comparison)R.string.comparison else R.string.pdf_report),20f)
+            writer.paragraph("RentPDF — Property Inspection & Handover",12f)
+            writer.heading(inspection.propertyName,16f)
+            listOf(label(R.string.address) to inspection.address,label(R.string.owner) to inspection.owner,label(R.string.tenant) to inspection.tenant).filter{it.second.isNotBlank()}.forEach{(key,value)->writer.paragraph("$key: $value")}
+            writer.paragraph(both{it.kind(inspection.kind)}+" · "+a.date(inspection.createdAt))
+            writer.paragraph(label(R.string.revision_number,inspection.revision)+" · "+label(if(inspection.completedAt==null)R.string.draft else R.string.completed))
+            inspection.revisionOf?.let{writer.paragraph(label(R.string.new_revision)+": "+it)}
+            inspection.completedAt?.let{writer.paragraph(label(R.string.completed)+": "+a.date(it))}
+            writer.paragraph("ID: "+inspection.id,9f)
+            writer.paragraph(label(R.string.neutral_note),10f)
+            if(options.comparison){
+                val old=requireNotNull(before)
+                writer.paragraph(label(R.string.before)+": "+a.date(old.inspection.createdAt)+" · "+old.inspection.id)
+                compare(old,after).forEach{r->
+                    writer.heading(both{it.room(r.room.kind,r.room.name)}+" · "+both{it.element((r.after?:r.before)!!.item)},13f)
+                    writer.paragraph(both{it.change(r.change)},12f)
+                    listOf(label(R.string.before) to r.before,label(R.string.after) to r.after).forEach{(side,entry)->
+                        writer.paragraph(side+": "+(entry?.let{both{l->l.condition(it.item.condition)}}?:"—"))
+                        entry?.let{writeItemNotes(writer,it.item){id,args->label(id,*args)}}
+                    }
+                    val left=r.before?.photos.orEmpty();val right=r.after?.photos.orEmpty()
+                    if(left.isNotEmpty()||right.isNotEmpty()){
+                        writer.paragraph(label(R.string.hash_notice),9f)
+                        listOf(label(R.string.before) to left,label(R.string.after) to right).forEach{(side,photos)->photos.forEachIndexed{i,p->writer.paragraph("$side ${i+1}: "+photoCaption(a,b,p),8f)}}
+                        (0 until maxOf(left.size,right.size)).chunked((options.photosPerPage/2).coerceAtLeast(1)).forEach{indices->
+                            writer.photoPage(indices.flatMap{i->listOf(left.getOrNull(i) to (label(R.string.before)+" ${i+1}"),right.getOrNull(i) to (label(R.string.after)+" ${i+1}"))},2,options.photosPerPage/2,store)
+                        }
+                    }
+                }
+                writer.heading(label(R.string.handover),15f)
+                compareRecords(old.records,after.records).forEach{pair->
+                    val r=pair.after?:pair.before?:return@forEach
+                    writer.heading(both{it.recordKind(r.category)}+" · "+r.label,12f)
+                    listOf(label(R.string.before) to pair.before,label(R.string.after) to pair.after).forEach{(side,entry)->
+                        writer.paragraph(side)
+                        if(entry==null)writer.paragraph("—")else writer.paragraph(recordText(a,b,entry))
+                    }
+                    meterDifference(pair.before,pair.after)?.let{writer.paragraph(label(R.string.reading_difference)+": "+it+" "+r.unit)}
+                }
+            }else{
+                after.rooms.forEach{r->
+                    writer.heading(both{it.room(r.room.kind,r.room.name)},16f)
+                    r.items.forEach{entry->
+                        writer.heading(both{it.element(entry.item)}+" · "+both{it.condition(entry.item.condition)},13f)
+                        writeItemNotes(writer,entry.item){id,args->label(id,*args)}
+                        if(entry.photos.isNotEmpty()){
+                            writer.paragraph(label(R.string.hash_notice),9f)
+                            entry.photos.forEachIndexed{i,p->writer.paragraph("${label(R.string.photos)} ${i+1}: "+photoCaption(a,b,p),8f)}
+                            val columns=if(options.photosPerPage in listOf(9,12))3 else 2
+                            entry.photos.mapIndexed{i,p->p to (label(R.string.photos)+" ${i+1}")}.chunked(options.photosPerPage).forEach{group->writer.photoPage(group,columns,(options.photosPerPage+columns-1)/columns,store)}
+                        }
+                    }
+                }
+                writer.heading(label(R.string.handover),15f)
+                after.records.forEach{r->writer.heading(both{it.recordKind(r.category)}+" · "+r.label,12f);writer.paragraph(recordText(a,b,r))}
+            }
+            writer.heading(label(R.string.signatures),15f)
+            after.signatures.forEach{sig->
+                writer.paragraph(sig.role+" · "+sig.name+" · "+a.date(sig.signedAt))
+                writer.signature(SignatureCodec.decode(sig.strokes))
+            }
+            writer.finish()
+            val atomic=AtomicFile(output)
+            val stream=atomic.startWrite()
+            try {document.writeTo(stream);stream.flush();stream.fd.sync();atomic.finishWrite(stream)}
+            catch(t:Throwable){atomic.failWrite(stream);throw t}
+            check(output.length()>0)
+            output
+        } catch(t:Throwable){output.delete();throw t}
+        finally{document.close()}
+    }
+    private fun recordText(a:Labels,b:Labels?,record:HandoverRecord):String{
+        val first=a.recordLines(record);val second=b?.recordLines(record)
+        return first.mapIndexed{i,(key,value)->listOfNotNull(key,second?.getOrNull(i)?.first).distinct().joinToString(" / ")+": "+listOfNotNull(value,second?.getOrNull(i)?.second).distinct().joinToString(" / ")}.joinToString("\n")
+    }
+    private fun writeItemNotes(w:Writer,item:Item,label:(Int,Array<out Any>)->String){
+        // Use the same user-entered evidence in both languages, without translating it automatically.
+        listOf(R.string.comment to item.comment,R.string.damage_size to item.damageSize,R.string.repair_cost to item.repairCost,R.string.repair_due to item.repairDue,R.string.repair_status to item.repairStatus).filter{it.second.isNotBlank()}.forEach{(k,v)->w.paragraph(label(k,emptyArray())+": "+v)}
+        if(item.needsRepair)w.paragraph(label(R.string.repair_needed,emptyArray()))
+    }
+    private fun photoCaption(l:Labels,b:Labels?,p:Photo):String{
+        fun label(id:Int)=listOfNotNull(l.s(id),b?.s(id)).distinct().joinToString(" / ")
+        return listOfNotNull(label(R.string.added_date)+": "+l.date(p.createdAt),p.capturedAt?.let{label(R.string.capture_date)+": "+it},p.sha256.takeIf{it.isNotBlank()}?.let{"SHA-256: "+it}).joinToString(" · ")
+    }
+    private class Writer(val doc:PdfDocument,val width:Int,val height:Int){
+        private val margin=34f
+        private val content=(width-2*margin).toInt()
+        private val bottom=height-45f
+        private var page:PdfDocument.Page?=null
+        private var y=50f
+        private var number=0
+        private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
+        private val canvas get()=requireNotNull(page).canvas
+        private fun newPage(){
+            if(page!=null)close()
+            page=doc.startPage(PdfDocument.PageInfo.Builder(width,height,++number).create())
+            paint.color=Color.rgb(8,127,131);canvas.drawRect(0f,0f,width.toFloat(),8f,paint)
+            y=34f
+        }
+        private fun close(){
+            paint.color=Color.DKGRAY;paint.textSize=9f;paint.typeface=Typeface.DEFAULT
+            canvas.drawText("RentPDF · VLADI Mobile Tools & Vision",margin,height-22f,paint)
+            canvas.drawText(number.toString(),width-margin-18,height-22f,paint)
+            doc.finishPage(requireNotNull(page));page=null
+        }
+        fun finish(){if(page!=null)close()}
+        private fun ensure(h:Float){if(page==null||y+h>bottom)newPage()}
+        private fun layout(value:String,size:Float,bold:Boolean):StaticLayout {
+            val tp=TextPaint(Paint.ANTI_ALIAS_FLAG).apply{color=if(bold)Color.rgb(38,52,61)else Color.DKGRAY;textSize=size;typeface=if(bold)Typeface.DEFAULT_BOLD else Typeface.DEFAULT}
+            return StaticLayout.Builder.obtain(value,0,value.length,tp,content).setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(false).build()
+        }
+        fun heading(text:String,size:Float){ensure(45f);paragraph(text,size,true)}
+        fun paragraph(text:String,size:Float=11f,bold:Boolean=false){
+            var remaining=text.ifBlank{"—"}
+            while(remaining.isNotEmpty()){
+                ensure(size*2+10)
+                val all=layout(remaining,size,bold)
+                var fit=0
+                while(fit<all.lineCount && y+all.getLineBottom(fit)<=bottom-5)fit++
+                if(fit==0){newPage();continue}
+                val end=all.getLineEnd(fit-1).coerceAtLeast(1)
+                val fragment=layout(remaining.substring(0,end),size,bold)
+                canvas.save();canvas.translate(margin,y);fragment.draw(canvas);canvas.restore()
+                y+=fragment.height+5
+                remaining=remaining.substring(end)
+                if(remaining.isNotEmpty())newPage()
+            }
+        }
+        fun photoPage(entries:List<Pair<Photo?,String>>,columns:Int,rows:Int,store:PhotoStore){
+            newPage()
+            val gap=8f;val cellW=(content-gap*(columns-1))/columns;val cellH=(bottom-y-gap*(rows-1))/rows
+            entries.forEachIndexed{i,(photo,caption)->
+                val x=margin+(i%columns)*(cellW+gap);val top=y+(i/columns)*(cellH+gap)
+                paint.color=Color.DKGRAY;paint.textSize=10f;canvas.drawText(caption,x,top+12,paint)
+                paint.color=Color.LTGRAY;paint.style=Paint.Style.STROKE;canvas.drawRect(x,top+17,x+cellW,top+cellH,paint);paint.style=Paint.Style.FILL
+                photo?.let{p->
+                    val bitmap=runCatching{BitmapFactory.decodeFile(store.file(p.preview).path,BitmapFactory.Options().apply{inSampleSize=if(rows>=3)4 else 2})}.getOrNull()
+                    bitmap?.let{bm->try{
+                        val scale=minOf(cellW/bm.width,(cellH-17)/bm.height)
+                        val w=bm.width*scale;val h=bm.height*scale
+                        canvas.drawBitmap(bm,null,RectF(x+(cellW-w)/2,top+17+(cellH-17-h)/2,x+(cellW+w)/2,top+17+(cellH-17+h)/2),null)
+                    }finally{bm.recycle()}}
+                }
+            }
+            y=bottom
+        }
+        fun signature(strokes:List<List<Point>>){
+            ensure(95f);paint.color=Color.rgb(38,52,61);paint.strokeWidth=1.6f;paint.strokeCap=Paint.Cap.ROUND
+            strokes.forEach{stroke->stroke.zipWithNext().forEach{(a,b)->canvas.drawLine(margin+a.x*240,y+a.y*75,margin+b.x*240,y+b.y*75,paint)}}
+            y+=85
+        }
+    }
+}

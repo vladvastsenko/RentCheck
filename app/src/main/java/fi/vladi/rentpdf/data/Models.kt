@@ -25,7 +25,8 @@ data class Inspection(
     @PrimaryKey val id: String = newId(),
     val propertyId: String, val kind: String, val baselineId: String? = null,
     val propertyName: String, val address: String, val owner: String, val tenant: String,
-    val createdAt: Long = System.currentTimeMillis(), val completedAt: Long? = null
+    val createdAt: Long = System.currentTimeMillis(), val completedAt: Long? = null,
+    val revisionOf: String? = null, @ColumnInfo(defaultValue="1") val revision: Int = 1
 )
 @Entity(tableName="inspection_rooms", foreignKeys=[ForeignKey(entity=Inspection::class,parentColumns=["id"],childColumns=["inspectionId"],onDelete=ForeignKey.CASCADE)], indices=[Index("inspectionId"),Index(value=["inspectionId","sourceId"],unique=true)])
 data class InspectionRoom(@PrimaryKey val id: String = newId(), val inspectionId: String, val sourceId: String, val kind: String, val name: String = "")
@@ -37,11 +38,28 @@ data class Item(
     val repairCost: String = "", val repairDue: String = "", val repairStatus: String = ""
 )
 @Entity(tableName="photos",foreignKeys=[ForeignKey(entity=Item::class,parentColumns=["id"],childColumns=["itemId"],onDelete=ForeignKey.CASCADE)],indices=[Index("itemId")])
-data class Photo(@PrimaryKey val id: String = newId(), val itemId: String, val original: String, val preview: String, val createdAt: Long = System.currentTimeMillis())
+data class Photo(@PrimaryKey val id: String = newId(), val itemId: String, val original: String, val preview: String, val createdAt: Long = System.currentTimeMillis(), @ColumnInfo(defaultValue="''") val sha256: String = "", val capturedAt: String? = null)
+
+enum class RecordKind { KEY, METER, INVENTORY }
+@Entity(tableName="handover",foreignKeys=[ForeignKey(entity=Inspection::class,parentColumns=["id"],childColumns=["inspectionId"],onDelete=ForeignKey.CASCADE)],indices=[Index("inspectionId"),Index(value=["inspectionId","logicalId"],unique=true)])
+data class HandoverRecord(@PrimaryKey val id:String=newId(),val inspectionId:String,val logicalId:String=newId(),val category:String,val label:String,val identifier:String="",val issued:String="",val returned:String="",val reading:String="",val unit:String="",val quantity:String="",val condition:String=Condition.UNCHECKED.name,val note:String="")
+@Entity(tableName="signatures",foreignKeys=[ForeignKey(entity=Inspection::class,parentColumns=["id"],childColumns=["inspectionId"],onDelete=ForeignKey.CASCADE)],indices=[Index("inspectionId")])
+data class Signature(@PrimaryKey val id:String=newId(),val inspectionId:String,val name:String,val role:String,val strokes:String,val signedAt:Long=System.currentTimeMillis())
+
+data class RecordPair(val before:HandoverRecord?,val after:HandoverRecord?)
+fun compareRecords(before:List<HandoverRecord>,after:List<HandoverRecord>):List<RecordPair>{
+    val a=before.associateBy{it.logicalId};val b=after.associateBy{it.logicalId};return (a.keys+b.keys).map{RecordPair(a[it],b[it])}
+}
+fun meterDifference(before:HandoverRecord?,after:HandoverRecord?):String? {
+    if(before==null || after==null || before.category!=RecordKind.METER.name || after.category!=RecordKind.METER.name || before.unit.trim().lowercase()!=after.unit.trim().lowercase() || before.identifier.trim()!=after.identifier.trim())return null
+    val a=before.reading.trim().replace(',','.').toBigDecimalOrNull()?:return null
+    val b=after.reading.trim().replace(',','.').toBigDecimalOrNull()?:return null
+    return b.subtract(a).stripTrailingZeros().toPlainString()
+}
 
 data class ItemPhotos(@Embedded val item: Item, @Relation(parentColumn="id",entityColumn="itemId") val photos: List<Photo>)
 data class RoomItems(@Embedded val room: InspectionRoom,@Relation(entity=Item::class,parentColumn="id",entityColumn="roomId") val items: List<ItemPhotos>)
-data class InspectionDetails(@Embedded val inspection: Inspection,@Relation(entity=InspectionRoom::class,parentColumn="id",entityColumn="inspectionId") val rooms: List<RoomItems>)
+data class InspectionDetails(@Embedded val inspection: Inspection,@Relation(entity=InspectionRoom::class,parentColumn="id",entityColumn="inspectionId") val rooms: List<RoomItems>, @Relation(parentColumn="id",entityColumn="inspectionId") val records:List<HandoverRecord>, @Relation(parentColumn="id",entityColumn="inspectionId") val signatures:List<Signature>)
 
 fun template(kind: RoomKind): List<ElementKind> {
     val common = listOf(ElementKind.FLOOR,ElementKind.WALLS,ElementKind.CEILING,ElementKind.DOORS,ElementKind.LIGHTING,ElementKind.CLEANLINESS)
@@ -83,7 +101,9 @@ fun compare(before: InspectionDetails,after: InspectionDetails): List<Comparison
         val y = now?.items.orEmpty().associateBy { it.item.logicalId }
         (x.keys + y.keys).map { id ->
             val left=x[id];val right=y[id]
-            Comparison(requireNotNull(now?.room ?: old?.room),left,right,classify(left?.item?.condition,right?.item?.condition))
+            val status=classify(left?.item?.condition,right?.item?.condition)
+            val observedChange=if(status==Change.SAME&&left!=null&&right!=null&&(left.item.comment!=right.item.comment||left.item.damageSize!=right.item.damageSize||left.item.needsRepair!=right.item.needsRepair))Change.CHANGED else status
+            Comparison(requireNotNull(now?.room ?: old?.room),left,right,observedChange)
         }
     }
 }

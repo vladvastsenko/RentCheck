@@ -12,6 +12,7 @@ import fi.vladi.rentpdf.data.newId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.security.MessageDigest
 
 class PhotoStore(private val context:Context) {
     private val directory get()=File(context.filesDir,"photos").apply{check(isDirectory || mkdirs())}
@@ -42,7 +43,7 @@ class PhotoStore(private val context:Context) {
                 try { preview.outputStream().use{check(result.compress(Bitmap.CompressFormat.JPEG,85,it))} }
                 finally { if(result!==bitmap)result.recycle() }
             } finally {bitmap.recycle()}
-            Photo(id,itemId,original.name,preview.name)
+            Photo(id,itemId,original.name,preview.name,sha256=hash(original),capturedAt=captureDate(original))
         } catch(e:Throwable){original.delete();preview.delete();throw e}
         finally {
             if(uri.scheme=="file") uri.path?.let { path ->
@@ -51,5 +52,16 @@ class PhotoStore(private val context:Context) {
             }
         }
     }
+    fun hash(file:File):String {
+        val digest=MessageDigest.getInstance("SHA-256")
+        file.inputStream().use{input->val buffer=ByteArray(65536);while(true){val n=input.read(buffer);if(n<0)break;digest.update(buffer,0,n)}}
+        return digest.digest().joinToString(""){"%02x".format(it)}
+    }
+    fun captureDate(file:File):String?=runCatching{
+        val exif=ExifInterface(file.path)
+        exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL)?.let{value->listOfNotNull(value,exif.getAttribute(ExifInterface.TAG_OFFSET_TIME_ORIGINAL)).joinToString(" ")}
+            ?:exif.getAttribute(ExifInterface.TAG_DATETIME)
+    }.getOrNull()
+    suspend fun verify(photo:Photo):Boolean=withContext(Dispatchers.IO){photo.sha256.isNotBlank()&&runCatching{hash(file(photo.original))==photo.sha256}.getOrDefault(false)}
     fun discard(photo:Photo){file(photo.original).delete();file(photo.preview).delete()}
 }
