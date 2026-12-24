@@ -123,4 +123,8 @@
     <string name="change_not_comparable">Ei vertailukelpoinen</string>
     <string name="change_added">Lisätty kohta</string>
     <string name="change_removed">Poistettu kohta</string>
+    <string name="discard_changes">Hylätäänkö tallentamattomat muutokset?</string>
+    <string name="delete_photo">Poista kuva</string>
+    <string name="delete_photo_warning">Poistetaanko kuva luonnoksesta?</string>
+    <string name="rooms_count">Tilat: %1$d</string>
 </resources>

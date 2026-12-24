@@ -25,6 +25,7 @@ interface RentDao {
     @Update suspend fun updateItem(value:Item)
     @Delete suspend fun deleteItem(value:Item)
     @Insert suspend fun insertPhoto(value:Photo)
+    @Query("SELECT * FROM photos WHERE itemId=:itemId") suspend fun itemPhotos(itemId:String):List<Photo>
     @Query("SELECT * FROM photos WHERE id=:id") suspend fun photo(id:String):Photo?
     @Delete suspend fun deletePhoto(value:Photo)
     @Query("UPDATE inspections SET completedAt=:time WHERE id=:id AND completedAt IS NULL") suspend fun complete(id:String,time:Long):Int
@@ -79,11 +80,16 @@ class Repository(private val db:RentDatabase) {
     }
     suspend fun removeItem(item:Item) = db.withTransaction {
         val current=requireNotNull(dao.item(item.id));requireDraft(current.roomId)
+        val photos=dao.itemPhotos(current.id)
         dao.deleteItem(current)
+        photos
     }
     suspend fun addPhoto(photo:Photo) = db.withTransaction {
         requireDraft(requireNotNull(dao.item(photo.itemId)).roomId)
         dao.insertPhoto(photo)
+    }
+    suspend fun removePhoto(photo:Photo) = db.withTransaction {
+        val current=requireNotNull(dao.photo(photo.id));requireDraft(requireNotNull(dao.item(current.itemId)).roomId);dao.deletePhoto(current)
     }
     suspend fun finish(id:String) = db.withTransaction {
         val details=requireNotNull(dao.load(id))

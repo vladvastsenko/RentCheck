@@ -123,4 +123,8 @@
     <string name="change_not_comparable">Not comparable</string>
     <string name="change_added">Added item</string>
     <string name="change_removed">Removed item</string>
+    <string name="discard_changes">Discard unsaved changes?</string>
+    <string name="delete_photo">Delete photo</string>
+    <string name="delete_photo_warning">Delete this photo from the draft?</string>
+    <string name="rooms_count">Rooms: %1$d</string>
 </resources>

@@ -18,7 +18,7 @@ class PhotoStore(private val context:Context) {
     fun cameraFile():File=File(context.cacheDir,"camera-captures").apply{check(isDirectory || mkdirs())}.let{File(it,"capture-${newId()}.jpg").apply{check(createNewFile())}}
     fun cameraUri(file:File):Uri=FileProvider.getUriForFile(context,context.packageName+".files",file)
     fun file(name:String):File { require(name.matches(Regex("[0-9a-f-]{36}-(original|preview)\\.(img|jpg)")));return File(directory,name) }
-    suspend fun import(itemId:String,uri:Uri):Photo=withContext(Dispatchers.IO){
+    suspend fun importPhoto(itemId:String,uri:Uri):Photo=withContext(Dispatchers.IO){
         val id=newId();val original=file("$id-original.img");val preview=file("$id-preview.jpg")
         try {
             val stream=requireNotNull(context.contentResolver.openInputStream(uri))
@@ -44,6 +44,12 @@ class PhotoStore(private val context:Context) {
             } finally {bitmap.recycle()}
             Photo(id,itemId,original.name,preview.name)
         } catch(e:Throwable){original.delete();preview.delete();throw e}
+        finally {
+            if(uri.scheme=="file") uri.path?.let { path ->
+                val source=File(path)
+                if(source.parentFile==File(context.cacheDir,"camera-captures") && source.name.startsWith("capture-"))source.delete()
+            }
+        }
     }
     fun discard(photo:Photo){file(photo.original).delete();file(photo.preview).delete()}
 }

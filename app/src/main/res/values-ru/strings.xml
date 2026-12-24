@@ -123,4 +123,8 @@
     <string name="change_not_comparable">Невозможно сопоставить</string>
     <string name="change_added">Добавленный элемент</string>
     <string name="change_removed">Удалённый элемент</string>
+    <string name="discard_changes">Отбросить несохранённые изменения?</string>
+    <string name="delete_photo">Удалить фото</string>
+    <string name="delete_photo_warning">Удалить фотографию из черновика?</string>
+    <string name="rooms_count">Помещения: %1$d</string>
 </resources>

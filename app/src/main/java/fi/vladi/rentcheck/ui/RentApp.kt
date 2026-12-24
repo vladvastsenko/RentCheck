@@ -49,6 +49,8 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     var itemId by rememberSaveable{mutableStateOf("")}
     var splash by rememberSaveable{mutableStateOf(true)}
     var busy by remember{mutableStateOf(false)}
+    var itemDirty by remember{mutableStateOf(false)}
+    var discardDialog by remember{mutableStateOf(false)}
     val scope=rememberCoroutineScope()
     val snackbar=remember{SnackbarHostState()}
     fun act(block:suspend ()->Unit){
@@ -56,7 +58,9 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
         busy=true
         scope.launch{try{block()}catch(e:CancellationException){throw e}catch(_:Exception){snackbar.showSnackbar(l.s(R.string.failed))}finally{busy=false}}
     }
-    fun back(){
+    fun back(force:Boolean=false){
+        if(page=="item"&&itemDirty&&!force){discardDialog=true;return}
+        itemDirty=false
         page=when(page){"property"->"properties";"inspection"->"history";"room"->"inspection";"item"->"room";"compare_detail"->"compare";else->"home"}
     }
     LaunchedEffect(Unit){if(splash){delay(2000);splash=false}}
@@ -69,6 +73,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
             Spacer(Modifier.height(20.dp));Text("VLADI Mobile Tools & Vision",color=MaterialTheme.colorScheme.onPrimary)
         }
     };return}
+    if(discardDialog)Confirm(l,l.s(R.string.discard_changes)){yes->discardDialog=false;if(yes)back(true)}
     val property=properties.find{it.id==propertyId}
     val current=inspections.find{it.id==inspectionId}
     val details by remember(inspectionId){repo.dao.details(inspectionId)}.collectAsStateWithLifecycle(initialValue=null)
@@ -88,8 +93,8 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
                     "new"->NewCheck(l,properties,inspections,propertyId){p,k,b->act{inspectionId=repo.start(p,k,b);propertyId=p;page="inspection"}}
                     "history"->History(l,inspections){inspectionId=it;page="inspection"}
                     "inspection"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->InspectionScreen(l,d,{roomId=it;page="room"},{act{repo.finish(d.inspection.id)}},{page="compare_detail"})}
-                    "room"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->d.rooms.find{it.room.id==roomId}?.let{r->RoomScreen(l,r,d.inspection.completedAt!=null,{itemId=it;page="item"},{name->act{repo.addItem(r.room.id,name)}})}}
-                    "item"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->d.rooms.find{it.room.id==roomId}?.items?.find{it.item.id==itemId}?.let{item->ItemScreen(l,item,d.inspection.completedAt!=null,store,busy,{v->act{repo.update(v)}},{uri->act{val photo=store.import(item.item.id,uri);try{repo.addPhoto(photo)}catch(e:Throwable){store.discard(photo);throw e}}},{act{repo.removeItem(item.item);page="room"}},{scope.launch{snackbar.showSnackbar(l.s(R.string.failed))}})}}
+                    "room"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->d.rooms.find{it.room.id==roomId}?.let{r->RoomScreen(l,r,d.inspection.completedAt!=null,{itemId=it;itemDirty=false;page="item"},{name->act{repo.addItem(r.room.id,name)}})}}
+                    "item"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->d.rooms.find{it.room.id==roomId}?.items?.find{it.item.id==itemId}?.let{item->ItemScreen(l,item,d.inspection.completedAt!=null,store,busy,{v->act{repo.update(v)}},{uri->act{val photo=store.importPhoto(item.item.id,uri);try{repo.addPhoto(photo)}catch(e:Throwable){store.discard(photo);throw e}}},{act{val photos=repo.removeItem(item.item);photos.forEach(store::discard);itemDirty=false;page="room"}},{scope.launch{snackbar.showSnackbar(l.s(R.string.failed))}},{itemDirty=it},{p->act{repo.removePhoto(p);store.discard(p)}})}}
                     "compare"->History(l,inspections.filter{it.baselineId!=null}){inspectionId=it;page="compare_detail"}
                     "compare_detail"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->CompareScreen(l,repo,d,store)}
                     "settings"->SettingsScreen(l,settings){value->act{settingsRepo.save(value)}}
@@ -157,7 +162,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(vertical=12.dp)){
         item{Card(Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp)){Text(p.name,style=MaterialTheme.typography.headlineSmall);listOf(p.address,p.type,p.area,p.owner,p.tenant,p.contact,p.leaseStart,p.leaseEnd,p.deposit.takeIf{it.isNotBlank()}?.let{"$it ${p.currency}"}.orEmpty()).filter{it.isNotBlank()}.forEach{Text(it)};TextButton(onClick={edit=true}){Text(l.s(R.string.edit))}}}}
         item{Button(onClick=newCheck,modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.new_check))}}
-        item{Text(l.s(R.string.rooms),style=MaterialTheme.typography.titleLarge)}
+        item{Text(l.s(R.string.rooms_count,rooms.size),style=MaterialTheme.typography.titleLarge)}
         items(rooms,key={it.id}){room->Card(Modifier.fillMaxWidth()){Row(Modifier.padding(8.dp),verticalAlignment=Alignment.CenterVertically){Text(l.room(room.kind,room.name),Modifier.weight(1f).padding(8.dp));IconButton(onClick={roomEdit=room}){Icon(Icons.Default.Edit,l.s(R.string.edit))};IconButton(onClick={act{repo.dao.saveRoom(room.copy(id=newId()))}}){Icon(Icons.Default.ContentCopy,l.s(R.string.copy))};IconButton(onClick={delete=room}){Icon(Icons.Default.Delete,l.s(R.string.delete))}}}}
         item{OutlinedButton(onClick={roomEdit=RoomSpec(propertyId=p.id,kind=RoomKind.OTHER.name)},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.add_room))}}
         item{Text(l.s(R.string.history),style=MaterialTheme.typography.titleLarge)}
@@ -222,11 +227,13 @@ private fun statusColor(value:String):Color=when(value){Condition.NEW.name,Condi
     }
     if(adding){var name by remember{mutableStateOf("")};AlertDialog(onDismissRequest={adding=false},title={Text(l.s(R.string.add_element))},text={Field(l.s(R.string.name),name){name=it}},confirmButton={TextButton(enabled=name.isNotBlank(),onClick={add(name);adding=false}){Text(l.s(R.string.save))}},dismissButton={TextButton(onClick={adding=false}){Text(l.s(R.string.cancel))}})}
 }
-@Composable private fun ItemScreen(l:Labels,entry:ItemPhotos,readOnly:Boolean,store:PhotoStore,busy:Boolean,save:(Item)->Unit,onImport:(Uri)->Unit,remove:()->Unit,error:()->Unit){
+@Composable private fun ItemScreen(l:Labels,entry:ItemPhotos,readOnly:Boolean,store:PhotoStore,busy:Boolean,save:(Item)->Unit,onImport:(Uri)->Unit,remove:()->Unit,error:()->Unit,onDirty:(Boolean)->Unit,deletePhoto:(Photo)->Unit){
     val original=entry.item
     var value by rememberSaveable(original.id,original.condition,original.comment,original.damageSize,original.needsRepair,original.repairCost,original.repairDue,original.repairStatus,stateSaver=ItemSaver){mutableStateOf(original)}
+    LaunchedEffect(value,original){onDirty(!readOnly&&value!=original)}
     var capturePath by rememberSaveable(original.id){mutableStateOf("")}
     var confirm by remember{mutableStateOf(false)}
+    var photoToDelete by remember{mutableStateOf<Photo?>(null)}
     val gallery=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()){uri->if(uri!=null)onImport(uri)}
     val camera=rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()){ok->
         val file=File(capturePath)
@@ -246,12 +253,13 @@ private fun statusColor(value:String):Color=when(value){Condition.NEW.name,Condi
             item{Button(enabled=!busy&&value!=original,onClick={save(value)},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.save))}}
         }else item{Text(l.condition(original.condition));listOf(original.comment,original.damageSize,original.repairCost,original.repairDue,original.repairStatus).filter{it.isNotBlank()}.forEach{Text(it)}}
         item{Text(l.s(R.string.photos),style=MaterialTheme.typography.titleLarge)}
-        items(entry.photos,key={it.id}){PhotoView(store,it)}
+        items(entry.photos,key={it.id}){p->Column{PhotoView(store,p);if(!readOnly)TextButton(onClick={photoToDelete=p},enabled=!busy){Text(l.s(R.string.delete_photo))}}}
         if(!readOnly){
             item{Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(enabled=!busy,onClick={try{val f=store.cameraFile();capturePath=f.path;camera.launch(store.cameraUri(f))}catch(_:Exception){if(capturePath.isNotEmpty())File(capturePath).delete();capturePath="";error()}},modifier=Modifier.weight(1f)){Text(l.s(R.string.camera))};OutlinedButton(enabled=!busy,onClick={gallery.launch("image/*")},modifier=Modifier.weight(1f)){Text(l.s(R.string.gallery))}}}
             item{TextButton(onClick={confirm=true},enabled=!busy){Text(l.s(R.string.delete),color=MaterialTheme.colorScheme.error)}}
         }
     }
+    photoToDelete?.let{p->Confirm(l,l.s(R.string.delete_photo_warning)){yes->photoToDelete=null;if(yes)deletePhoto(p)}}
     if(confirm)Confirm(l,l.s(R.string.delete_element)){yes->confirm=false;if(yes)remove()}
 }
 private val ItemSaver=androidx.compose.runtime.saveable.listSaver<Item,String>(save={listOf(it.id,it.roomId,it.logicalId,it.kind,it.name,it.condition,it.comment,it.damageSize,it.needsRepair.toString(),it.repairCost,it.repairDue,it.repairStatus)},restore={Item(it[0],it[1],it[2],it[3],it[4],it[5],it[6],it[7],it[8].toBoolean(),it[9],it[10],it[11])})
