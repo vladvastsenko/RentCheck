@@ -12,7 +12,7 @@
     <string name="calendar">Kalendorius</string>
     <string name="settings">Nustatymai</string>
     <string name="add_property">Pridėti objektą</string>
-    <string name="no_properties">Pirmiausia pridėkite objektą ir patalpas.</string>
+    <string name="no_properties">Pridėkite objektą, kad pradėtumėte patikrą.</string>
     <string name="name">Pavadinimas</string>
     <string name="address">Adresas</string>
     <string name="property_type">Turto tipas</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Be pagrindo</string>
     <string name="baseline_note">Pagrindas lieka nepakeistas. Įvertinkite kiekvieną elementą iš naujo.</string>
     <string name="start">Pradėti apžiūrą</string>
-    <string name="rooms_required">Objekte turi būti bent viena patalpa arba užbaigta įsikėlimo apžiūra.</string>
+    <string name="rooms_required">Pridėkite patalpas patikros metu. Naujos patalpos taip pat išsaugomos objekte būsimoms patikroms.</string>
     <string name="draft">Juodraštis</string>
     <string name="completed">Užbaigta · tik skaityti</string>
     <string name="no_checks">Apžiūrų dar nėra.</string>

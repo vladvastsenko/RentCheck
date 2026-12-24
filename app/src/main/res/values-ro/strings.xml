@@ -12,7 +12,7 @@
     <string name="calendar">Calendar</string>
     <string name="settings">Setări</string>
     <string name="add_property">Adaugă proprietate</string>
-    <string name="no_properties">Adaugă mai întâi o proprietate și încăperi.</string>
+    <string name="no_properties">Adăugați o proprietate pentru a începe o inspecție.</string>
     <string name="name">Nume</string>
     <string name="address">Adresă</string>
     <string name="property_type">Tip de proprietate</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Fără referință</string>
     <string name="baseline_note">Referința rămâne neschimbată. Evaluează din nou fiecare element.</string>
     <string name="start">Începe inspecția</string>
-    <string name="rooms_required">Proprietatea trebuie să aibă cel puțin o încăpere sau o inspecție inițială finalizată.</string>
+    <string name="rooms_required">Adăugați încăperi în timpul inspecției. Încăperile noi sunt salvate și în proprietate pentru inspecțiile viitoare.</string>
     <string name="draft">Ciornă</string>
     <string name="completed">Finalizată · doar citire</string>
     <string name="no_checks">Nicio inspecție încă.</string>

@@ -12,7 +12,7 @@
     <string name="calendar">Calendário</string>
     <string name="settings">Definições</string>
     <string name="add_property">Adicionar imóvel</string>
-    <string name="no_properties">Adicione primeiro um imóvel e divisões.</string>
+    <string name="no_properties">Adicione um imóvel para iniciar uma inspeção.</string>
     <string name="name">Nome</string>
     <string name="address">Morada</string>
     <string name="property_type">Tipo de imóvel</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Sem referência</string>
     <string name="baseline_note">A referência mantém-se inalterada. Avalie cada elemento novamente.</string>
     <string name="start">Iniciar inspeção</string>
-    <string name="rooms_required">O imóvel precisa de uma divisão ou de uma inspeção de entrada concluída.</string>
+    <string name="rooms_required">Adicione divisões durante a inspeção. As novas divisões são também guardadas no imóvel para inspeções futuras.</string>
     <string name="draft">Rascunho</string>
     <string name="completed">Concluída · só leitura</string>
     <string name="no_checks">Ainda não há inspeções.</string>

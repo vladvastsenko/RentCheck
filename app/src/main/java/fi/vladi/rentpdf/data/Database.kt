@@ -81,7 +81,6 @@ class Repository(private val db:RentDatabase) {
         require(baseline==null || (kind==CheckKind.MOVE_OUT && baseline.inspection.kind==CheckKind.MOVE_IN.name && baseline.inspection.completedAt!=null && baseline.inspection.propertyId==p.id))
         val inspection=Inspection(propertyId=p.id,kind=kind.name,baselineId=baselineId,propertyName=p.name,address=p.address,owner=p.owner,tenant=p.tenant)
         val current=dao.roomList(p.id)
-        require(current.isNotEmpty() || baseline?.rooms?.isNotEmpty()==true)
         dao.insertInspection(inspection)
         // Keep stable room and item identities; assessments and photos must be captured again.
         baseline?.rooms.orEmpty().forEach { old ->
@@ -99,6 +98,18 @@ class Repository(private val db:RentDatabase) {
             dao.saveRecord(old.copy(id=newId(),inspectionId=inspection.id,issued="",returned="",reading="",quantity="",condition=Condition.UNCHECKED.name,note=""))
         }
         inspection.id
+    }
+    /** Allow an inspection to start with an empty property layout. New rooms are
+     * saved to the property template and snapshotted in this draft atomically. */
+    suspend fun addInspectionRoom(inspectionId:String,kind:RoomKind,name:String):String=db.withTransaction{
+        draftInspection(inspectionId)
+        val inspection=requireNotNull(dao.inspection(inspectionId))
+        val spec=RoomSpec(propertyId=inspection.propertyId,kind=kind.name,name=name.trim())
+        dao.saveRoom(spec)
+        val room=InspectionRoom(inspectionId=inspectionId,sourceId=spec.id,kind=spec.kind,name=spec.name)
+        dao.insertRoom(room)
+        dao.insertItems(template(kind).map{Item(roomId=room.id,logicalId=it.name,kind=it.name)})
+        room.id
     }
     suspend fun revise(id:String):String=db.withTransaction {
         val old=requireNotNull(dao.load(id));check(old.inspection.completedAt!=null)
@@ -172,7 +183,7 @@ class Repository(private val db:RentDatabase) {
     }
     suspend fun finish(id:String) = db.withTransaction {
         val details=requireNotNull(dao.load(id))
-        require(details.rooms.any { it.items.isNotEmpty() })
+        require(details.rooms.any { it.items.isNotEmpty() } || details.records.isNotEmpty())
         check(dao.complete(id,System.currentTimeMillis())==1)
     }
 }

@@ -12,7 +12,7 @@
     <string name="calendar">Kalendarz</string>
     <string name="settings">Ustawienia</string>
     <string name="add_property">Dodaj nieruchomość</string>
-    <string name="no_properties">Najpierw dodaj nieruchomość i pomieszczenia.</string>
+    <string name="no_properties">Dodaj nieruchomość, aby rozpocząć kontrolę.</string>
     <string name="name">Nazwa</string>
     <string name="address">Adres</string>
     <string name="property_type">Rodzaj nieruchomości</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Brak podstawy</string>
     <string name="baseline_note">Kontrola bazowa pozostaje bez zmian. Oceń każdy element ponownie.</string>
     <string name="start">Rozpocznij kontrolę</string>
-    <string name="rooms_required">Nieruchomość musi mieć co najmniej jedno pomieszczenie lub zakończoną kontrolę przy wprowadzeniu.</string>
+    <string name="rooms_required">Dodawaj pomieszczenia podczas kontroli. Nowe pomieszczenia są również zapisywane w nieruchomości na potrzeby przyszłych kontroli.</string>
     <string name="draft">Wersja robocza</string>
     <string name="completed">Zakończona · tylko do odczytu</string>
     <string name="no_checks">Brak kontroli.</string>

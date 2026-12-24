@@ -12,7 +12,7 @@
     <string name="calendar">Ημερολόγιο</string>
     <string name="settings">Ρυθμίσεις</string>
     <string name="add_property">Προσθήκη ακινήτου</string>
-    <string name="no_properties">Προσθέστε πρώτα ακίνητο και χώρους.</string>
+    <string name="no_properties">Προσθέστε ένα ακίνητο για να ξεκινήσετε επιθεώρηση.</string>
     <string name="name">Όνομα</string>
     <string name="address">Διεύθυνση</string>
     <string name="property_type">Τύπος ακινήτου</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Χωρίς αρχική επιθεώρηση</string>
     <string name="baseline_note">Η αρχική επιθεώρηση παραμένει αμετάβλητη. Αξιολογήστε ξανά κάθε στοιχείο.</string>
     <string name="start">Έναρξη επιθεώρησης</string>
-    <string name="rooms_required">Το ακίνητο χρειάζεται τουλάχιστον έναν χώρο ή ολοκληρωμένη επιθεώρηση εισόδου.</string>
+    <string name="rooms_required">Προσθέστε χώρους κατά την επιθεώρηση. Οι νέοι χώροι αποθηκεύονται και στο ακίνητο για μελλοντικές επιθεωρήσεις.</string>
     <string name="draft">Πρόχειρο</string>
     <string name="completed">Ολοκληρωμένο · μόνο ανάγνωση</string>
     <string name="no_checks">Δεν υπάρχουν ακόμη επιθεωρήσεις.</string>

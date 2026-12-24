@@ -12,7 +12,7 @@
     <string name="calendar">Kalendár</string>
     <string name="settings">Nastavenia</string>
     <string name="add_property">Pridať nehnuteľnosť</string>
-    <string name="no_properties">Najprv pridajte nehnuteľnosť a miestnosti.</string>
+    <string name="no_properties">Pridajte nehnuteľnosť a začnite kontrolu.</string>
     <string name="name">Názov</string>
     <string name="address">Adresa</string>
     <string name="property_type">Typ nehnuteľnosti</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Bez základu</string>
     <string name="baseline_note">Základ zostane nezmenený. Každú položku vyhodnoťte znova.</string>
     <string name="start">Začať kontrolu</string>
-    <string name="rooms_required">Nehnuteľnosť musí mať aspoň jednu miestnosť alebo dokončenú vstupnú kontrolu.</string>
+    <string name="rooms_required">Pridávajte miestnosti počas kontroly. Nové miestnosti sa uložia aj k nehnuteľnosti pre budúce kontroly.</string>
     <string name="draft">Koncept</string>
     <string name="completed">Dokončené · iba na čítanie</string>
     <string name="no_checks">Zatiaľ žiadne kontroly.</string>

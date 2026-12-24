@@ -12,7 +12,7 @@
     <string name="calendar">Naptár</string>
     <string name="settings">Beállítások</string>
     <string name="add_property">Ingatlan hozzáadása</string>
-    <string name="no_properties">Először adjon hozzá ingatlant és helyiségeket.</string>
+    <string name="no_properties">Adjon hozzá ingatlant az ellenőrzés megkezdéséhez.</string>
     <string name="name">Név</string>
     <string name="address">Cím</string>
     <string name="property_type">Ingatlan típusa</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Nincs alapfelmérés</string>
     <string name="baseline_note">Az alapfelmérés változatlan marad. Értékelje újra az összes elemet.</string>
     <string name="start">Felmérés indítása</string>
-    <string name="rooms_required">Az ingatlannak legalább egy helyiséggel vagy lezárt beköltözési felméréssel kell rendelkeznie.</string>
+    <string name="rooms_required">Adjon hozzá helyiségeket az ellenőrzés során. Az új helyiségek az ingatlanhoz is mentésre kerülnek a későbbi ellenőrzésekhez.</string>
     <string name="draft">Piszkozat</string>
     <string name="completed">Lezárva · csak olvasható</string>
     <string name="no_checks">Még nincsenek felmérések.</string>

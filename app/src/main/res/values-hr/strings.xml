@@ -12,7 +12,7 @@
     <string name="calendar">Kalendar</string>
     <string name="settings">Postavke</string>
     <string name="add_property">Dodaj nekretninu</string>
-    <string name="no_properties">Prvo dodajte nekretninu i prostorije.</string>
+    <string name="no_properties">Dodajte nekretninu za početak pregleda.</string>
     <string name="name">Naziv</string>
     <string name="address">Adresa</string>
     <string name="property_type">Vrsta nekretnine</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Bez početnog pregleda</string>
     <string name="baseline_note">Početni pregled ostaje nepromijenjen. Ponovno ocijenite svaku stavku.</string>
     <string name="start">Započni pregled</string>
-    <string name="rooms_required">Nekretnina mora imati barem jednu prostoriju ili završeni pregled pri useljenju.</string>
+    <string name="rooms_required">Dodajte prostorije tijekom pregleda. Nove prostorije spremaju se i u nekretninu za buduće preglede.</string>
     <string name="draft">Nacrt</string>
     <string name="completed">Završeno · samo za čitanje</string>
     <string name="no_checks">Još nema pregleda.</string>

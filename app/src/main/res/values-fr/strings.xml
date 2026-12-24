@@ -12,7 +12,7 @@
     <string name="calendar">Calendrier</string>
     <string name="settings">Paramètres</string>
     <string name="add_property">Ajouter un bien</string>
-    <string name="no_properties">Ajoutez un bien et des pièces au préalable.</string>
+    <string name="no_properties">Ajoutez un bien pour commencer une inspection.</string>
     <string name="name">Nom</string>
     <string name="address">Adresse</string>
     <string name="property_type">Type de bien</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Sans référence</string>
     <string name="baseline_note">La référence reste inchangée. Évaluez de nouveau chaque élément.</string>
     <string name="start">Démarrer l\'inspection</string>
-    <string name="rooms_required">Le bien doit comporter une pièce ou une inspection d\'entrée terminée.</string>
+    <string name="rooms_required">Ajoutez des pièces pendant l’inspection. Les nouvelles pièces sont aussi enregistrées dans le bien pour les inspections futures.</string>
     <string name="draft">Brouillon</string>
     <string name="completed">Terminé · lecture seule</string>
     <string name="no_checks">Aucune inspection.</string>

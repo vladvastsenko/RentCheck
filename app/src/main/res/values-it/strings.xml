@@ -12,7 +12,7 @@
     <string name="calendar">Calendario</string>
     <string name="settings">Impostazioni</string>
     <string name="add_property">Aggiungi immobile</string>
-    <string name="no_properties">Aggiungi prima un immobile e le stanze.</string>
+    <string name="no_properties">Aggiungi un immobile per iniziare un’ispezione.</string>
     <string name="name">Nome</string>
     <string name="address">Indirizzo</string>
     <string name="property_type">Tipo di immobile</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Nessun riferimento</string>
     <string name="baseline_note">Il riferimento resta invariato. Valuta nuovamente ogni elemento.</string>
     <string name="start">Avvia ispezione</string>
-    <string name="rooms_required">L\'immobile deve avere almeno una stanza o un\'ispezione iniziale completata.</string>
+    <string name="rooms_required">Aggiungi locali durante l’ispezione. I nuovi locali vengono salvati anche nell’immobile per le ispezioni future.</string>
     <string name="draft">Bozza</string>
     <string name="completed">Completata · sola lettura</string>
     <string name="no_checks">Nessuna ispezione.</string>

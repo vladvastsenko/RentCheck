@@ -12,7 +12,7 @@
     <string name="calendar">Kalender</string>
     <string name="settings">Einstellungen</string>
     <string name="add_property">Objekt hinzufügen</string>
-    <string name="no_properties">Fügen Sie zuerst ein Objekt und Räume hinzu.</string>
+    <string name="no_properties">Fügen Sie ein Objekt hinzu, um eine Prüfung zu starten.</string>
     <string name="name">Name</string>
     <string name="address">Adresse</string>
     <string name="property_type">Immobilienart</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Keine Grundlage</string>
     <string name="baseline_note">Die Grundlage bleibt unverändert. Bewerten Sie jeden Punkt erneut.</string>
     <string name="start">Prüfung starten</string>
-    <string name="rooms_required">Das Objekt benötigt mindestens einen Raum oder eine abgeschlossene Einzugsprüfung.</string>
+    <string name="rooms_required">Fügen Sie Räume während der Prüfung hinzu. Neue Räume werden auch im Objekt für künftige Prüfungen gespeichert.</string>
     <string name="draft">Entwurf</string>
     <string name="completed">Abgeschlossen · schreibgeschützt</string>
     <string name="no_checks">Noch keine Prüfungen.</string>

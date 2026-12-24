@@ -12,7 +12,7 @@
     <string name="calendar">Koledar</string>
     <string name="settings">Nastavitve</string>
     <string name="add_property">Dodaj nepremičnino</string>
-    <string name="no_properties">Najprej dodajte nepremičnino in prostore.</string>
+    <string name="no_properties">Dodajte nepremičnino za začetek pregleda.</string>
     <string name="name">Ime</string>
     <string name="address">Naslov</string>
     <string name="property_type">Vrsta nepremičnine</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Brez začetnega pregleda</string>
     <string name="baseline_note">Začetni pregled ostane nespremenjen. Vsak element ocenite znova.</string>
     <string name="start">Začni pregled</string>
-    <string name="rooms_required">Nepremičnina mora imeti vsaj en prostor ali zaključen pregled ob vselitvi.</string>
+    <string name="rooms_required">Dodajajte prostore med pregledom. Novi prostori se shranijo tudi v nepremičnini za prihodnje preglede.</string>
     <string name="draft">Osnutek</string>
     <string name="completed">Zaključeno · samo za branje</string>
     <string name="no_checks">Še ni pregledov.</string>

@@ -12,7 +12,7 @@
     <string name="calendar">Kalender</string>
     <string name="settings">Inställningar</string>
     <string name="add_property">Lägg till objekt</string>
-    <string name="no_properties">Lägg först till ett objekt och rum.</string>
+    <string name="no_properties">Lägg till ett objekt för att starta en inspektion.</string>
     <string name="name">Namn</string>
     <string name="address">Adress</string>
     <string name="property_type">Fastighetstyp</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Ingen tidigare besiktning</string>
     <string name="baseline_note">Grundbesiktningen ändras inte. Bedöm varje punkt på nytt.</string>
     <string name="start">Starta besiktning</string>
-    <string name="rooms_required">Objektet måste ha minst ett rum eller en slutförd inflyttningsbesiktning.</string>
+    <string name="rooms_required">Lägg till rum under inspektionen. Nya rum sparas även i objektet för framtida inspektioner.</string>
     <string name="draft">Utkast</string>
     <string name="completed">Slutförd · skrivskyddad</string>
     <string name="no_checks">Inga besiktningar ännu.</string>

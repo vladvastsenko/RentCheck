@@ -12,7 +12,7 @@
     <string name="calendar">Kalender</string>
     <string name="settings">Seaded</string>
     <string name="add_property">Lisa objekt</string>
-    <string name="no_properties">Lisa esmalt objekt ja ruumid.</string>
+    <string name="no_properties">Kontrolli alustamiseks lisa objekt.</string>
     <string name="name">Nimi</string>
     <string name="address">Aadress</string>
     <string name="property_type">Kinnisvara liik</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Alusülevaatus puudub</string>
     <string name="baseline_note">Alusülevaatus ei muutu. Hinda iga elementi uuesti.</string>
     <string name="start">Alusta ülevaatust</string>
-    <string name="rooms_required">Objektil peab olema vähemalt üks ruum või lõpetatud sissekolimise ülevaatus.</string>
+    <string name="rooms_required">Lisa ruume kontrolli ajal. Uued ruumid salvestatakse ka objekti juurde järgmisteks kontrollideks.</string>
     <string name="draft">Mustand</string>
     <string name="completed">Lõpetatud · ainult lugemiseks</string>
     <string name="no_checks">Ülevaatusi veel pole.</string>

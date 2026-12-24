@@ -12,7 +12,7 @@
     <string name="calendar">Календар</string>
     <string name="settings">Настройки</string>
     <string name="add_property">Добавяне на имот</string>
-    <string name="no_properties">Първо добавете имот и помещения.</string>
+    <string name="no_properties">Добавете имот, за да започнете проверка.</string>
     <string name="name">Име</string>
     <string name="address">Адрес</string>
     <string name="property_type">Вид на имота</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Без изходен оглед</string>
     <string name="baseline_note">Изходният оглед остава непроменен. Оценете всеки елемент отново.</string>
     <string name="start">Започване на оглед</string>
-    <string name="rooms_required">Имотът трябва да има поне едно помещение или завършен изходен оглед.</string>
+    <string name="rooms_required">Добавяйте помещения по време на проверката. Новите помещения се запазват и в имота за бъдещи проверки.</string>
     <string name="draft">Чернова</string>
     <string name="completed">Завършен · само за четене</string>
     <string name="no_checks">Все още няма огледи.</string>

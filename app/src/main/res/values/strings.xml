@@ -12,7 +12,7 @@
     <string name="calendar">Calendar</string>
     <string name="settings">Settings</string>
     <string name="add_property">Add property</string>
-    <string name="no_properties">Add a property and rooms first.</string>
+    <string name="no_properties">Add a property to start an inspection.</string>
     <string name="name">Name</string>
     <string name="address">Address</string>
     <string name="property_type">Property type</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">No baseline</string>
     <string name="baseline_note">The baseline stays unchanged. Assess each item again.</string>
     <string name="start">Start inspection</string>
-    <string name="rooms_required">The property needs at least one room, or a completed move-in baseline.</string>
+    <string name="rooms_required">Add rooms during the inspection. New rooms are also saved to the property for future inspections.</string>
     <string name="draft">Draft</string>
     <string name="completed">Completed · read only</string>
     <string name="no_checks">No inspections yet.</string>

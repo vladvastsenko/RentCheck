@@ -12,7 +12,7 @@
     <string name="calendar">Kalender</string>
     <string name="settings">Indstillinger</string>
     <string name="add_property">Tilføj ejendom</string>
-    <string name="no_properties">Tilføj først en ejendom og rum.</string>
+    <string name="no_properties">Tilføj en ejendom for at starte en inspektion.</string>
     <string name="name">Navn</string>
     <string name="address">Adresse</string>
     <string name="property_type">Ejendomstype</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Intet grundlag</string>
     <string name="baseline_note">Grundlaget ændres ikke. Vurder hvert punkt på ny.</string>
     <string name="start">Start inspektion</string>
-    <string name="rooms_required">Ejendommen skal have mindst ét rum eller en afsluttet indflytningsinspektion.</string>
+    <string name="rooms_required">Tilføj rum under inspektionen. Nye rum gemmes også på ejendommen til fremtidige inspektioner.</string>
     <string name="draft">Kladde</string>
     <string name="completed">Afsluttet · skrivebeskyttet</string>
     <string name="no_checks">Ingen inspektioner endnu.</string>

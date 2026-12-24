@@ -12,7 +12,7 @@
     <string name="calendar">Kalender</string>
     <string name="settings">Instellingen</string>
     <string name="add_property">Object toevoegen</string>
-    <string name="no_properties">Voeg eerst een object en ruimtes toe.</string>
+    <string name="no_properties">Voeg een pand toe om een inspectie te starten.</string>
     <string name="name">Naam</string>
     <string name="address">Adres</string>
     <string name="property_type">Type vastgoed</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Geen uitgangspunt</string>
     <string name="baseline_note">De begininspectie blijft ongewijzigd. Beoordeel elk onderdeel opnieuw.</string>
     <string name="start">Inspectie starten</string>
-    <string name="rooms_required">Het object heeft minstens één ruimte of een afgeronde begininspectie nodig.</string>
+    <string name="rooms_required">Voeg ruimtes toe tijdens de inspectie. Nieuwe ruimtes worden ook opgeslagen bij het pand voor toekomstige inspecties.</string>
     <string name="draft">Concept</string>
     <string name="completed">Afgerond · alleen-lezen</string>
     <string name="no_checks">Nog geen inspecties.</string>

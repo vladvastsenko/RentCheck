@@ -12,7 +12,7 @@
     <string name="calendar">Kalendārs</string>
     <string name="settings">Iestatījumi</string>
     <string name="add_property">Pievienot objektu</string>
-    <string name="no_properties">Vispirms pievienojiet objektu un telpas.</string>
+    <string name="no_properties">Pievienojiet īpašumu, lai sāktu pārbaudi.</string>
     <string name="name">Nosaukums</string>
     <string name="address">Adrese</string>
     <string name="property_type">Īpašuma veids</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Bez pamata</string>
     <string name="baseline_note">Pamata apskate nemainās. Novērtējiet katru elementu no jauna.</string>
     <string name="start">Sākt apskati</string>
-    <string name="rooms_required">Objektam nepieciešama vismaz viena telpa vai pabeigta ievākšanās apskate.</string>
+    <string name="rooms_required">Pievienojiet telpas pārbaudes laikā. Jaunās telpas tiek saglabātas arī īpašumā turpmākām pārbaudēm.</string>
     <string name="draft">Melnraksts</string>
     <string name="completed">Pabeigta · tikai lasāma</string>
     <string name="no_checks">Apskašu vēl nav.</string>

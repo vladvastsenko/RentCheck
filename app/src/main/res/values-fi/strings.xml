@@ -12,7 +12,7 @@
     <string name="calendar">Kalenteri</string>
     <string name="settings">Asetukset</string>
     <string name="add_property">Lisää kohde</string>
-    <string name="no_properties">Lisää ensin kohde ja tilat.</string>
+    <string name="no_properties">Lisää kohde aloittaaksesi tarkastuksen.</string>
     <string name="name">Nimi</string>
     <string name="address">Osoite</string>
     <string name="property_type">Kohteen tyyppi</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Ei alkutarkastusta</string>
     <string name="baseline_note">Alkutarkastus säilyy muuttumattomana. Arvioi jokainen kohta uudelleen.</string>
     <string name="start">Aloita tarkastus</string>
-    <string name="rooms_required">Kohteessa on oltava vähintään yksi tila tai valmis alkutarkastus.</string>
+    <string name="rooms_required">Lisää huoneita tarkastuksen aikana. Uudet huoneet tallennetaan myös kohteeseen tulevia tarkastuksia varten.</string>
     <string name="draft">Luonnos</string>
     <string name="completed">Valmis · vain luku</string>
     <string name="no_checks">Ei tarkastuksia.</string>

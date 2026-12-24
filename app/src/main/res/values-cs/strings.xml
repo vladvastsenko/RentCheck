@@ -12,7 +12,7 @@
     <string name="calendar">Kalendář</string>
     <string name="settings">Nastavení</string>
     <string name="add_property">Přidat nemovitost</string>
-    <string name="no_properties">Nejprve přidejte nemovitost a místnosti.</string>
+    <string name="no_properties">Přidejte nemovitost a zahajte kontrolu.</string>
     <string name="name">Název</string>
     <string name="address">Adresa</string>
     <string name="property_type">Typ nemovitosti</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Bez základu</string>
     <string name="baseline_note">Základ zůstane nezměněn. Každou položku znovu ohodnoťte.</string>
     <string name="start">Zahájit kontrolu</string>
-    <string name="rooms_required">Nemovitost musí mít alespoň jednu místnost nebo dokončenou vstupní kontrolu.</string>
+    <string name="rooms_required">Přidávejte místnosti během kontroly. Nové místnosti se uloží také k nemovitosti pro budoucí kontroly.</string>
     <string name="draft">Koncept</string>
     <string name="completed">Dokončeno · jen pro čtení</string>
     <string name="no_checks">Zatím žádné kontroly.</string>

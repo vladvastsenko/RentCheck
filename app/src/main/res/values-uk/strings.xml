@@ -12,7 +12,7 @@
     <string name="calendar">Календар</string>
     <string name="settings">Налаштування</string>
     <string name="add_property">Додати об’єкт</string>
-    <string name="no_properties">Спочатку додайте об’єкт і приміщення.</string>
+    <string name="no_properties">Додайте об’єкт, щоб почати перевірку.</string>
     <string name="name">Назва</string>
     <string name="address">Адреса</string>
     <string name="property_type">Тип нерухомості</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Без початкового огляду</string>
     <string name="baseline_note">Початковий огляд залишається незмінним. Оцініть кожен елемент повторно.</string>
     <string name="start">Почати огляд</string>
-    <string name="rooms_required">Об’єкт повинен мати хоча б одне приміщення або завершений огляд при заселенні.</string>
+    <string name="rooms_required">Додавайте приміщення під час перевірки. Нові приміщення також зберігаються в об’єкті для майбутніх перевірок.</string>
     <string name="draft">Чернетка</string>
     <string name="completed">Завершено · лише читання</string>
     <string name="no_checks">Оглядів ще немає.</string>

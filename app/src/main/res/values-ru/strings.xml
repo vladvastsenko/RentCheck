@@ -12,7 +12,7 @@
     <string name="calendar">Календарь</string>
     <string name="settings">Настройки</string>
     <string name="add_property">Добавить объект</string>
-    <string name="no_properties">Сначала добавьте объект и помещения.</string>
+    <string name="no_properties">Добавьте объект, чтобы начать проверку.</string>
     <string name="name">Название / имя</string>
     <string name="address">Адрес</string>
     <string name="property_type">Тип недвижимости</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Без исходной проверки</string>
     <string name="baseline_note">Исходная проверка не изменится. Оцените каждый элемент заново.</string>
     <string name="start">Начать проверку</string>
-    <string name="rooms_required">У объекта должно быть хотя бы одно помещение или завершённая проверка при заселении.</string>
+    <string name="rooms_required">Добавляйте помещения во время проверки. Новые помещения также сохраняются в объекте для будущих проверок.</string>
     <string name="draft">Черновик</string>
     <string name="completed">Завершено · только чтение</string>
     <string name="no_checks">Проверок пока нет.</string>

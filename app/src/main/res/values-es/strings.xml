@@ -12,7 +12,7 @@
     <string name="calendar">Calendario</string>
     <string name="settings">Ajustes</string>
     <string name="add_property">Añadir inmueble</string>
-    <string name="no_properties">Añada primero un inmueble y habitaciones.</string>
+    <string name="no_properties">Añade un inmueble para iniciar una inspección.</string>
     <string name="name">Nombre</string>
     <string name="address">Dirección</string>
     <string name="property_type">Tipo de inmueble</string>
@@ -41,7 +41,7 @@
     <string name="no_baseline">Sin referencia</string>
     <string name="baseline_note">La referencia no cambia. Evalúe cada elemento de nuevo.</string>
     <string name="start">Iniciar inspección</string>
-    <string name="rooms_required">El inmueble necesita al menos una habitación o una inspección de entrada completada.</string>
+    <string name="rooms_required">Añade habitaciones durante la inspección. Las nuevas habitaciones también se guardan en el inmueble para futuras inspecciones.</string>
     <string name="draft">Borrador</string>
     <string name="completed">Completada · solo lectura</string>
     <string name="no_checks">Todavía no hay inspecciones.</string>
