@@ -6,9 +6,11 @@ import java.util.Locale
 import fi.vladi.rentpdf.R
 import fi.vladi.rentpdf.data.*
 
+val supportedLanguages=listOf("en","fi","ru","et","sv","nb","da","it","fr","es","de","pl","lt","lv","nl","pt","cs","sk","hu","ro","bg","hr","sl","el","uk")
 fun localizedContext(context:Context,language:String):Context {
-    if(language=="system") return context
-    return context.createConfigurationContext(Configuration(context.resources.configuration).apply{setLocale(Locale.forLanguageTag(language))})
+    val requested=(if(language=="system")context.resources.configuration.locales[0].language else language).let{if(it=="no")"nb" else it}
+    val resolved=requested.takeIf{it in supportedLanguages}?:"en"
+    return context.createConfigurationContext(Configuration(context.resources.configuration).apply{setLocale(Locale.forLanguageTag(resolved))})
 }
 class Labels(val context:Context) {
     fun s(id:Int,vararg args:Any):String=if(args.isEmpty())context.getString(id)else context.getString(id,*args)

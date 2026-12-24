@@ -10,6 +10,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import fi.vladi.rentpdf.data.*
 import fi.vladi.rentpdf.media.PhotoStore
 import fi.vladi.rentpdf.pdf.*
+import fi.vladi.rentpdf.ui.*
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.*
@@ -19,6 +20,20 @@ import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class ReportFlowTest {
+    @Test fun allLocalesAndRuntimeSwitching(){
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        assertEquals(25,supportedLanguages.size)
+        val en=Labels(localizedContext(ctx,"en"))
+        supportedLanguages.forEach{lang->
+            val l=Labels(localizedContext(ctx,lang))
+            assertEquals(lang,l.context.resources.configuration.locales[0].language)
+            assertEquals("RentPDF",l.s(R.string.app_name))
+            if(lang!="en")assertNotEquals(lang,en.s(R.string.new_check),l.s(R.string.new_check))
+            assertTrue(l.s(R.string.summary_counts,1,2).contains("1"))
+        }
+        assertEquals("New inspection",Labels(localizedContext(ctx,"en")).s(R.string.new_check))
+        assertEquals("Uusi tarkastus",Labels(localizedContext(ctx,"fi")).s(R.string.new_check))
+    }
     @Test fun v1DataSurvivesMigration()=runBlocking{
         val instrumentation=InstrumentationRegistry.getInstrumentation()
         val ctx=instrumentation.targetContext

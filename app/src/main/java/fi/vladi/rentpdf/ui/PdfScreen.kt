@@ -25,7 +25,6 @@ import kotlinx.coroutines.*
 import java.io.File
 import java.util.Locale
 
-val supportedLanguages=listOf("en","fi","ru")
 fun languageName(l:Labels,id:String)=when(id){"system"->l.s(R.string.system);""->l.s(R.string.none);else->Locale.forLanguageTag(id).getDisplayLanguage(Locale.forLanguageTag(id)).replaceFirstChar{it.titlecase(Locale.forLanguageTag(id))}}
 @Composable fun PdfScreen(l:Labels,settings:Settings,d:InspectionDetails,repo:Repository,store:PhotoStore){
     val context=LocalContext.current

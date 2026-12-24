@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -83,7 +85,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     val title=when(page){"properties"->l.s(R.string.properties);"new"->l.s(R.string.new_check);"property"->property?.name.orEmpty();"history"->l.s(R.string.history);"inspection"->current?.let{l.kind(it.kind)}.orEmpty();"room"->details?.rooms?.find{it.room.id==roomId}?.room?.let{l.room(it.kind,it.name)}.orEmpty();"item"->l.s(R.string.element);"compare","compare_detail"->l.s(R.string.comparison);"handover"->l.s(R.string.handover);"pdf"->l.s(R.string.pdf_report);"settings"->l.s(R.string.settings);"documents"->l.s(R.string.documents);"calendar"->l.s(R.string.calendar);else->"RentPDF"}
     Scaffold(containerColor=MaterialTheme.colorScheme.background,topBar={
         TopAppBar(title={Text(title)},navigationIcon={if(page!="home")IconButton(onClick={if(!busy)back()}){Icon(Icons.AutoMirrored.Filled.ArrowBack,l.s(R.string.back))}},actions={
-            if(Entitlement().premium)Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.padding(end=16.dp)){Icon(Icons.Default.Star,null,tint=Color(0xFFBD8B25));Text(l.s(R.string.premium),color=Color(0xFFBD8B25))}
+            if(Entitlement().premium)Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.padding(end=16.dp)){PremiumCrown();Text(l.s(R.string.premium),color=Color(0xFFBD8B25))}
         })
     },snackbarHost={SnackbarHost(snackbar)}){padding->
         Box(Modifier.fillMaxSize().padding(padding),contentAlignment=Alignment.TopCenter){
@@ -308,7 +310,7 @@ private val ItemSaver=androidx.compose.runtime.saveable.listSaver<Item,String>(s
     Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical=16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
         Field(l.s(R.string.name),value.name){value=value.copy(name=it)}
         Choice(l.s(R.string.theme),listOf("system","light","dark"),value.theme,{when(it){"light"->l.s(R.string.light);"dark"->l.s(R.string.dark);else->l.s(R.string.system)}}){value=value.copy(theme=it)}
-        Choice(l.s(R.string.language),listOf("system","en","fi","ru"),value.language,{languageLabel(l,it)}){value=value.copy(language=it)}
+        Choice(l.s(R.string.language),listOf("system")+supportedLanguages,value.language,{languageName(l,it)}){value=value.copy(language=it)}
         Choice(l.s(R.string.pdf_language),listOf("system")+supportedLanguages,value.pdfLanguage,{languageName(l,it)}){value=value.copy(pdfLanguage=it)}
         Choice(l.s(R.string.second_language),listOf("")+supportedLanguages,value.pdfSecondLanguage,{languageName(l,it)}){value=value.copy(pdfSecondLanguage=it)}
         Button(onClick={save(value)},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.save))}
@@ -316,4 +318,16 @@ private val ItemSaver=androidx.compose.runtime.saveable.listSaver<Item,String>(s
         Text("RentPDF ${BuildConfig.VERSION_NAME}");Text("VLADI Mobile Tools & Vision · vladi.fi")
     }
 }
-private fun languageLabel(l:Labels,id:String)=when(id){"en"->"English";"fi"->"Suomi";"ru"->"Русский";else->l.s(R.string.system)}
+
+@Composable private fun PremiumCrown(){
+    Canvas(Modifier.size(24.dp).padding(2.dp)){
+        val gold=Color(0xFFBD8B25)
+        val w=size.width;val h=size.height
+        drawPath(Path().apply{
+            moveTo(w*.08f,h*.23f);lineTo(w*.29f,h*.43f);lineTo(w*.5f,h*.13f)
+            lineTo(w*.71f,h*.43f);lineTo(w*.92f,h*.23f);lineTo(w*.78f,h*.73f)
+            lineTo(w*.22f,h*.73f);close()
+        },gold)
+        drawRect(gold,topLeft=androidx.compose.ui.geometry.Offset(w*.22f,h*.80f),size=androidx.compose.ui.geometry.Size(w*.56f,h*.12f))
+    }
+}

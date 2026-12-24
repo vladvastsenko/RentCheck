@@ -89,10 +89,13 @@ object ReportPdf {
                 writer.heading(label(R.string.handover),15f)
                 after.records.forEach{r->writer.heading(both{it.recordKind(r.category)}+" · "+r.label,12f);writer.paragraph(recordText(a,b,r))}
             }
-            writer.heading(label(R.string.signatures),15f)
-            after.signatures.forEach{sig->
-                writer.paragraph(sig.role+" · "+sig.name+" · "+a.date(sig.signedAt))
-                writer.signature(SignatureCodec.decode(sig.strokes))
+            val signatureGroups=if(options.comparison)listOf(label(R.string.before) to requireNotNull(before).signatures,label(R.string.after) to after.signatures)else listOf("" to after.signatures)
+            signatureGroups.filter{it.second.isNotEmpty()}.forEach{(side,signatures)->
+                writer.heading(listOf(label(R.string.signatures),side).filter{it.isNotBlank()}.joinToString(" · "),15f)
+                signatures.forEach{sig->
+                    writer.paragraph(sig.role+" · "+sig.name+" · "+a.date(sig.signedAt))
+                    writer.signature(SignatureCodec.decode(sig.strokes))
+                }
             }
             writer.finish()
             val atomic=AtomicFile(output)

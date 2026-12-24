@@ -24,6 +24,8 @@ jobs:
           manager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
           test -x "$manager"
           "$manager" "platforms;android-36" "build-tools;36.0.0"
+      - name: Check localization completeness
+        run: python3 scripts/check-locales.py
       - name: Compile, test and assemble
         run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:compileDebugAndroidTestKotlin
       - name: Verify the debug APK
