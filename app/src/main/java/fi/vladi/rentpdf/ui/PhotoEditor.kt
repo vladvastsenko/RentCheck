@@ -118,7 +118,7 @@ private fun Labels.markKind(k:MarkKind)=s(when(k){
                     if(annotated!=null){TextButton(onClick={showOriginal=!showOriginal}){Text(l.s(if(showOriginal)R.string.mark_annotated else R.string.mark_original))}}
                     TextButton(onClick={scale=1f;offset=Offset.Zero}){Text("1:1")}
                 }
-                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds().background(Color(0xFF202427)),contentAlignment=Alignment.Center){
+                Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().background(Color(0xFF202427)),contentAlignment=Alignment.Center){
                     val state=rememberTransformableState{zoom,pan,_->
                         scale=(scale*zoom).coerceIn(1f,5f)
                         offset=if(scale==1f)Offset.Zero else offset+pan
