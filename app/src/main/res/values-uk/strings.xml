@@ -216,4 +216,5 @@
     <string name="reading_date">Дата зняття показань</string>
     <string name="record_date">Дата запису</string>
     <string name="clear_date">Очистити дату</string>
+    <string name="document_checksum">Контрольна сума документа</string>
 </resources>

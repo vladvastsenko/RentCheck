@@ -216,4 +216,5 @@
     <string name="reading_date">Data di lettura del contatore</string>
     <string name="record_date">Data di registrazione</string>
     <string name="clear_date">Cancella data</string>
+    <string name="document_checksum">Somma di controllo del documento</string>
 </resources>

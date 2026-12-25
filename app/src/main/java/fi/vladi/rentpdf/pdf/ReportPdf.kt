@@ -29,10 +29,7 @@ object ReportPdf {
         fun label(id:Int,vararg args:Any)=b?.s(id,*args)?.let{second->listOf(a.s(id,*args),second).distinct().joinToString(" / ")}?:a.s(id,*args)
         fun both(value:(Labels)->String)=listOfNotNull(value(a),b?.let(value)).distinct().joinToString(" / ")
         val inspection=after.inspection
-        val directory=File(context.filesDir,"reports").apply{check(isDirectory||mkdirs())}
-        val safe=inspection.propertyName.replace(Regex("[^\\p{L}\\p{N}._-]+"),"_").trim('.','_').take(50).ifBlank{"Property"}
-        val filename="${safe}_RentPDF_${inspection.id.take(8)}_${newId().take(8)}.pdf"
-        val output=File(directory,filename)
+        val output=ReportFiles.allocate(File(context.filesDir,"reports"),inspection)
         val document=PdfDocument()
         try {
             val writer=Writer(document,if(options.paper=="A3")842 else 595,if(options.paper=="A3")1191 else 842)
@@ -46,7 +43,6 @@ object ReportPdf {
             inspection.revisionOf?.let{writer.paragraph(label(R.string.new_revision)+": "+it)}
             inspection.completedAt?.let{writer.paragraph(label(R.string.completed)+": "+a.date(it))}
             writer.paragraph("ID: "+(appendix?.documentId?:inspection.id),9f)
-            appendix?.let{writer.paragraph("SHA-256: "+it.hash,9f)}
             writer.paragraph(label(R.string.neutral_note),10f)
             if(options.comparison){
                 val old=requireNotNull(before)
@@ -61,7 +57,6 @@ object ReportPdf {
                     }
                     val left=r.before?.photos.orEmpty();val right=r.after?.photos.orEmpty()
                     if(left.isNotEmpty()||right.isNotEmpty()){
-                        writer.paragraph(label(R.string.hash_notice),9f)
                         if((left+right).any{it.annotation!=null})writer.paragraph("* "+label(R.string.mark_annotated)+" · "+label(R.string.mark_original_notice),9f)
                         listOf(label(R.string.before) to left,label(R.string.after) to right).forEach{(side,photos)->photos.forEachIndexed{i,p->writer.paragraph("$side ${i+1}: "+photoCaption(a,b,p),8f)}}
                         (0 until maxOf(left.size,right.size)).chunked((options.photosPerPage/2).coerceAtLeast(1)).forEach{indices->
@@ -86,8 +81,7 @@ object ReportPdf {
                         writer.heading(both{it.element(entry.item)}+" · "+both{it.condition(entry.item.condition)},13f)
                         writeItemNotes(writer,entry.item,a,b){id,args->label(id,*args)}
                         if(entry.photos.isNotEmpty()){
-                            writer.paragraph(label(R.string.hash_notice),9f)
-                            if(entry.photos.any{it.annotation!=null})writer.paragraph("* "+label(R.string.mark_annotated)+" · "+label(R.string.mark_original_notice),9f)
+                                if(entry.photos.any{it.annotation!=null})writer.paragraph("* "+label(R.string.mark_annotated)+" · "+label(R.string.mark_original_notice),9f)
                             entry.photos.forEachIndexed{i,p->writer.paragraph("${label(R.string.photos)} ${i+1}: "+photoCaption(a,b,p),8f)}
                             val columns=if(options.photosPerPage in listOf(9,12))3 else 2
                             entry.photos.mapIndexed{i,p->p to (label(R.string.photos)+" ${i+1}"+if(p.annotation!=null)" *" else "")}.chunked(options.photosPerPage).forEach{group->writer.photoPage(group,columns,(options.photosPerPage+columns-1)/columns,photoFile)}
@@ -109,7 +103,7 @@ object ReportPdf {
                 writer.startSection()
                 writer.heading(label(R.string.signatures),18f)
                 writer.paragraph("ID: "+aData.documentId+" · "+label(R.string.revision_number,aData.revision),10f)
-                writer.paragraph("SHA-256: "+aData.hash,9f)
+                writer.paragraph(label(R.string.document_checksum)+": "+aData.hash,9f)
                 writer.paragraph(label(R.string.exchange_disclaimer),10f)
                 if(aData.attachments.isNotEmpty()){
                     writer.heading(label(R.string.documents),13f)
@@ -129,7 +123,7 @@ object ReportPdf {
             catch(t:Throwable){atomic.failWrite(stream);throw t}
             check(output.length()>0)
             output
-        } catch(t:Throwable){output.delete();throw t}
+        } catch(t:Throwable){output.parentFile?.deleteRecursively();throw t}
         finally{document.close()}
     }
     private fun recordText(a:Labels,b:Labels?,record:HandoverRecord):String{
@@ -143,7 +137,7 @@ object ReportPdf {
     }
     private fun photoCaption(l:Labels,b:Labels?,p:Photo):String{
         fun label(id:Int)=listOfNotNull(l.s(id),b?.s(id)).distinct().joinToString(" / ")
-        return listOfNotNull(label(R.string.added_date)+": "+l.date(p.createdAt),p.capturedAt?.let{label(R.string.capture_date)+": "+it},p.sha256.takeIf{it.isNotBlank()}?.let{label(R.string.mark_original)+" SHA-256: "+it},p.annotationSha256.takeIf{it.isNotBlank()}?.let{label(R.string.mark_annotated)+" SHA-256: "+it}).joinToString(" · ")
+        return listOfNotNull(label(R.string.added_date)+": "+l.date(p.createdAt),p.capturedAt?.let{label(R.string.capture_date)+": "+it}).joinToString(" · ")
     }
     private class Writer(val doc:PdfDocument,val width:Int,val height:Int){
         private val margin=34f

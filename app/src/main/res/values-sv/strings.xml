@@ -216,4 +216,5 @@
     <string name="reading_date">Avläsningsdatum</string>
     <string name="record_date">Registreringsdatum</string>
     <string name="clear_date">Rensa datum</string>
+    <string name="document_checksum">Dokumentets kontrollsumma</string>
 </resources>

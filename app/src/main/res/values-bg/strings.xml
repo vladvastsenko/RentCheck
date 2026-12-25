@@ -216,4 +216,5 @@
     <string name="reading_date">Дата на отчитане на измервателния уред</string>
     <string name="record_date">Дата на записа</string>
     <string name="clear_date">Изчисти датата</string>
+    <string name="document_checksum">Контролна сума на документа</string>
 </resources>

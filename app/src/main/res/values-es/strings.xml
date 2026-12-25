@@ -216,4 +216,5 @@
     <string name="reading_date">Fecha de lectura del contador</string>
     <string name="record_date">Fecha del registro</string>
     <string name="clear_date">Borrar fecha</string>
+    <string name="document_checksum">Suma de verificación del documento</string>
 </resources>

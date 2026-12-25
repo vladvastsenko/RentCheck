@@ -33,6 +33,7 @@ import fi.vladi.rentpdf.exchange.*
 import fi.vladi.rentpdf.media.PhotoStore
 import fi.vladi.rentpdf.media.MarkRenderer
 import fi.vladi.rentpdf.pdf.PdfOptions
+import fi.vladi.rentpdf.pdf.ReportFiles
 import kotlinx.coroutines.*
 import org.json.JSONObject
 import java.io.File
@@ -232,8 +233,8 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                         }},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.generate_pdf))}
                     }
                     reports.forEach{f->TextButton(enabled=!busy,onClick={runWork{
-                        incomingPdf=withContext(Dispatchers.IO){val dir=File(ctx.filesDir,"reports").apply{mkdirs()};val dest=File(dir,"Received_"+f.name);if(!dest.exists())f.copyTo(dest);dest}
-                    }}){Text(l.s(R.string.pdf_report)+" · "+f.name.take(12))}}
+                        incomingPdf=withContext(Dispatchers.IO){ReportFiles.copyReceived(File(ctx.filesDir,"reports"),current.inspection,f)}
+                    }}){Text(ReportFiles.name(current.inspection))}}
                     (pdf?:incomingPdf)?.let{PdfViewer(l,it)}
                 }
                 item{

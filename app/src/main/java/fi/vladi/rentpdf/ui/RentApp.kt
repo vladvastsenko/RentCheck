@@ -89,7 +89,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     val current=inspections.find{it.id==inspectionId}
     val loaded by remember(inspectionId){repo.dao.details(inspectionId).map{InspectionLoad(inspectionId,it)}}.collectAsStateWithLifecycle(initialValue=null)
     val details=loaded?.takeIf{it.id==inspectionId}?.details
-    val title=when(page){"properties"->l.s(R.string.properties);"new"->l.s(R.string.new_check);"property"->property?.name.orEmpty();"history"->l.s(R.string.history);"inspection"->current?.let{l.kind(it.kind)}.orEmpty();"room"->details?.rooms?.find{it.room.id==roomId}?.room?.let{l.room(it.kind,it.name)}.orEmpty();"item"->l.s(R.string.element);"compare","compare_detail"->l.s(R.string.comparison);"handover"->l.s(R.string.handover);"pdf"->l.s(R.string.pdf_report);"exchange"->l.s(R.string.exchange_title);"settings"->l.s(R.string.settings);"documents"->l.s(R.string.documents);"calendar"->l.s(R.string.calendar);else->"RentPDF"}
+    val title=when(page){"properties"->l.s(R.string.properties);"new"->l.s(R.string.new_check);"property"->property?.name.orEmpty();"history"->l.s(R.string.history);"inspection"->current?.let{l.kind(it.kind)}.orEmpty();"room"->details?.rooms?.find{it.room.id==roomId}?.room?.let{l.room(it.kind,it.name)}.orEmpty();"item"->details?.rooms?.find{it.room.id==roomId}?.items?.find{it.item.id==itemId}?.item?.let(l::element)?:l.s(R.string.element);"compare","compare_detail"->l.s(R.string.comparison);"handover"->l.s(R.string.handover);"pdf"->l.s(R.string.pdf_report);"exchange"->l.s(R.string.exchange_title);"settings"->l.s(R.string.settings);"documents"->l.s(R.string.documents);"calendar"->l.s(R.string.calendar);else->"RentPDF"}
     Scaffold(containerColor=MaterialTheme.colorScheme.background,topBar={
         TopAppBar(title={Text(title)},navigationIcon={if(page!="home")IconButton(onClick={if(!busy)back()},modifier=Modifier.testTag("navigate-back")){Icon(Icons.AutoMirrored.Filled.ArrowBack,l.s(R.string.back))}},actions={
             if(Entitlement().premium)Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.padding(end=16.dp)){PremiumCrown();Text(l.s(R.string.premium),color=Color(0xFFBD8B25))}
@@ -112,7 +112,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
                     "room"->details?.let{d->
                         val r=d.rooms.find{it.room.id==roomId}
                         if(r==null)Box(Modifier.fillMaxWidth().padding(24.dp),contentAlignment=Alignment.Center){CircularProgressIndicator()}
-                        else RoomScreen(l,r,d.inspection.completedAt!=null,busy,{itemId=it;itemDirty=false;page="item"},{name->act{repo.addItem(r.room.id,name)}},{item,condition->act{repo.update(item.copy(condition=condition))}})
+                        else RoomScreen(l,r,d.inspection.completedAt!=null,busy,{itemId=it;itemDirty=false;page="item"},{name->act{repo.addItem(r.room.id,name)}})
                     }
                     "item"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->d.rooms.find{it.room.id==roomId}?.items?.find{it.item.id==itemId}?.let{item->ItemScreen(l,item,d.inspection.completedAt!=null,store,busy,{v->act{repo.update(v)}},{uri->act{val photo=store.importPhoto(item.item.id,uri);try{repo.addPhoto(photo)}catch(e:Throwable){store.discard(photo);throw e}}},{act{val photos=repo.removeItem(item.item);photos.forEach(store::discard);item.photos.mapNotNull{it.annotation}.distinct().forEach{if(repo.dao.annotationReferences(it)==0)store.discardAnnotation(it)};itemDirty=false;page="room"}},{scope.launch{snackbar.showSnackbar(l.s(R.string.failed))}},{itemDirty=it},{p->act{if(repo.removePhoto(p))store.discard(p);p.annotation?.let{if(repo.dao.annotationReferences(it)==0)store.discardAnnotation(it)}}},{p,marks->act{
                         val updated=store.withMarks(p,marks)
@@ -286,24 +286,36 @@ private data class InspectionLoad(val id:String,val details:InspectionDetails?)
 }
 @Composable private fun Confirm(l:Labels,message:String,result:(Boolean)->Unit){AlertDialog(onDismissRequest={result(false)},text={Text(message)},confirmButton={TextButton(onClick={result(true)}){Text(l.s(R.string.confirm))}},dismissButton={TextButton(onClick={result(false)}){Text(l.s(R.string.cancel))}})}
 private fun statusColor(value:String):Color=when(value){Condition.NEW.name,Condition.EXCELLENT.name,Condition.GOOD.name->Color(0xFF2E7D60);Condition.FAIR.name,Condition.WORN.name->Color(0xFFAB721D);Condition.DAMAGED.name,Condition.BROKEN.name->Color(0xFFBE4942);else->Color(0xFF7C8789)}
-@Composable private fun RoomScreen(l:Labels,r:RoomItems,readOnly:Boolean,busy:Boolean,open:(String)->Unit,add:(String)->Unit,rate:(Item,String)->Unit){
+@Composable private fun RoomScreen(l:Labels,r:RoomItems,readOnly:Boolean,busy:Boolean,open:(String)->Unit,add:(String)->Unit){
     var adding by remember{mutableStateOf(false)}
     LazyColumn(Modifier.testTag("room-screen"),verticalArrangement=Arrangement.spacedBy(8.dp),contentPadding=PaddingValues(vertical=12.dp)){
-        items(r.items,key={it.item.id}){entry->Card(onClick={open(entry.item.id)},modifier=Modifier.fillMaxWidth().testTag("element-${entry.item.kind}")){Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(12.dp).background(statusColor(entry.item.condition),MaterialTheme.shapes.small));Spacer(Modifier.width(12.dp));Column(Modifier.weight(1f)){Text(l.element(entry.item),style=MaterialTheme.typography.titleMedium);if(readOnly)Text(l.condition(entry.item.condition))else QuickRating(l,entry.item,busy){rate(entry.item,it)};if(entry.item.comment.isNotBlank())Text(entry.item.comment,maxLines=2)};if(entry.photos.isNotEmpty())Text("📷 ${entry.photos.size}")}}}
+        items(r.items,key={it.item.id}){entry->
+            Card(
+                onClick={open(entry.item.id)},enabled=!busy,
+                modifier=Modifier.fillMaxWidth().testTag("element-${entry.item.kind}"),
+                colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)
+            ){
+                Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically){
+                    Box(Modifier.size(12.dp).background(statusColor(entry.item.condition),MaterialTheme.shapes.small))
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){
+                        Text(l.element(entry.item),style=MaterialTheme.typography.titleMedium)
+                        // Status is part of the one clickable card, not a second editing control.
+                        Text(l.condition(entry.item.condition),modifier=Modifier.testTag("element-status-${entry.item.kind}"),color=MaterialTheme.colorScheme.onSurfaceVariant)
+                        if(entry.item.comment.isNotBlank())Text(entry.item.comment,maxLines=2,style=MaterialTheme.typography.bodySmall)
+                        if(entry.photos.isNotEmpty())Row(horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=Alignment.CenterVertically){
+                            Icon(Icons.Default.PhotoCamera,l.s(R.string.photos),Modifier.size(16.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(entry.photos.size.toString(),style=MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Icon(if(readOnly)Icons.Default.ChevronRight else Icons.Default.Edit,if(readOnly)null else l.s(R.string.edit),tint=MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
         if(!readOnly)item{OutlinedButton(onClick={adding=true},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.add_element))}}
     }
     if(adding){var name by remember{mutableStateOf("")};AlertDialog(onDismissRequest={adding=false},title={Text(l.s(R.string.add_element))},text={Field(l.s(R.string.name),name){name=it}},confirmButton={TextButton(enabled=name.isNotBlank(),onClick={add(name);adding=false}){Text(l.s(R.string.save))}},dismissButton={TextButton(onClick={adding=false}){Text(l.s(R.string.cancel))}})}
-}
-@Composable private fun QuickRating(l:Labels,item:Item,busy:Boolean,onRate:(String)->Unit){
-    var expanded by remember{mutableStateOf(false)}
-    Box{
-        AssistChip(onClick={expanded=true},enabled=!busy,label={Text(l.condition(item.condition))},trailingIcon={Icon(Icons.Default.ArrowDropDown,null)})
-        DropdownMenu(expanded,{expanded=false}){
-            Condition.entries.forEach{condition->
-                DropdownMenuItem(text={Text(l.condition(condition.name))},leadingIcon={Box(Modifier.size(12.dp).background(statusColor(condition.name),MaterialTheme.shapes.small))},onClick={expanded=false;onRate(condition.name)})
-            }
-        }
-    }
 }
 @Composable private fun ItemScreen(l:Labels,entry:ItemPhotos,readOnly:Boolean,store:PhotoStore,busy:Boolean,save:(Item)->Unit,onImport:(Uri)->Unit,remove:()->Unit,error:()->Unit,onDirty:(Boolean)->Unit,deletePhoto:(Photo)->Unit,saveMarks:(Photo,List<PhotoMark>)->Unit){
     val original=entry.item
@@ -322,7 +334,6 @@ private fun statusColor(value:String):Color=when(value){Condition.NEW.name,Condi
         }
     }
     LazyColumn(Modifier.testTag("item-screen"),verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(vertical=12.dp)){
-        item{Text(l.element(original),style=MaterialTheme.typography.headlineSmall)}
         if(!readOnly){
             item{Choice(l.s(R.string.condition),Condition.entries.map{it.name},value.condition,l::condition,"select-condition"){value=value.copy(condition=it)}}
             item{Field(l.s(R.string.comment),value.comment,Modifier.testTag("item-comment")){value=value.copy(comment=it)}}
@@ -331,11 +342,16 @@ private fun statusColor(value:String):Color=when(value){Condition.NEW.name,Condi
             item{Field(l.s(R.string.repair_cost),value.repairCost){value=value.copy(repairCost=it)};DateField(l,R.string.repair_due,value.repairDue,Modifier.testTag("repair-due")){value=value.copy(repairDue=it)};Field(l.s(R.string.repair_status),value.repairStatus){value=value.copy(repairStatus=it)}}
             item{Button(enabled=!busy&&value!=original,onClick={save(value)},modifier=Modifier.fillMaxWidth().testTag("save-item")){Text(l.s(R.string.save))}}
         }else item{Text(l.condition(original.condition));listOf(original.comment,original.damageSize,original.repairCost,l.dateOnly(original.repairDue),original.repairStatus).filter{it.isNotBlank()}.forEach{Text(it)}}
-        item{Text(l.s(R.string.photos),style=MaterialTheme.typography.titleLarge)}
+        item{
+            Text(l.s(R.string.photos),style=MaterialTheme.typography.titleLarge)
+            if(!readOnly)Row(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.padding(top=6.dp)){
+                OutlinedButton(enabled=!busy,onClick={try{val f=store.cameraFile();capturePath=f.path;camera.launch(store.cameraUri(f))}catch(_:Exception){if(capturePath.isNotEmpty())File(capturePath).delete();capturePath="";error()}},modifier=Modifier.weight(1f)){Text(l.s(R.string.camera))}
+                OutlinedButton(enabled=!busy,onClick={gallery.launch("image/*")},modifier=Modifier.weight(1f)){Text(l.s(R.string.gallery))}
+            }
+        }
         items(entry.photos,key={it.id}){p->Column{PhotoView(l,store,p);PhotoMetadata(l,store,p)
             if(!readOnly)Row{TextButton(onClick={editingPhoto=p},enabled=!busy){Text(l.s(R.string.mark_edit))};TextButton(onClick={photoToDelete=p},enabled=!busy){Text(l.s(R.string.delete_photo))}}}}
         if(!readOnly){
-            item{Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(enabled=!busy,onClick={try{val f=store.cameraFile();capturePath=f.path;camera.launch(store.cameraUri(f))}catch(_:Exception){if(capturePath.isNotEmpty())File(capturePath).delete();capturePath="";error()}},modifier=Modifier.weight(1f)){Text(l.s(R.string.camera))};OutlinedButton(enabled=!busy,onClick={gallery.launch("image/*")},modifier=Modifier.weight(1f)){Text(l.s(R.string.gallery))}}}
             item{TextButton(onClick={confirm=true},enabled=!busy){Text(l.s(R.string.delete),color=MaterialTheme.colorScheme.error)}}
         }
     }

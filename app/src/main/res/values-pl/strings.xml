@@ -216,4 +216,5 @@
     <string name="reading_date">Data odczytu licznika</string>
     <string name="record_date">Data wpisu</string>
     <string name="clear_date">Wyczyść datę</string>
+    <string name="document_checksum">Suma kontrolna dokumentu</string>
 </resources>

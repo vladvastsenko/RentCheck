@@ -216,4 +216,5 @@
     <string name="reading_date">Dátum odpočtu meradla</string>
     <string name="record_date">Dátum záznamu</string>
     <string name="clear_date">Vymazať dátum</string>
+    <string name="document_checksum">Kontrolný súčet dokumentu</string>
 </resources>

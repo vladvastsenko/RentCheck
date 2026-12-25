@@ -216,4 +216,5 @@
     <string name="reading_date">Data citirii contorului</string>
     <string name="record_date">Data înregistrării</string>
     <string name="clear_date">Șterge data</string>
+    <string name="document_checksum">Suma de control a documentului</string>
 </resources>

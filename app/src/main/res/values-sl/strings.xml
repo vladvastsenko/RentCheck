@@ -216,4 +216,5 @@
     <string name="reading_date">Datum odčitka števca</string>
     <string name="record_date">Datum zapisa</string>
     <string name="clear_date">Počisti datum</string>
+    <string name="document_checksum">Kontrolna vsota dokumenta</string>
 </resources>

@@ -87,7 +87,10 @@ class InspectionNavigationTest {
         tap("room-kind-KITCHEN")
         tap("save-inspection-room")
         waitFor("room-screen")
-        tap("element-FLOOR")
+        // Tapping the status itself must open the full editor, not just a menu.
+        ui.onNodeWithTag("element-status-FLOOR",useUnmergedTree=true).performTouchInput{click(center)}
+        waitFor("item-screen")
+        waitFor("item-comment")
         tap("select-condition")
         tap("select-condition-GOOD")
         ui.onNodeWithTag("item-screen").performScrollToNode(hasTestTag("item-comment"))
@@ -103,5 +106,12 @@ class InspectionNavigationTest {
             }
         }
         assertEquals(RoomKind.KITCHEN.name,runBlocking{dao.roomList(property.id).single().kind})
+        tap("navigate-back")
+        waitFor("room-screen")
+        ui.onNodeWithTag("element-status-FLOOR",useUnmergedTree=true).assertTextEquals("Good")
+        tap("element-FLOOR")
+        waitFor("item-screen")
+        ui.onNodeWithTag("select-condition").assertTextContains("Good")
+
     }
 }

@@ -161,6 +161,8 @@ class ReportFlowTest {
             assertEquals("25",meterDifference(before.records.first(),after.records.first()))
             assertTrue(compare(before,after).any{it.change==Change.NEW_DAMAGE})
             val pdf=ReportPdf.generate(ctx,after,before,PdfOptions("en","fi","A4",4,true),store);output=pdf
+            assertEquals("RentPDF_Example address_"+after.inspection.observedDate+".pdf",pdf.name)
+            assertTrue(ReportFiles.list(File(ctx.filesDir,"reports")).contains(pdf))
             assertTrue(pdf.length()>1000)
             PdfRenderer(ParcelFileDescriptor.open(pdf,ParcelFileDescriptor.MODE_READ_ONLY)).use{assertTrue(it.pageCount>=1)}
             assertEquals("Original",repo.dao.load(start)!!.rooms.first().items.first().item.comment)

@@ -101,10 +101,10 @@ fun languageName(l:Labels,id:String)=when(id){"system"->l.s(R.string.system);""-
 }
 @Composable fun DocumentsScreen(l:Labels){
     val context=LocalContext.current
-    val files=remember{File(context.filesDir,"reports").listFiles()?.filter{it.isFile&&it.extension=="pdf"}?.sortedByDescending{it.lastModified()}.orEmpty()}
+    val files=remember{ReportFiles.list(File(context.filesDir,"reports"))}
     var selected by remember{mutableStateOf<File?>(null)}
     Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-        if(selected==null){if(files.isEmpty())Text(l.s(R.string.no_documents));files.forEach{f->Card(onClick={selected=f},modifier=Modifier.fillMaxWidth()){Text(f.name,Modifier.padding(14.dp))}}}
+        if(selected==null){if(files.isEmpty())Text(l.s(R.string.no_documents));files.forEach{f->Card(onClick={selected=f},modifier=Modifier.fillMaxWidth()){Column(Modifier.padding(14.dp)){Text(f.name);Text(l.date(f.lastModified()),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)}}}}
         else {TextButton(onClick={selected=null}){Text(l.s(R.string.back))};PdfViewer(l,selected!!)}
     }
 }

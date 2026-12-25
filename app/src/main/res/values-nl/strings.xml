@@ -216,4 +216,5 @@
     <string name="reading_date">Opnamedatum meterstand</string>
     <string name="record_date">Registratiedatum</string>
     <string name="clear_date">Datum wissen</string>
+    <string name="document_checksum">Controlesom van het document</string>
 </resources>
