@@ -17,6 +17,12 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 data class PdfOptions(val language:String="system",val second:String="",val paper:String="A4",val photosPerPage:Int=4,val comparison:Boolean=false)
+/** Signed documents are never restricted to a partial rendering. Only optional bilingual
+ * output is subject to the creator's current plan. Previously received PDFs remain readable. */
+fun PdfOptions.forEntitlement(entitlement:Entitlement,propertyId:String,signed:Boolean=false)=copy(
+    second=second.takeIf{entitlement.permits(Feature.BILINGUAL_PDF,propertyId)}.orEmpty(),
+    comparison=comparison&&(signed||entitlement.permits(Feature.EXTENDED_COMPARISON,propertyId))
+)
 data class PdfParty(val role:String,val name:String,val signedAt:String?,val acknowledged:Boolean,val png:File?)
 data class SigningAppendix(val documentId:String,val revision:Int,val hash:String,val parties:List<PdfParty>,val attachments:List<String> = emptyList())
 object ReportPdf {

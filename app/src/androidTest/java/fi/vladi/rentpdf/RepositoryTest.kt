@@ -80,4 +80,31 @@ class RepositoryTest {
             assertEquals(Condition.DAMAGED.name,detail.rooms.first().items.first().item.condition)
         } finally { db.close();ctx.deleteDatabase(name) }
     }
+    @Test fun freePropertyLimitPreservesExistingDraftsAndPersonalAccess()=runBlocking{
+        val db=Room.inMemoryDatabaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext,RentDatabase::class.java).build()
+        try{
+            val repo=Repository(db)
+            val free=Entitlement(Plan.FREE)
+            val first=Property(name="First")
+            val second=Property(name="Second")
+            repo.createProperty(first,free,null)
+            assertTrue(runCatching{repo.createProperty(second,free,first.id)}.exceptionOrNull() is PropertyLimitException)
+            val draft=repo.start(first.id,CheckKind.MOVE_IN,null,entitlement=free,selection=first.id)
+            repo.addInspectionRoom(draft,RoomKind.KITCHEN,"Kitchen")
+            // Archiving frees the active slot, not the existing data.
+            repo.createProperty(second,free,"")
+            assertEquals(2,repo.dao.propertyIds().size)
+            assertTrue(runCatching{repo.start(first.id,CheckKind.PERIODIC,null,entitlement=free,selection=second.id)}.exceptionOrNull() is PropertyLimitException)
+            val other=repo.start(second.id,CheckKind.MOVE_IN,null,entitlement=free,selection=second.id)
+            assertNotNull(repo.dao.load(other))
+            val old=repo.dao.load(draft)!!.rooms.first().items.first().item
+            repo.update(old.copy(condition=Condition.GOOD.name,comment="Old draft remains editable"))
+            repo.finish(draft)
+            assertEquals("Old draft remains editable",repo.dao.load(draft)!!.rooms.first().items.first().item.comment)
+            assertNotNull(repo.dao.load(draft)!!.inspection.completedAt)
+            val personal=Entitlement(Plan.PERSONAL,first.id)
+            assertTrue(runCatching{repo.start(second.id,CheckKind.PERIODIC,null,entitlement=personal)}.exceptionOrNull() is PropertyLimitException)
+            assertNotNull(repo.dao.load(repo.start(first.id,CheckKind.PERIODIC,null,entitlement=personal)))
+        }finally{db.close()}
+    }
 }

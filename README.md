@@ -1,10 +1,16 @@
 # RentPDF — Property Inspection & Handover
 Native Android app by VLADI Mobile Tools & Vision — https://vladi.fi/rentpdf (planned)
 
-## 0.4.3 development prototype
+## 0.4.4 development prototype
 Kotlin, Jetpack Compose, Room, DataStore; Android API 26–36. No server, registration, analytics, ads or internet permission. Debug package `fi.vladi.rentpdf.dev`; public release build deliberately blocked until production requirements are implemented.
 
 Implemented: native PDF export and preview (A4/A3, bilingual labels, comparison photo pairs, local sharing), SHA-256 integrity and available EXIF capture dates, report revisions, handwritten signatures, key/meter/inventory records, multiple properties, configurable room lists, direct start of an inspection even without preconfigured rooms (rooms added in a draft are stored as a property template), inspection snapshots, six inspection types, nine condition statuses, notes and repair metadata, localized calendar date selection for leases, repair deadlines, actual inspection dates and handover records, camera/gallery imports with separately stored originals and optimized previews, pinch zoom and non-destructive photo markup (arrows, ellipses, rectangles, freehand and text), locked completed reports, linked move-out checks with fresh ratings, comparison by stable room/item IDs. All 25 VLADI locales have complete string catalogs for the implemented interface and PDF labels, with independent PDF language selection (Norwegian uses nb). Translations require native-speaker review. Calendar and document import are future modules. Backup UI, Drive, PIN/biometrics, live billing/UMP and full device QA are pending. All core features work offline in free mode; only debug unlocks developer Premium. No real ads or payments.
+
+## 0.4.4 planned monetization and access
+
+Free: one active property at a time (archive without deleting history, reactivate when the slot is free), unlimited checks and photos, offline basic PDFs, on-screen comparisons and signing. Personal (€4.99 one-time) is a grant for one specific property, adding extended comparative and bilingual PDF generation. Premium (€2.99/month or €24.99/year, planned 7-day trial) permits unlimited properties and all extended features. Custom templates, Google Drive and backups are planned. Free signed-file import, signing, sharing and complete final PDF generation are never gated; optional bilingual output follows the plan. Historic PDFs, existing drafts, corrections and evidence are retained on downgrade. The active Free slot is stored separately from app settings, not as a purchase entitlement; legacy installs select one property deterministically. Repository checks restrict new properties and new checks, not completion of existing drafts.
+
+The native plans screen is available from the top bar. All 25 locales include the planned pricing and feature labels. The prototype entitlement provider returns Free for production and Premium for debug via the compile-time BuildConfig flag. No local purchase toggle, Play Billing SDK, real trial, payment, ad SDK or UMP is enabled. Connecting verified purchases, persisting/restoring a Personal grant's property binding and validating offline entitlements are separate pre-release work. Release remains deliberately blocked.
 
 ## 0.4.3 usability and PDF names
 

@@ -8,7 +8,8 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface RentDao {
-    @Query("SELECT * FROM properties ORDER BY name") fun properties(): Flow<List<Property>>
+    @Query("SELECT * FROM properties ORDER BY name,id") fun properties(): Flow<List<Property>>
+    @Query("SELECT id FROM properties ORDER BY name,id") suspend fun propertyIds():List<String>
     @Query("SELECT * FROM properties WHERE id=:id") suspend fun property(id:String):Property?
     @Upsert suspend fun saveProperty(value:Property)
     @Query("SELECT * FROM rooms WHERE propertyId=:id ORDER BY rowid") fun rooms(id:String):Flow<List<RoomSpec>>
@@ -82,7 +83,13 @@ abstract class RentDatabase: RoomDatabase() {
 }
 class Repository(private val db:RentDatabase) {
     val dao=db.dao()
-    suspend fun start(propertyId:String,kind:CheckKind,baselineId:String?,observedDate:String=DateOnly.today().toString()):String = db.withTransaction {
+    suspend fun createProperty(value:Property,entitlement:Entitlement,selection:String?)=db.withTransaction{
+        check(dao.property(value.id)==null)
+        if(!entitlement.canCreateProperty(dao.propertyIds(),selection))throw PropertyLimitException()
+        dao.saveProperty(value)
+    }
+    suspend fun start(propertyId:String,kind:CheckKind,baselineId:String?,observedDate:String=DateOnly.today().toString(),entitlement:Entitlement=PrototypeEntitlements.current(),selection:String?=null):String = db.withTransaction {
+        if(!entitlement.canStart(propertyId,dao.propertyIds(),selection))throw PropertyLimitException()
         require(DateOnly.valid(observedDate))
         val p=requireNotNull(dao.property(propertyId))
         val baseline=baselineId?.let { requireNotNull(dao.load(it)) }

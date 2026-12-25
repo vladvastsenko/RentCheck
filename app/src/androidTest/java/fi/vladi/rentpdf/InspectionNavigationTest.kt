@@ -52,6 +52,10 @@ class InspectionNavigationTest {
         val month=DateOnly.today()
         // The workflow runs on a clean emulator, no seeded properties or rooms.
         assertTrue(runBlocking{dao.properties().first().isEmpty()})
+        tap("open-plans")
+        waitFor("plans-screen")
+        ui.onNodeWithTag("plans-screen").assertIsDisplayed()
+        tap("navigate-back")
         tap("new-check")
         tap("add-property-inline")
         waitFor("property-name")

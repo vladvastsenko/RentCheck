@@ -26,22 +26,24 @@ import java.io.File
 import java.util.Locale
 
 fun languageName(l:Labels,id:String)=when(id){"system"->l.s(R.string.system);""->l.s(R.string.none);else->Locale.forLanguageTag(id).getDisplayLanguage(Locale.forLanguageTag(id)).replaceFirstChar{it.titlecase(Locale.forLanguageTag(id))}}
-@Composable fun PdfScreen(l:Labels,settings:Settings,d:InspectionDetails,repo:Repository,store:PhotoStore){
+@Composable fun PdfScreen(l:Labels,settings:Settings,d:InspectionDetails,repo:Repository,store:PhotoStore,entitlement:Entitlement){
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
-    var options by remember(d.inspection.id){mutableStateOf(PdfOptions(language=settings.pdfLanguage,second=settings.pdfSecondLanguage))}
+    val bilingual=entitlement.permits(Feature.BILINGUAL_PDF,d.inspection.propertyId)
+    val extended=entitlement.permits(Feature.EXTENDED_COMPARISON,d.inspection.propertyId)
+    var options by remember(d.inspection.id,bilingual,extended){mutableStateOf(PdfOptions(language=settings.pdfLanguage,second=settings.pdfSecondLanguage.takeIf{bilingual}.orEmpty()))}
     var file by remember(d.inspection.id){mutableStateOf<File?>(null)}
     var error by remember{mutableStateOf(false)}
     var busy by remember{mutableStateOf(false)}
     Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical=12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
         PdfChoice(l.s(R.string.pdf_language),listOf("system")+supportedLanguages,options.language,{languageName(l,it)}){options=options.copy(language=it)}
-        if(Entitlement().permits(Feature.BILINGUAL_PDF,d.inspection.propertyId))PdfChoice(l.s(R.string.second_language),listOf("")+supportedLanguages,options.second,{languageName(l,it)}){options=options.copy(second=it)}
+        if(bilingual)PdfChoice(l.s(R.string.second_language),listOf("")+supportedLanguages,options.second,{languageName(l,it)}){options=options.copy(second=it)}
         PdfChoice(l.s(R.string.paper),listOf("A4","A3"),options.paper,{it}){options=options.copy(paper=it)}
         PdfChoice(l.s(R.string.photos_per_page),listOf("2","4","6","9","12"),options.photosPerPage.toString(),{it}){options=options.copy(photosPerPage=it.toInt())}
-        if(d.inspection.baselineId!=null&&Entitlement().permits(Feature.EXTENDED_COMPARISON,d.inspection.propertyId))Row{Checkbox(options.comparison,{options=options.copy(comparison=it)});Text(l.s(R.string.comparison),Modifier.padding(top=14.dp))}
+        if(d.inspection.baselineId!=null&&extended)Row{Checkbox(options.comparison,{options=options.copy(comparison=it)});Text(l.s(R.string.comparison),Modifier.padding(top=14.dp))}
         Button(enabled=!busy,onClick={
             busy=true;error=false
-            val selected=options
+            val selected=options.forEntitlement(entitlement,d.inspection.propertyId)
             scope.launch{try{
                 val baseline=if(selected.comparison)d.inspection.baselineId?.let{repo.dao.load(it)}else null
                 file=ReportPdf.generate(context,d,baseline,selected,store)

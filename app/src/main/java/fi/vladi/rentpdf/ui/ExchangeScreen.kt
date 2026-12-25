@@ -33,6 +33,7 @@ import fi.vladi.rentpdf.exchange.*
 import fi.vladi.rentpdf.media.PhotoStore
 import fi.vladi.rentpdf.media.MarkRenderer
 import fi.vladi.rentpdf.pdf.PdfOptions
+import fi.vladi.rentpdf.pdf.forEntitlement
 import fi.vladi.rentpdf.pdf.ReportFiles
 import kotlinx.coroutines.*
 import org.json.JSONObject
@@ -49,7 +50,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
     DocumentStatus.PARTIAL->R.string.exchange_partial;DocumentStatus.SIGNED->R.string.exchange_signed;DocumentStatus.REJECTED->R.string.exchange_rejected
     DocumentStatus.ANNULLED->R.string.exchange_annulled;DocumentStatus.ARCHIVED->R.string.exchange_archived
 })
-@Composable fun ExchangeScreen(l:Labels,repo:Repository,photos:PhotoStore,settings:Settings,sourceId:String?,incomingUri:Uri?=null,consumed:()->Unit={}){
+@Composable fun ExchangeScreen(l:Labels,repo:Repository,photos:PhotoStore,settings:Settings,sourceId:String?,incomingUri:Uri?=null,entitlement:Entitlement=PrototypeEntitlements.current(),consumed:()->Unit={}){
     val ctx=LocalContext.current;val scope=rememberCoroutineScope()
     val store=remember{ExchangeStore(ctx.applicationContext)}
     var listing by remember{mutableStateOf(emptyList<StoredDocument>())}
@@ -228,7 +229,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                         ExchangeChoice(l.s(R.string.pdf_language),listOf("system")+supportedLanguages,options.language,{languageName(l,it)}){options=options.copy(language=it)}
                         Button(enabled=!busy,onClick={runWork{
                             val id=requireNotNull(slot)
-                            val f=withContext(Dispatchers.IO){val result=finalPdf(ctx,s,options);store.save(id,s);result}
+                            val f=withContext(Dispatchers.IO){val result=finalPdf(ctx,s,options.forEntitlement(entitlement,current.inspection.propertyId,signed=true));store.save(id,s);result}
                             pdf=f;stamp++
                         }},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.generate_pdf))}
                     }
