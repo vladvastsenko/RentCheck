@@ -2,4 +2,5 @@
     <cache-path name="camera" path="camera-captures/"/>
     <files-path name="reports" path="reports/"/>
     <cache-path name="exchange-share" path="exchange-out/"/>
+    <files-path name="documents" path="documents/"/>
 </paths>

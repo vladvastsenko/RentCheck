@@ -8,6 +8,15 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface RentDao {
+    @Query("SELECT * FROM calendar_events ORDER BY date,title,id") fun events():Flow<List<CalendarEvent>>
+    @Upsert suspend fun saveEvent(value:CalendarEvent)
+    @Delete suspend fun deleteEvent(value:CalendarEvent)
+    @Query("SELECT * FROM imported_documents ORDER BY addedAt DESC") fun documents():Flow<List<ImportedDocument>>
+    @Insert suspend fun insertDocument(value:ImportedDocument)
+    @Delete suspend fun deleteDocument(value:ImportedDocument)
+    @Query("SELECT items.id, inspections.id AS inspectionId, inspections.propertyId, inspections.propertyName, items.repairDue AS date, items.name AS itemName, items.kind AS itemKind FROM items JOIN inspection_rooms ON items.roomId=inspection_rooms.id JOIN inspections ON inspection_rooms.inspectionId=inspections.id WHERE items.repairDue != ''") fun repairDates():Flow<List<RepairDate>>
+    @Query("SELECT handover.id, inspections.id AS inspectionId, inspections.propertyId, inspections.propertyName, handover.recordDate AS date, handover.label, handover.category FROM handover JOIN inspections ON handover.inspectionId=inspections.id WHERE handover.recordDate != '' AND handover.category='KEY'") fun keyDates():Flow<List<CalendarRecordDate>>
+
     @Query("SELECT * FROM properties ORDER BY name,id") fun properties(): Flow<List<Property>>
     @Query("SELECT id FROM properties ORDER BY name,id") suspend fun propertyIds():List<String>
     @Query("SELECT * FROM properties WHERE id=:id") suspend fun property(id:String):Property?
@@ -45,7 +54,7 @@ interface RentDao {
     @Query("UPDATE inspections SET observedDate=:date WHERE id=:id AND completedAt IS NULL") suspend fun setInspectionDate(id:String,date:String):Int
     @Query("UPDATE inspections SET completedAt=:time WHERE id=:id AND completedAt IS NULL") suspend fun complete(id:String,time:Long):Int
 }
-@Database(entities=[Property::class,RoomSpec::class,Inspection::class,InspectionRoom::class,Item::class,Photo::class,HandoverRecord::class,Signature::class],version=4,exportSchema=true)
+@Database(entities=[Property::class,RoomSpec::class,Inspection::class,InspectionRoom::class,Item::class,Photo::class,HandoverRecord::class,Signature::class,CalendarEvent::class,ImportedDocument::class],version=5,exportSchema=true)
 abstract class RentDatabase: RoomDatabase() {
     abstract fun dao():RentDao
     companion object {
@@ -75,9 +84,18 @@ abstract class RentDatabase: RoomDatabase() {
                 db.execSQL("ALTER TABLE handover ADD COLUMN recordDate TEXT NOT NULL DEFAULT ''")
             }
         }
+        val MIGRATION_4_5=object:Migration(4,5){
+            override fun migrate(db:SupportSQLiteDatabase){
+                db.execSQL("CREATE TABLE IF NOT EXISTS calendar_events (id TEXT NOT NULL PRIMARY KEY, propertyId TEXT, kind TEXT NOT NULL, title TEXT NOT NULL, date TEXT NOT NULL, note TEXT NOT NULL, done INTEGER NOT NULL, FOREIGN KEY(propertyId) REFERENCES properties(id) ON UPDATE NO ACTION ON DELETE SET NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_calendar_events_propertyId ON calendar_events(propertyId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_calendar_events_date ON calendar_events(date)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS imported_documents (id TEXT NOT NULL PRIMARY KEY, propertyId TEXT, name TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL, sha256 TEXT NOT NULL, addedAt INTEGER NOT NULL, FOREIGN KEY(propertyId) REFERENCES properties(id) ON UPDATE NO ACTION ON DELETE SET NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_imported_documents_propertyId ON imported_documents(propertyId)")
+            }
+        }
         @Volatile private var instance:RentDatabase?=null
         fun get(context:Context):RentDatabase = instance ?: synchronized(this){
-            instance ?: Room.databaseBuilder(context.applicationContext,RentDatabase::class.java,"rentcheck.db").addMigrations(MIGRATION_1_2,MIGRATION_2_3,MIGRATION_3_4).build().also{instance=it}
+            instance ?: Room.databaseBuilder(context.applicationContext,RentDatabase::class.java,"rentcheck.db").addMigrations(MIGRATION_1_2,MIGRATION_2_3,MIGRATION_3_4,MIGRATION_4_5).build().also{instance=it}
         }
     }
 }

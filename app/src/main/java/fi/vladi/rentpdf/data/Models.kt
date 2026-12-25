@@ -109,3 +109,14 @@ fun compare(before: InspectionDetails,after: InspectionDetails): List<Comparison
         }
     }
 }
+
+enum class EventKind { INSPECTION, KEYS, REPAIR, MAINTENANCE, CUSTOM }
+@Entity(tableName="calendar_events",foreignKeys=[ForeignKey(entity=Property::class,parentColumns=["id"],childColumns=["propertyId"],onDelete=ForeignKey.SET_NULL)],indices=[Index("propertyId"),Index("date")])
+data class CalendarEvent(@PrimaryKey val id:String=newId(),val propertyId:String?,val kind:String,
+    val title:String,val date:String,val note:String="",val done:Boolean=false)
+@Entity(tableName="imported_documents",foreignKeys=[ForeignKey(entity=Property::class,parentColumns=["id"],childColumns=["propertyId"],onDelete=ForeignKey.SET_NULL)],indices=[Index("propertyId")])
+data class ImportedDocument(@PrimaryKey val id:String=newId(),val propertyId:String?,val name:String,
+    val mime:String,val size:Long,val sha256:String,val addedAt:Long=System.currentTimeMillis())
+
+data class RepairDate(val id:String,val inspectionId:String,val propertyId:String,val propertyName:String,val date:String,val itemName:String,val itemKind:String)
+data class CalendarRecordDate(val id:String,val inspectionId:String,val propertyId:String,val propertyName:String,val date:String,val label:String,val category:String)

@@ -1,0 +1,13 @@
+# RENTBACK1 — version 1 portable encrypted backup
+This independent backup format is distinct from the signed .rentpdf exchange format. It preserves logical data records and file bytes, not SQLite, Room, or Android preferences. All text is UTF-8. Filenames use .rentbackup.
+
+## Encrypted stream
+Header: ASCII `RENTBACK1` (9 bytes), 16 random salt bytes, 8 random nonce-prefix bytes. The AES-256 key is PBKDF2-HMAC-SHA256 with 600,000 iterations, UTF-8 password bytes (no implicit normalization), 16-byte salt, and 32-byte output. Passwords must have 8–1024 UTF-16 code units in Android. Derive the key separately for each file.
+Each record: 4-byte big-endian unsigned plaintext length (0–1,048,576), then AES-GCM ciphertext of that length followed by a 16-byte authentication tag. Nonce is the 8-byte prefix followed by the 4-byte big-endian zero-based record index. AAD is the full header followed by big-endian index and plaintext length. A zero-length authenticated final record is mandatory, followed immediately by EOF. The receiver verifies every tag and the final record before parsing the payload. Maximum plaintext ZIP size: 2 GiB. Never reuse salt/nonce pairs.
+
+## ZIP plaintext
+UTF-8 paths, no directory entries or duplicates.
+- `data.json`: JSON object `{"version":1,"tables":{...}}`. Each table is an array of logical records, with stable UUID/text IDs, camelCase field names, integral JSON numbers for epoch milliseconds/counts/boolean 0 or 1, ISO date-only strings and explicit nulls. See BackupSchema.tables in Android for version-1 field names/order; tables: properties, rooms, inspections, inspection_rooms, items, photos, handover, signatures, calendar_events, imported_documents. Room files are never used.
+- `files/<relative path>`: original file bytes, allowed roots photos, reports, exchange, documents.
+- `manifest.json`: `{"version":1,"dataSha256":"...","dataSize":123,"files":[{"path":"photos/...","size":123,"sha256":"..."}]}`. SHA-256 lowercase hex over exact bytes; paths relative to the file root (without files/). All listed entries must match actual files exactly; photo/document references must resolve. No traversal, extra entries or duplicates. Maximum per entry 512 MiB, JSON 32 MiB, 20,000 media entries, 2 GiB uncompressed total.
+Restore merges by stable record ID and file path; identical existing bytes/records are reused, conflicting values reject the whole operation, no destructive replacement. Preferences, entitlement tokens, secrets, cache files and live sync are excluded. This is a technical integrity mechanism, not proof of identity. The format is documented for future cross-platform implementation; Swift compatibility has not yet been tested.

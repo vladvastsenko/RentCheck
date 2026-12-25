@@ -26,8 +26,14 @@ object ReportFiles {
         check(root.isDirectory || root.mkdirs())
         val folder = File(root, newId())
         check(folder.mkdir())
+        File(folder,"property.id").writeText(inspection.propertyId)
         return File(folder, name(inspection))
     }
+
+    fun propertyId(report:File):String?=runCatching{
+        val meta=File(report.parentFile,"property.id")
+        if(meta.isFile&&meta.length() in 1..128)meta.readText() else null
+    }.getOrNull()
 
     /** Both the new layout and PDFs created by older versions remain visible. */
     fun list(root: File): List<File> = root.walkTopDown().maxDepth(2)
@@ -40,6 +46,7 @@ object ReportFiles {
         val folder = File(root, "received-" + source.nameWithoutExtension)
         check(folder.isDirectory || folder.mkdirs())
         val output = File(folder, name(inspection))
+        if(!File(folder,"property.id").exists())File(folder,"property.id").writeText(inspection.propertyId)
         if (output.isFile && output.length() == source.length()) return output
         val temp = File.createTempFile("report-", ".tmp", folder)
         try {
