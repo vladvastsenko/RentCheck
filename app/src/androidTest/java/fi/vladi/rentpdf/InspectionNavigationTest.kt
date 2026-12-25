@@ -52,6 +52,7 @@ class InspectionNavigationTest {
         val month=DateOnly.today()
         // The workflow runs on a clean emulator, no seeded properties or rooms.
         assertTrue(runBlocking{dao.properties().first().isEmpty()})
+        waitFor("home-screen")
         ui.onNodeWithTag("home-screen").performScrollToNode(hasTestTag("home-compare"))
         tap("home-compare")
         waitFor("compare-picker")
@@ -149,6 +150,7 @@ class InspectionNavigationTest {
         tap("navigate-back") // inspection
         tap("navigate-back") // history
         tap("navigate-back") // home
+        waitFor("home-screen")
         ui.onNodeWithTag("home-screen").performScrollToNode(hasTestTag("home-compare"))
         tap("home-compare")
         waitFor("compare-picker")
