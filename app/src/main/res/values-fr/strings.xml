@@ -272,4 +272,11 @@
     <string name="backup_conflict">Conflit avec les données existantes. Rien n\'a été écrasé.</string>
     <string name="backup_error">Échec de l\'opération. Vérifiez le mot de passe, l\'archive et l\'espace disponible.</string>
     <string name="calendar_custom">Événement personnalisé</string>
+    <string name="comparison_choose">Sélectionnez un bien et deux inspections à comparer.</string>
+    <string name="comparison_need_two">Au moins deux inspections du même bien sont nécessaires. Créez une nouvelle inspection ou sélectionnez un autre bien.</string>
+    <string name="comparison_swap">Inverser avant et après</string>
+    <string name="comparison_draft_note">Une ou les deux inspections sont des brouillons. Les résultats peuvent changer.</string>
+    <string name="comparison_matching_note">La correspondance repose sur les identifiants enregistrés ou des types et noms concordants sans ambiguïté (numéros de compteurs). Les éléments sans correspondance sont affichés séparément.</string>
+    <string name="comparison_all">Tous les éléments</string>
+    <string name="comparison_empty">Aucun élément ni donnée de remise n’a encore été saisi dans ces inspections.</string>
 </resources>

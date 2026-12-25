@@ -272,4 +272,11 @@
     <string name="backup_conflict">Conflict met bestaande gegevens. Niets is overschreven.</string>
     <string name="backup_error">Bewerking mislukt. Controleer wachtwoord, archief en opslagruimte.</string>
     <string name="calendar_custom">Eigen gebeurtenis</string>
+    <string name="comparison_choose">Kies een pand en twee inspecties om te vergelijken.</string>
+    <string name="comparison_need_two">Er zijn minstens twee inspecties van hetzelfde pand nodig. Maak een nieuwe inspectie of kies een ander pand.</string>
+    <string name="comparison_swap">Voor en na omwisselen</string>
+    <string name="comparison_draft_note">Een of beide inspecties zijn concepten. Resultaten kunnen veranderen.</string>
+    <string name="comparison_matching_note">Koppeling gebeurt op basis van opgeslagen ID’s of eenduidig overeenkomende typen en namen (meternummers). Niet-gekoppelde vermeldingen worden afzonderlijk getoond.</string>
+    <string name="comparison_all">Alle onderdelen</string>
+    <string name="comparison_empty">In deze inspecties zijn nog geen onderdelen of overdrachtsgegevens ingevoerd.</string>
 </resources>

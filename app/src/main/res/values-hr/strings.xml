@@ -272,4 +272,11 @@
     <string name="backup_conflict">Sukob s postojećim podacima. Ništa nije prepisano.</string>
     <string name="backup_error">Radnja nije uspjela. Provjerite lozinku, arhivu i slobodan prostor.</string>
     <string name="calendar_custom">Vlastiti događaj</string>
+    <string name="comparison_choose">Odaberite nekretninu i dva pregleda za usporedbu.</string>
+    <string name="comparison_need_two">Potrebna su najmanje dva pregleda iste nekretnine. Izradite novi pregled ili odaberite drugu nekretninu.</string>
+    <string name="comparison_swap">Zamijeni prije i poslije</string>
+    <string name="comparison_draft_note">Jedan ili oba pregleda su nacrti. Rezultati se mogu promijeniti.</string>
+    <string name="comparison_matching_note">Uparivanje se temelji na spremljenim identifikatorima ili jednoznačno podudarnim vrstama i nazivima (brojevima brojila). Neuparene stavke prikazuju se zasebno.</string>
+    <string name="comparison_all">Svi elementi</string>
+    <string name="comparison_empty">U ove preglede još nisu uneseni elementi ni podaci o primopredaji.</string>
 </resources>

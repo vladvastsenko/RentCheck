@@ -272,4 +272,11 @@
     <string name="backup_conflict">Konflikt s existujícími daty. Nic nebylo přepsáno.</string>
     <string name="backup_error">Operace selhala. Zkontrolujte heslo, archiv a volné místo.</string>
     <string name="calendar_custom">Vlastní událost</string>
+    <string name="comparison_choose">Vyberte nemovitost a dvě kontroly k porovnání.</string>
+    <string name="comparison_need_two">Jsou nutné nejméně dvě kontroly stejné nemovitosti. Vytvořte další kontrolu nebo vyberte jinou nemovitost.</string>
+    <string name="comparison_swap">Prohodit před a po</string>
+    <string name="comparison_draft_note">Jedna nebo obě kontroly jsou koncepty. Výsledky se mohou změnit.</string>
+    <string name="comparison_matching_note">Párování vychází z uložených identifikátorů nebo jednoznačně shodných typů a názvů (čísel měřidel). Nespárované položky se zobrazují samostatně.</string>
+    <string name="comparison_all">Všechny prvky</string>
+    <string name="comparison_empty">V těchto kontrolách zatím nejsou žádné prvky ani záznamy o předání.</string>
 </resources>

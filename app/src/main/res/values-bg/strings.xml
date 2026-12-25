@@ -272,4 +272,11 @@
     <string name="backup_conflict">Конфликт със съществуващи данни. Нищо не е презаписано.</string>
     <string name="backup_error">Операцията е неуспешна. Проверете паролата, архива и свободното място.</string>
     <string name="calendar_custom">Потребителско събитие</string>
+    <string name="comparison_choose">Изберете имот и две проверки за сравнение.</string>
+    <string name="comparison_need_two">Необходими са поне две проверки на един и същ имот. Създайте нова проверка или изберете друг имот.</string>
+    <string name="comparison_swap">Разменете преди и след</string>
+    <string name="comparison_draft_note">Едната или и двете проверки са чернови. Резултатите могат да се променят.</string>
+    <string name="comparison_matching_note">Съпоставянето използва запазени идентификатори или еднозначно съвпадащи типове и имена (номера на измервателни уреди). Несъпоставените позиции се показват отделно.</string>
+    <string name="comparison_all">Всички елементи</string>
+    <string name="comparison_empty">В тези проверки все още няма въведени елементи или записи за предаване.</string>
 </resources>

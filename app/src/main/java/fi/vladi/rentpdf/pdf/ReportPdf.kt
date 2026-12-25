@@ -28,7 +28,9 @@ data class SigningAppendix(val documentId:String,val revision:Int,val hash:Strin
 object ReportPdf {
     suspend fun generate(context:Context, after:InspectionDetails,before:InspectionDetails?,options:PdfOptions,store:PhotoStore):File=generate(context,after,before,options,{p->store.file(p.displayFile)},null)
     suspend fun generate(context:Context,after:InspectionDetails,before:InspectionDetails?,options:PdfOptions,photoFile:(Photo)->File,appendix:SigningAppendix?):File=withContext(Dispatchers.IO){
-        require(!options.comparison || (before!=null && after.inspection.baselineId==before.inspection.id))
+        require(!options.comparison || (before!=null && before.inspection.id!=after.inspection.id && before.inspection.propertyId==after.inspection.propertyId))
+        // Signed portable content must only use its frozen baseline, never a manually selected one.
+        require(appendix==null || !options.comparison || after.inspection.baselineId==before?.inspection?.id)
         require(options.photosPerPage in listOf(2,4,6,9,12))
         val a=Labels(localizedContext(context,options.language))
         val b=options.second.takeIf{it.isNotBlank()&&it!=options.language}?.let{Labels(localizedContext(context,it))}
@@ -52,8 +54,11 @@ object ReportPdf {
             writer.paragraph(label(R.string.neutral_note),10f)
             if(options.comparison){
                 val old=requireNotNull(before)
-                writer.paragraph(label(R.string.before)+": "+a.date(old.inspection.createdAt)+" · "+old.inspection.id)
-                if(old.inspection.observedDate.isNotBlank())writer.paragraph(label(R.string.inspection_date)+": "+both{it.dateOnly(old.inspection.observedDate)})
+                writer.paragraph(label(R.string.before)+": "+both{it.kind(old.inspection.kind)}+" · "+both{it.dateOnly(old.inspection.observedDate.ifBlank{DateOnly.fromTimestamp(old.inspection.createdAt)})}+" · "+label(R.string.revision_number,old.inspection.revision)+" · "+label(if(old.inspection.completedAt==null)R.string.draft else R.string.completed))
+                writer.paragraph("ID: "+old.inspection.id,9f)
+                writer.paragraph(label(R.string.after)+": "+both{it.kind(inspection.kind)}+" · "+both{it.dateOnly(inspection.observedDate.ifBlank{DateOnly.fromTimestamp(inspection.createdAt)})}+" · "+label(R.string.revision_number,inspection.revision)+" · "+label(if(inspection.completedAt==null)R.string.draft else R.string.completed))
+                if(old.inspection.completedAt==null||inspection.completedAt==null)writer.paragraph(label(R.string.comparison_draft_note),10f)
+                writer.paragraph(label(R.string.comparison_matching_note),9f)
                 compare(old,after).forEach{r->
                     writer.heading(both{it.room(r.room.kind,r.room.name)}+" · "+both{it.element((r.after?:r.before)!!.item)},13f)
                     writer.paragraph(both{it.change(r.change)},12f)

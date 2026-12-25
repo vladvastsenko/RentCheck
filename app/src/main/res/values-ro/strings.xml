@@ -272,4 +272,11 @@
     <string name="backup_conflict">Conflict cu datele existente. Nimic nu a fost suprascris.</string>
     <string name="backup_error">Operația a eșuat. Verifică parola, arhiva și spațiul disponibil.</string>
     <string name="calendar_custom">Eveniment personalizat</string>
+    <string name="comparison_choose">Selectați un imobil și două inspecții pentru comparație.</string>
+    <string name="comparison_need_two">Sunt necesare cel puțin două inspecții ale aceluiași imobil. Creați o altă inspecție sau selectați alt imobil.</string>
+    <string name="comparison_swap">Inversați înainte și după</string>
+    <string name="comparison_draft_note">Una sau ambele inspecții sunt schițe. Rezultatele se pot modifica.</string>
+    <string name="comparison_matching_note">Potrivirea folosește identificatori salvați sau tipuri și denumiri care coincid fără ambiguitate (numerele contoarelor). Pozițiile fără corespondent sunt afișate separat.</string>
+    <string name="comparison_all">Toate elementele</string>
+    <string name="comparison_empty">În aceste inspecții nu au fost introduse încă elemente sau date de predare.</string>
 </resources>

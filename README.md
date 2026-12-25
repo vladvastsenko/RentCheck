@@ -1,10 +1,14 @@
 # RentPDF — Property Inspection & Handover
 Native Android app by VLADI Mobile Tools & Vision — https://vladi.fi/rentpdf (planned)
 
-## 0.4.5 development prototype
+## 0.4.6 development prototype
 Kotlin, Jetpack Compose, Room, DataStore; Android API 26–36. No server, registration, analytics, ads or internet permission. Debug package `fi.vladi.rentpdf.dev`; public release build deliberately blocked until production requirements are implemented.
 
 Implemented: native PDF export and preview (A4/A3, bilingual labels, comparison photo pairs, local sharing), SHA-256 integrity and available EXIF capture dates, report revisions, handwritten signatures, key/meter/inventory records, multiple properties, configurable room lists, direct start of an inspection even without preconfigured rooms (rooms added in a draft are stored as a property template), inspection snapshots, six inspection types, nine condition statuses, notes and repair metadata, localized calendar date selection for leases, repair deadlines, actual inspection dates and handover records, camera/gallery imports with separately stored originals and optimized previews, pinch zoom and non-destructive photo markup (arrows, ellipses, rectangles, freehand and text), locked completed reports, linked move-out checks with fresh ratings, comparison by stable room/item IDs. All 25 VLADI locales have complete string catalogs for the implemented interface and PDF labels, with independent PDF language selection (Norwegian uses nb). Translations require native-speaker review. Calendar, document import and encrypted local backups are implemented. Drive, PIN/biometrics, live billing/UMP and full physical-device QA are pending. All core features work offline in free mode; only debug unlocks developer Premium. No real ads or payments.
+
+## 0.4.6 Condition comparison
+
+The home comparison screen now allows choosing any two distinct inspections of the same property, including independent checks and clearly labelled drafts. It guides users when fewer than two inspections exist, defaults to a linked move-in or the closest earlier observation, and allows reversing the direction. Each inspection remains unchanged. On-screen results are free, with status counts, filtering, comparison of notes and repair data, side-by-side photos and key/meter/inventory records. Matching prefers preserved identities, then exact unique type/name keys (meter number for independent meters); ambiguous duplicates remain separate. Advanced comparative PDF output uses the explicitly selected pair, with both dates, revisions, draft status and the matching explanation. Signed portable documents still use only their frozen baseline. No database migration or destructive update is required.
 
 ## 0.4.5 Calendar, documents and local backup
 

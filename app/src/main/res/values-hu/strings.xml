@@ -272,4 +272,11 @@
     <string name="backup_conflict">Ütközés a meglévő adatokkal. Semmi sem lett felülírva.</string>
     <string name="backup_error">A művelet sikertelen. Ellenőrizze a jelszót, az archívumot és a tárhelyet.</string>
     <string name="calendar_custom">Saját esemény</string>
+    <string name="comparison_choose">Válasszon egy ingatlant és két összehasonlítandó ellenőrzést.</string>
+    <string name="comparison_need_two">Legalább két, ugyanazon ingatlanhoz tartozó ellenőrzés szükséges. Hozzon létre új ellenőrzést vagy válasszon másik ingatlant.</string>
+    <string name="comparison_swap">Előtte és utána felcserélése</string>
+    <string name="comparison_draft_note">Az egyik vagy mindkét ellenőrzés piszkozat. Az eredmények változhatnak.</string>
+    <string name="comparison_matching_note">A párosítás mentett azonosítókon vagy egyértelműen egyező típusokon és neveken (mérőóraszámokon) alapul. A pár nélküli tételek külön jelennek meg.</string>
+    <string name="comparison_all">Minden elem</string>
+    <string name="comparison_empty">Ezekben az ellenőrzésekben még nincsenek elemek vagy átadási adatok.</string>
 </resources>

@@ -52,6 +52,11 @@ class InspectionNavigationTest {
         val month=DateOnly.today()
         // The workflow runs on a clean emulator, no seeded properties or rooms.
         assertTrue(runBlocking{dao.properties().first().isEmpty()})
+        ui.onNodeWithTag("home-screen").performScrollToNode(hasTestTag("home-compare"))
+        tap("home-compare")
+        waitFor("compare-picker")
+        ui.onNodeWithTag("compare-picker").assertIsDisplayed()
+        tap("navigate-back")
         tap("open-plans")
         waitFor("plans-screen")
         ui.onNodeWithTag("plans-screen").assertIsDisplayed()
@@ -131,6 +136,49 @@ class InspectionNavigationTest {
         tap("element-FLOOR")
         waitFor("item-screen")
         ui.onNodeWithTag("select-condition").assertTextContains("Good")
+        val before=runBlocking{dao.inspections().first().single{it.propertyId==property.id&&it.kind==CheckKind.CUSTOM.name}}
+        val after=runBlocking{
+            val repo=Repository(RentDatabase.get(ctx))
+            val id=repo.start(property.id,CheckKind.PERIODIC,null,month.withDayOfMonth(25).toString())
+            val item=dao.load(id)!!.rooms.single().items.first{it.item.kind==ElementKind.FLOOR.name}.item
+            repo.update(item.copy(condition=Condition.DAMAGED.name,comment="Independent observation"))
+            dao.inspection(id)!!
+        }
+        assertNull(after.baselineId)
+        tap("navigate-back") // room
+        tap("navigate-back") // inspection
+        tap("navigate-back") // history
+        tap("navigate-back") // home
+        ui.onNodeWithTag("home-screen").performScrollToNode(hasTestTag("home-compare"))
+        tap("home-compare")
+        waitFor("compare-picker")
+        ui.onNodeWithTag("compare-before").performScrollTo()
+        tap("compare-before")
+        waitFor("compare-before-"+before.id)
+        ui.onNodeWithTag("compare-before-"+before.id).performScrollTo()
+        tap("compare-before-"+before.id)
+        ui.onNodeWithTag("compare-after").performScrollTo()
+        tap("compare-after")
+        waitFor("compare-after-"+after.id)
+        ui.onNodeWithTag("compare-after-"+after.id).performScrollTo()
+        tap("compare-after-"+after.id)
+        ui.onNodeWithTag("compare-show").performScrollTo()
+        tap("compare-show")
+        waitFor("compare-results")
+        ui.onNodeWithTag("compare-results").performScrollToNode(hasTestTag("compare-row-FLOOR"))
+        ui.onNodeWithTag("compare-row-FLOOR").assertIsDisplayed()
+        ui.onNode(hasText("Newly recorded damage") and hasAnyAncestor(hasTestTag("compare-row-FLOOR"))).assertExists()
+        ui.onNode(hasText("Independent observation") and hasAnyAncestor(hasTestTag("compare-row-FLOOR"))).assertExists()
+        assertNull(runBlocking{dao.inspection(after.id)!!.baselineId})
+        tap("navigate-back")
+        ui.onNodeWithTag("compare-swap").performScrollTo()
+        tap("compare-swap")
+        ui.onNodeWithTag("compare-show").performScrollTo()
+        tap("compare-show")
+        waitFor("compare-results")
+        ui.onNodeWithTag("compare-results").performScrollToNode(hasTestTag("compare-row-FLOOR"))
+        ui.onNode(hasText("No damage recorded after") and hasAnyAncestor(hasTestTag("compare-row-FLOOR"))).assertExists()
+
 
     }
 }

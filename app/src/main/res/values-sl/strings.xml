@@ -272,4 +272,11 @@
     <string name="backup_conflict">Spor z obstoječimi podatki. Nič ni bilo prepisano.</string>
     <string name="backup_error">Operacija ni uspela. Preverite geslo, arhiv in prostor.</string>
     <string name="calendar_custom">Lasten dogodek</string>
+    <string name="comparison_choose">Izberite nepremičnino in dva pregleda za primerjavo.</string>
+    <string name="comparison_need_two">Potrebna sta vsaj dva pregleda iste nepremičnine. Ustvarite nov pregled ali izberite drugo nepremičnino.</string>
+    <string name="comparison_swap">Zamenjaj prej in potem</string>
+    <string name="comparison_draft_note">En ali oba pregleda sta osnutka. Rezultati se lahko spremenijo.</string>
+    <string name="comparison_matching_note">Ujemanje temelji na shranjenih identifikatorjih ali nedvoumno ujemajočih se vrstah in imenih (številkah števcev). Neujemajoči se vnosi so prikazani ločeno.</string>
+    <string name="comparison_all">Vsi elementi</string>
+    <string name="comparison_empty">V teh pregledih še ni vnesenih elementov ali podatkov o predaji.</string>
 </resources>

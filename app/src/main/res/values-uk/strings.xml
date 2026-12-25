@@ -272,4 +272,11 @@
     <string name="backup_conflict">Конфлікт із наявними даними. Нічого не перезаписано.</string>
     <string name="backup_error">Операція не вдалася. Перевірте пароль, архів і вільне місце.</string>
     <string name="calendar_custom">Власна подія</string>
+    <string name="comparison_choose">Виберіть об’єкт і дві перевірки для порівняння.</string>
+    <string name="comparison_need_two">Потрібні щонайменше дві перевірки одного об’єкта. Створіть ще одну перевірку або виберіть інший об’єкт.</string>
+    <string name="comparison_swap">Поміняти місцями до і після</string>
+    <string name="comparison_draft_note">Одна або обидві перевірки є чернетками. Результати можуть змінитися.</string>
+    <string name="comparison_matching_note">Зіставлення виконується за збереженими ідентифікаторами або однозначними збігами типів і назв (номерів лічильників). Незіставлені позиції показано окремо.</string>
+    <string name="comparison_all">Усі елементи</string>
+    <string name="comparison_empty">У цих перевірках ще немає елементів або записів про передачу майна.</string>
 </resources>

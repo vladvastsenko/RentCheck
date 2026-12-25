@@ -272,4 +272,11 @@
     <string name="backup_conflict">Konflikt s existujúcimi údajmi. Nič nebolo prepísané.</string>
     <string name="backup_error">Operácia zlyhala. Skontrolujte heslo, archív a voľné miesto.</string>
     <string name="calendar_custom">Vlastná udalosť</string>
+    <string name="comparison_choose">Vyberte nehnuteľnosť a dve kontroly na porovnanie.</string>
+    <string name="comparison_need_two">Vyžadujú sa najmenej dve kontroly tej istej nehnuteľnosti. Vytvorte ďalšiu kontrolu alebo vyberte inú nehnuteľnosť.</string>
+    <string name="comparison_swap">Vymeniť pred a po</string>
+    <string name="comparison_draft_note">Jedna alebo obe kontroly sú koncepty. Výsledky sa môžu zmeniť.</string>
+    <string name="comparison_matching_note">Párovanie využíva uložené identifikátory alebo jednoznačne zhodné typy a názvy (čísla meračov). Nespárované položky sa zobrazujú samostatne.</string>
+    <string name="comparison_all">Všetky prvky</string>
+    <string name="comparison_empty">V týchto kontrolách zatiaľ nie sú žiadne prvky ani záznamy o odovzdaní.</string>
 </resources>

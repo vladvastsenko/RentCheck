@@ -272,4 +272,11 @@
     <string name="backup_conflict">Konflikt z istniejącymi danymi. Nic nie nadpisano.</string>
     <string name="backup_error">Operacja nie powiodła się. Sprawdź hasło, archiwum i wolne miejsce.</string>
     <string name="calendar_custom">Własne wydarzenie</string>
+    <string name="comparison_choose">Wybierz nieruchomość i dwie kontrole do porównania.</string>
+    <string name="comparison_need_two">Wymagane są co najmniej dwie kontrole tej samej nieruchomości. Utwórz nową kontrolę lub wybierz inną nieruchomość.</string>
+    <string name="comparison_swap">Zamień przed i po</string>
+    <string name="comparison_draft_note">Jedna lub obie kontrole są wersjami roboczymi. Wyniki mogą się zmienić.</string>
+    <string name="comparison_matching_note">Dopasowanie opiera się na zapisanych identyfikatorach lub jednoznacznie zgodnych typach i nazwach (numerach liczników). Niedopasowane pozycje są wyświetlane osobno.</string>
+    <string name="comparison_all">Wszystkie elementy</string>
+    <string name="comparison_empty">W tych kontrolach nie wprowadzono jeszcze elementów ani danych przekazania.</string>
 </resources>

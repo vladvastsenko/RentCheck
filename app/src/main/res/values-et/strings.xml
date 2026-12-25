@@ -272,4 +272,11 @@
     <string name="backup_conflict">Konflikt olemasolevate andmetega. Midagi ei kirjutatud üle.</string>
     <string name="backup_error">Toiming ebaõnnestus. Kontrolli parooli, arhiivi ja vaba ruumi.</string>
     <string name="calendar_custom">Kohandatud sündmus</string>
+    <string name="comparison_choose">Vali võrdlemiseks objekt ja kaks ülevaatust.</string>
+    <string name="comparison_need_two">Võrdluseks on vaja vähemalt kahte sama objekti ülevaatust. Loo uus ülevaatus või vali teine objekt.</string>
+    <string name="comparison_swap">Vaheta enne ja pärast omavahel</string>
+    <string name="comparison_draft_note">Üks või mõlemad ülevaatused on mustandid. Tulemused võivad muutuda.</string>
+    <string name="comparison_matching_note">Vastavus leitakse salvestatud tunnuste või üheselt kattuvate tüüpide ja nimede (arvesti numbrite) alusel. Vasteta kirjed kuvatakse eraldi.</string>
+    <string name="comparison_all">Kõik elemendid</string>
+    <string name="comparison_empty">Nendesse ülevaatustesse pole veel elemente ega üleandmisandmeid lisatud.</string>
 </resources>

@@ -272,4 +272,11 @@
     <string name="backup_conflict">Konflikt med eksisterende data. Ingenting ble overskrevet.</string>
     <string name="backup_error">Operasjonen mislyktes. Sjekk passord, arkiv og lagringsplass.</string>
     <string name="calendar_custom">Egen hendelse</string>
+    <string name="comparison_choose">Velg en eiendom og to kontroller du vil sammenligne.</string>
+    <string name="comparison_need_two">Minst to kontroller av samme eiendom kreves. Opprett en ny kontroll eller velg en annen eiendom.</string>
+    <string name="comparison_swap">Bytt om før og etter</string>
+    <string name="comparison_draft_note">Én eller begge kontrollene er utkast. Resultatene kan endres.</string>
+    <string name="comparison_matching_note">Sammenligningen bruker lagrede identifikatorer eller entydig samsvarende typer og navn (målernumre). Poster uten samsvar vises separat.</string>
+    <string name="comparison_all">Alle elementer</string>
+    <string name="comparison_empty">Ingen elementer eller overleveringsopplysninger er lagt inn i disse kontrollene.</string>
 </resources>

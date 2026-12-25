@@ -272,4 +272,11 @@
     <string name="backup_conflict">Conflitto con i dati esistenti. Nulla è stato sovrascritto.</string>
     <string name="backup_error">Operazione non riuscita. Controlla password, archivio e spazio disponibile.</string>
     <string name="calendar_custom">Evento personalizzato</string>
+    <string name="comparison_choose">Seleziona un immobile e due ispezioni da confrontare.</string>
+    <string name="comparison_need_two">Sono necessarie almeno due ispezioni dello stesso immobile. Crea una nuova ispezione o seleziona un altro immobile.</string>
+    <string name="comparison_swap">Inverti prima e dopo</string>
+    <string name="comparison_draft_note">Una o entrambe le ispezioni sono bozze. I risultati possono cambiare.</string>
+    <string name="comparison_matching_note">Il confronto usa identificativi salvati o tipi e nomi corrispondenti in modo univoco (numeri dei contatori). Le voci senza corrispondenza sono mostrate separatamente.</string>
+    <string name="comparison_all">Tutti gli elementi</string>
+    <string name="comparison_empty">In queste ispezioni non sono stati inseriti elementi o dati di consegna.</string>
 </resources>

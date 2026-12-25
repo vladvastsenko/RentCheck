@@ -272,4 +272,11 @@
     <string name="backup_conflict">Conflicting existing data. Nothing was overwritten.</string>
     <string name="backup_error">Operation failed. Check password, archive and available storage.</string>
     <string name="calendar_custom">Custom event</string>
+    <string name="comparison_choose">Select a property and two inspections to compare.</string>
+    <string name="comparison_need_two">At least two inspections of this property are required. Create another inspection or select a different property.</string>
+    <string name="comparison_swap">Swap before and after</string>
+    <string name="comparison_draft_note">One or both inspections are drafts. Results may change.</string>
+    <string name="comparison_matching_note">Matching uses saved identities or unique matching types and names (meter numbers for meters). Unmatched entries are shown separately.</string>
+    <string name="comparison_all">All elements</string>
+    <string name="comparison_empty">No elements or handover records have been entered in these inspections.</string>
 </resources>

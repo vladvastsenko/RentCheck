@@ -272,4 +272,11 @@
     <string name="backup_conflict">Konflikt med eksisterende data. Intet blev overskrevet.</string>
     <string name="backup_error">Handlingen mislykkedes. Kontrollér adgangskode, arkiv og lagerplads.</string>
     <string name="calendar_custom">Egen begivenhed</string>
+    <string name="comparison_choose">Vælg en ejendom og to inspektioner til sammenligning.</string>
+    <string name="comparison_need_two">Der kræves mindst to inspektioner af samme ejendom. Opret en ny inspektion eller vælg en anden ejendom.</string>
+    <string name="comparison_swap">Byt om på før og efter</string>
+    <string name="comparison_draft_note">En eller begge inspektioner er kladder. Resultaterne kan ændre sig.</string>
+    <string name="comparison_matching_note">Sammenligningen bruger gemte identifikatorer eller entydigt matchende typer og navne (målernumre). Poster uden match vises separat.</string>
+    <string name="comparison_all">Alle elementer</string>
+    <string name="comparison_empty">Der er endnu ingen elementer eller overdragelsesoplysninger i disse inspektioner.</string>
 </resources>

@@ -124,8 +124,8 @@ fun HandoverScreen(l:Labels,d:InspectionDetails,busy:Boolean,save:(HandoverRecor
             val entry=pair.after?:pair.before?:return@forEach
             Text(l.recordKind(entry.category)+" · "+entry.label,style=MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                Column(Modifier.weight(1f)){Text(l.s(R.string.before));pair.before?.let{l.recordLines(it).forEach{(k,v)->Text("$k: $v")}}}
-                Column(Modifier.weight(1f)){Text(l.s(R.string.after));pair.after?.let{l.recordLines(it).forEach{(k,v)->Text("$k: $v")}}}
+                Column(Modifier.weight(1f)){Text(l.s(R.string.before));pair.before?.let{l.recordLines(it).forEach{(k,v)->Text("$k: $v")}}?:Text("—")}
+                Column(Modifier.weight(1f)){Text(l.s(R.string.after));pair.after?.let{l.recordLines(it).forEach{(k,v)->Text("$k: $v")}}?:Text("—")}
             }
             meterDifference(pair.before,pair.after)?.let{Text(l.s(R.string.reading_difference)+": "+it+" "+entry.unit)}
             HorizontalDivider()

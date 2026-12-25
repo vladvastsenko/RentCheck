@@ -272,4 +272,11 @@
     <string name="backup_conflict">Konflikts ar esošajiem datiem. Nekas nav pārrakstīts.</string>
     <string name="backup_error">Darbība neizdevās. Pārbaudiet paroli, arhīvu un brīvo vietu.</string>
     <string name="calendar_custom">Pielāgots notikums</string>
+    <string name="comparison_choose">Izvēlieties īpašumu un divas pārbaudes salīdzināšanai.</string>
+    <string name="comparison_need_two">Nepieciešamas vismaz divas viena īpašuma pārbaudes. Izveidojiet jaunu pārbaudi vai izvēlieties citu īpašumu.</string>
+    <string name="comparison_swap">Samainīt pirms un pēc</string>
+    <string name="comparison_draft_note">Viena vai abas pārbaudes ir melnraksti. Rezultāti var mainīties.</string>
+    <string name="comparison_matching_note">Atbilstību nosaka pēc saglabātajiem identifikatoriem vai viennozīmīgi atbilstošiem tipiem un nosaukumiem (skaitītāju numuriem). Neatbilstošie ieraksti tiek rādīti atsevišķi.</string>
+    <string name="comparison_all">Visi elementi</string>
+    <string name="comparison_empty">Šajās pārbaudēs vēl nav ievadīti elementi vai nodošanas ieraksti.</string>
 </resources>

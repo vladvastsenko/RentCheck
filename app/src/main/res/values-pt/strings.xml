@@ -272,4 +272,11 @@
     <string name="backup_conflict">Conflito com dados existentes. Nada foi substituído.</string>
     <string name="backup_error">Falha na operação. Verifique a palavra-passe, o arquivo e o espaço disponível.</string>
     <string name="calendar_custom">Evento personalizado</string>
+    <string name="comparison_choose">Selecione um imóvel e duas inspeções para comparar.</string>
+    <string name="comparison_need_two">São necessárias pelo menos duas inspeções do mesmo imóvel. Crie outra inspeção ou selecione outro imóvel.</string>
+    <string name="comparison_swap">Trocar antes e depois</string>
+    <string name="comparison_draft_note">Uma ou ambas as inspeções são rascunhos. Os resultados podem mudar.</string>
+    <string name="comparison_matching_note">A correspondência usa identificadores guardados ou tipos e nomes coincidentes de forma inequívoca (números de contadores). Os itens sem correspondência são apresentados separadamente.</string>
+    <string name="comparison_all">Todos os elementos</string>
+    <string name="comparison_empty">Ainda não foram introduzidos elementos nem registos de entrega nestas inspeções.</string>
 </resources>

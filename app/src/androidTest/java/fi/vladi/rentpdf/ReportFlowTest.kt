@@ -168,4 +168,32 @@ class ReportFlowTest {
             assertEquals("Original",repo.dao.load(start)!!.rooms.first().items.first().item.comment)
         }finally{output?.delete();photo?.let(store::discard);source.delete();db.close()}
     }
+    @Test fun independentComparisonPdfDoesNotAttachBaselineOrChangeData()=runBlocking{
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        val db=Room.inMemoryDatabaseBuilder(ctx,RentDatabase::class.java).build()
+        val repo=Repository(db);val store=PhotoStore(ctx)
+        var file:File?=null
+        try{
+            val p=Property(name="Independent apartment",address="Comparison address")
+            repo.dao.saveProperty(p)
+            repo.dao.saveRoom(RoomSpec(propertyId=p.id,kind=RoomKind.KITCHEN.name))
+            val first=repo.start(p.id,CheckKind.MOVE_IN,null,"2025-01-01")
+            val second=repo.start(p.id,CheckKind.PERIODIC,null,"2026-01-01")
+            val a=repo.dao.load(first)!!.rooms.first().items.first().item
+            val b=repo.dao.load(second)!!.rooms.first().items.first().item
+            repo.update(a.copy(condition="GOOD"));repo.update(b.copy(condition="DAMAGED"))
+            val before=repo.dao.load(first)!!;val after=repo.dao.load(second)!!
+            assertNull(after.inspection.baselineId)
+            assertTrue(compare(before,after).any{it.change==Change.NEW_DAMAGE})
+            val pdf=ReportPdf.generate(ctx,after,before,PdfOptions("ru","en","A4",4,true),store)
+            file=pdf
+            assertEquals("RentPDF_Comparison address_2026-01-01.pdf",pdf.name)
+            PdfRenderer(ParcelFileDescriptor.open(pdf,ParcelFileDescriptor.MODE_READ_ONLY)).use{assertTrue(it.pageCount>=1)}
+            assertNull(repo.dao.inspection(second)!!.baselineId)
+            assertEquals("GOOD",repo.dao.load(first)!!.rooms.first().items.first().item.condition)
+            // Signed output must still reject an arbitrary, non-frozen baseline.
+            assertTrue(runCatching{ReportPdf.generate(ctx,after,before,PdfOptions(comparison=true),{store.file(it.displayFile)},SigningAppendix("signed",1,"hash",emptyList()))}.isFailure)
+        }finally{file?.parentFile?.deleteRecursively();db.close()}
+    }
+
 }

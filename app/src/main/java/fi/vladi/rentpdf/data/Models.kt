@@ -49,8 +49,37 @@ data class HandoverRecord(@PrimaryKey val id:String=newId(),val inspectionId:Str
 data class Signature(@PrimaryKey val id:String=newId(),val inspectionId:String,val name:String,val role:String,val strokes:String,val signedAt:Long=System.currentTimeMillis())
 
 data class RecordPair(val before:HandoverRecord?,val after:HandoverRecord?)
+/** First pair stored identities; then pair exact, unique semantic keys only.
+ * Repeated names/keys are never guessed. Preserve the order of the first list. */
+private fun <T> matchPairs(before:List<T>,after:List<T>,identity:(T)->String,key:(T)->List<String>?):List<Pair<T?,T?>> {
+    val leftKeys=before.map(key).filterNotNull().groupingBy{it}.eachCount()
+    val rightKeys=after.map(key).filterNotNull().groupingBy{it}.eachCount()
+    val available=after.indices.toMutableSet()
+    val matches=mutableMapOf<Int,Int>()
+    before.forEachIndexed{i,v->
+        val candidates=available.filter{identity(after[it])==identity(v)}
+        if(candidates.size==1){matches[i]=candidates.single();available.remove(candidates.single())}
+    }
+    before.forEachIndexed{i,v->
+        if(i !in matches){
+            val k=key(v)
+            if(k!=null&&leftKeys[k]==1&&rightKeys[k]==1){
+                val j=available.singleOrNull{key(after[it])==k}
+                if(j!=null){matches[i]=j;available.remove(j)}
+            }
+        }
+    }
+    return before.mapIndexed{i,v->v to matches[i]?.let{after[it]}}+available.map{null to after[it]}
+}
+private fun normalized(value:String)=value.trim().replace(Regex("\\s+")," ").lowercase(java.util.Locale.ROOT)
 fun compareRecords(before:List<HandoverRecord>,after:List<HandoverRecord>):List<RecordPair>{
-    val a=before.associateBy{it.logicalId};val b=after.associateBy{it.logicalId};return (a.keys+b.keys).map{RecordPair(a[it],b[it])}
+    return matchPairs(before,after,{it.category+"|"+it.logicalId}){r->
+        // Meter numbers are evidence; never infer consumption from an unnamed meter.
+        val id=normalized(r.identifier)
+        if(r.category==RecordKind.METER.name){
+            r.identifier.trim().takeIf{it.isNotBlank()}?.let{listOf(r.category,it)}
+        }else normalized(r.label).takeIf{it.isNotBlank()}?.let{listOf(r.category,it,id)}
+    }.map{RecordPair(it.first,it.second)}
 }
 fun meterDifference(before:HandoverRecord?,after:HandoverRecord?):String? {
     if(before==null || after==null || before.category!=RecordKind.METER.name || after.category!=RecordKind.METER.name || before.unit.trim().lowercase()!=after.unit.trim().lowercase() || before.identifier.trim()!=after.identifier.trim())return null
@@ -95,16 +124,10 @@ fun classify(before: String?, after: String?): Change {
 data class Comparison(val room: InspectionRoom, val before: ItemPhotos?, val after: ItemPhotos?, val change: Change)
 fun compare(before: InspectionDetails,after: InspectionDetails): List<Comparison> {
     require(before.inspection.propertyId == after.inspection.propertyId)
-    val a = before.rooms.associateBy { it.room.sourceId }
-    val b = after.rooms.associateBy { it.room.sourceId }
-    return (a.keys + b.keys).flatMap { key ->
-        val old = a[key]; val now = b[key]
-        val x = old?.items.orEmpty().associateBy { it.item.logicalId }
-        val y = now?.items.orEmpty().associateBy { it.item.logicalId }
-        (x.keys + y.keys).map { id ->
-            val left=x[id];val right=y[id]
+    return matchPairs(before.rooms,after.rooms,{it.room.sourceId}){listOf(it.room.kind,normalized(it.room.name))}.flatMap { (old,now) ->
+        matchPairs(old?.items.orEmpty(),now?.items.orEmpty(),{it.item.logicalId}){listOf(it.item.kind,normalized(it.item.name))}.map { (left,right) ->
             val status=classify(left?.item?.condition,right?.item?.condition)
-            val observedChange=if(status==Change.SAME&&left!=null&&right!=null&&(left.item.comment!=right.item.comment||left.item.damageSize!=right.item.damageSize||left.item.needsRepair!=right.item.needsRepair))Change.CHANGED else status
+            val observedChange=if(status==Change.SAME&&left!=null&&right!=null&&(left.item.comment!=right.item.comment||left.item.damageSize!=right.item.damageSize||left.item.needsRepair!=right.item.needsRepair||left.item.repairCost!=right.item.repairCost||left.item.repairDue!=right.item.repairDue||left.item.repairStatus!=right.item.repairStatus))Change.CHANGED else status
             Comparison(requireNotNull(now?.room ?: old?.room),left,right,observedChange)
         }
     }

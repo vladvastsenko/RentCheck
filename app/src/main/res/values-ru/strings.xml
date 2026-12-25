@@ -272,4 +272,11 @@
     <string name="backup_conflict">Конфликт существующих данных. Ничего не перезаписано.</string>
     <string name="backup_error">Не удалось выполнить операцию. Проверьте пароль, архив и свободное место.</string>
     <string name="calendar_custom">Своё событие</string>
+    <string name="comparison_choose">Выберите объект и две проверки для сравнения.</string>
+    <string name="comparison_need_two">Для сравнения нужны минимум две проверки одного объекта. Создайте ещё одну проверку или выберите другой объект.</string>
+    <string name="comparison_swap">Поменять «до» и «после» местами</string>
+    <string name="comparison_draft_note">Одна или обе проверки — черновики. Результаты могут измениться.</string>
+    <string name="comparison_matching_note">Сопоставление выполняется по сохранённым идентификаторам или уникальным совпадениям типа и названия (номера счётчиков). Несопоставленные позиции показаны отдельно.</string>
+    <string name="comparison_all">Все элементы</string>
+    <string name="comparison_empty">В этих проверках ещё нет элементов или записей о передаче имущества.</string>
 </resources>

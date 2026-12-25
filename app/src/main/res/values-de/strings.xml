@@ -272,4 +272,11 @@
     <string name="backup_conflict">Konflikt mit vorhandenen Daten. Nichts wurde überschrieben.</string>
     <string name="backup_error">Vorgang fehlgeschlagen. Passwort, Archiv und Speicherplatz prüfen.</string>
     <string name="calendar_custom">Eigener Termin</string>
+    <string name="comparison_choose">Wählen Sie ein Objekt und zwei Prüfungen zum Vergleich.</string>
+    <string name="comparison_need_two">Mindestens zwei Prüfungen desselben Objekts sind erforderlich. Erstellen Sie eine neue Prüfung oder wählen Sie ein anderes Objekt.</string>
+    <string name="comparison_swap">Vorher und nachher vertauschen</string>
+    <string name="comparison_draft_note">Eine oder beide Prüfungen sind Entwürfe. Die Ergebnisse können sich ändern.</string>
+    <string name="comparison_matching_note">Die Zuordnung erfolgt anhand gespeicherter Kennungen oder eindeutig übereinstimmender Typen und Namen (Zählernummern). Nicht zugeordnete Einträge werden separat angezeigt.</string>
+    <string name="comparison_all">Alle Elemente</string>
+    <string name="comparison_empty">Für diese Prüfungen wurden noch keine Elemente oder Übergabedaten erfasst.</string>
 </resources>

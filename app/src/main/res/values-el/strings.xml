@@ -272,4 +272,11 @@
     <string name="backup_conflict">Διένεξη με υπάρχοντα δεδομένα. Τίποτα δεν αντικαταστάθηκε.</string>
     <string name="backup_error">Η ενέργεια απέτυχε. Ελέγξτε κωδικό, αρχείο και διαθέσιμο χώρο.</string>
     <string name="calendar_custom">Προσαρμοσμένο συμβάν</string>
+    <string name="comparison_choose">Επιλέξτε ένα ακίνητο και δύο επιθεωρήσεις για σύγκριση.</string>
+    <string name="comparison_need_two">Απαιτούνται τουλάχιστον δύο επιθεωρήσεις του ίδιου ακινήτου. Δημιουργήστε άλλη επιθεώρηση ή επιλέξτε άλλο ακίνητο.</string>
+    <string name="comparison_swap">Αντιστρέψτε πριν και μετά</string>
+    <string name="comparison_draft_note">Η μία ή και οι δύο επιθεωρήσεις είναι πρόχειρες. Τα αποτελέσματα ενδέχεται να αλλάξουν.</string>
+    <string name="comparison_matching_note">Η αντιστοίχιση χρησιμοποιεί αποθηκευμένα αναγνωριστικά ή μοναδικά αντίστοιχους τύπους και ονόματα (αριθμούς μετρητών). Οι μη αντιστοιχισμένες εγγραφές εμφανίζονται χωριστά.</string>
+    <string name="comparison_all">Όλα τα στοιχεία</string>
+    <string name="comparison_empty">Δεν έχουν καταχωριστεί ακόμη στοιχεία ή δεδομένα παράδοσης σε αυτές τις επιθεωρήσεις.</string>
 </resources>

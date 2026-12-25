@@ -272,4 +272,11 @@
     <string name="backup_conflict">Konfliktas su esamais duomenimis. Niekas neperrašyta.</string>
     <string name="backup_error">Operacija nepavyko. Patikrinkite slaptažodį, archyvą ir vietą.</string>
     <string name="calendar_custom">Pasirinktinis įvykis</string>
+    <string name="comparison_choose">Pasirinkite objektą ir dvi patikras, kurias norite palyginti.</string>
+    <string name="comparison_need_two">Reikia bent dviejų to paties objekto patikrų. Sukurkite naują patikrą arba pasirinkite kitą objektą.</string>
+    <string name="comparison_swap">Sukeisti prieš ir po</string>
+    <string name="comparison_draft_note">Viena arba abi patikros yra juodraščiai. Rezultatai gali keistis.</string>
+    <string name="comparison_matching_note">Atitikmenys nustatomi pagal išsaugotus identifikatorius arba vienareikšmiškai sutampančius tipus ir pavadinimus (skaitiklių numerius). Neatitikusios pozicijos rodomos atskirai.</string>
+    <string name="comparison_all">Visi elementai</string>
+    <string name="comparison_empty">Šiose patikrose dar nėra elementų ar perdavimo įrašų.</string>
 </resources>

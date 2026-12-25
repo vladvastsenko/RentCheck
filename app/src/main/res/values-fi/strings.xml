@@ -272,4 +272,11 @@
     <string name="backup_conflict">Ristiriita nykyisten tietojen kanssa. Mitään ei korvattu.</string>
     <string name="backup_error">Toiminto epäonnistui. Tarkista salasana, arkisto ja tallennustila.</string>
     <string name="calendar_custom">Oma tapahtuma</string>
+    <string name="comparison_choose">Valitse kohde ja kaksi tarkastusta vertailua varten.</string>
+    <string name="comparison_need_two">Vertailuun tarvitaan vähintään kaksi saman kohteen tarkastusta. Luo uusi tarkastus tai valitse toinen kohde.</string>
+    <string name="comparison_swap">Vaihda ennen ja jälkeen keskenään</string>
+    <string name="comparison_draft_note">Toinen tai molemmat tarkastukset ovat luonnoksia. Tulokset voivat muuttua.</string>
+    <string name="comparison_matching_note">Vertailu perustuu tallennettuihin tunnisteisiin tai yksiselitteisesti vastaaviin tyyppeihin ja nimiin (mittarinumeroihin). Vastaamattomat kohdat näytetään erikseen.</string>
+    <string name="comparison_all">Kaikki kohdat</string>
+    <string name="comparison_empty">Näihin tarkastuksiin ei ole vielä lisätty kohteita tai luovutustietoja.</string>
 </resources>

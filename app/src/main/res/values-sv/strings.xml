@@ -272,4 +272,11 @@
     <string name="backup_conflict">Konflikt med befintliga data. Inget skrevs över.</string>
     <string name="backup_error">Åtgärden misslyckades. Kontrollera lösenord, arkiv och lagringsutrymme.</string>
     <string name="calendar_custom">Egen händelse</string>
+    <string name="comparison_choose">Välj en fastighet och två kontroller att jämföra.</string>
+    <string name="comparison_need_two">Minst två kontroller av samma fastighet krävs. Skapa en ny kontroll eller välj en annan fastighet.</string>
+    <string name="comparison_swap">Byt plats på före och efter</string>
+    <string name="comparison_draft_note">En eller båda kontrollerna är utkast. Resultaten kan ändras.</string>
+    <string name="comparison_matching_note">Matchning bygger på sparade identifierare eller entydigt matchande typer och namn (mätarnummer). Poster utan matchning visas separat.</string>
+    <string name="comparison_all">Alla delar</string>
+    <string name="comparison_empty">Inga delar eller överlämningsuppgifter har lagts till i dessa kontroller.</string>
 </resources>
