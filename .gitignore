@@ -5,3 +5,8 @@ local.properties
 *.iml
 *.jks
 *.keystore
+
+# Swift Package Manager and Xcode generated files
+.build/
+.swiftpm/
+DerivedData/
