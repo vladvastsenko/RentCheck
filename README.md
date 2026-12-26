@@ -91,4 +91,4 @@ unchanged. All payment and advertising providers remain disabled.
 
 ## RentPDF visual identity
 
-The original user-supplied PNGs are kept at the repository root. Android packages the identical icon and portrait welcome artwork in drawable-nodpi; the landscape promotional banner is for the website only and is not included in the APK. The application uses ruby #B51F40, burgundy #721D35, coral #EF5261 and warm cream #FFF1E9, with accessible dark-theme counterparts and unchanged semantic condition colors. The PDF header uses the same ruby accent.
+The original user-supplied PNGs are kept at the repository root. Android packages the identical icon and portrait welcome artwork in drawable-nodpi; the landscape promotional banner is for the website only and is not included in the APK. The application uses teal #086B73, deep ocean #073F46, warm sand #795E35 and paper ivory #F8F5EF, with accessible dark-theme counterparts and unchanged semantic condition colors. The PDF header uses the same teal accent.

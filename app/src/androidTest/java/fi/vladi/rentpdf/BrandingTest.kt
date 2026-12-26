@@ -26,20 +26,20 @@ class BrandingTest {
         assertNotNull(ctx.packageManager.getApplicationIcon(ctx.packageName))
         assertEquals(0,ctx.resources.getIdentifier("rentpdf_promo","drawable",ctx.packageName))
     }
-    @Test fun rubyThemesKeepTextReadable() {
+    @Test fun tealThemesKeepTextReadable() {
         fun ratio(a:Color,b:Color):Float{
             val x=a.luminance();val y=b.luminance()
             return (maxOf(x,y)+.05f)/(minOf(x,y)+.05f)
         }
-        assertEquals(Color(0xFFB51F40),rentPdfColors(false).primary)
-        assertEquals(Color(0xFF721D35),rentPdfColors(false).secondary)
-        assertEquals(Color(0xFFEF5261),rentPdfColors(false).tertiary)
-        assertEquals(Color(0xFFFFF1E9),rentPdfColors(false).background)
+        assertEquals(Color(0xFF086B73),rentPdfColors(false).primary)
+        assertEquals(Color(0xFF073F46),rentPdfColors(false).secondary)
+        assertEquals(Color(0xFF795E35),rentPdfColors(false).tertiary)
+        assertEquals(Color(0xFFF8F5EF),rentPdfColors(false).background)
         listOf(false,true).forEach{dark->
             val c=rentPdfColors(dark)
             listOf(c.primary to c.onPrimary,c.background to c.onBackground,
                 c.surface to c.onSurface,c.surfaceVariant to c.onSurfaceVariant,
-                c.primaryContainer to c.onPrimaryContainer,c.tertiary to c.onTertiary).forEach{(bg,fg)->
+                c.primaryContainer to c.onPrimaryContainer,c.secondary to c.onSecondary,c.secondaryContainer to c.onSecondaryContainer,c.tertiary to c.onTertiary,c.tertiaryContainer to c.onTertiaryContainer).forEach{(bg,fg)->
                 assertTrue("Insufficient contrast: $bg / $fg",ratio(bg,fg)>=4.5f)
             }
         }
