@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Potrivirea folosește identificatori salvați sau tipuri și denumiri care coincid fără ambiguitate (numerele contoarelor). Pozițiile fără corespondent sunt afișate separat.</string>
     <string name="comparison_all">Toate elementele</string>
     <string name="comparison_empty">În aceste inspecții nu au fost introduse încă elemente sau date de predare.</string>
+    <string name="pdf_act">Proces-verbal de predare-primire a imobilului</string>
+    <string name="pdf_condition">Raport privind starea imobilului</string>
+    <string name="pdf_custom_title">Titlul documentului</string>
+    <string name="pdf_damage">Raport de deteriorări</string>
+    <string name="pdf_footer">Subsol</string>
+    <string name="pdf_header">Antet</string>
+    <string name="pdf_logo">Siglă</string>
+    <string name="pdf_logo_all">Siglă pe fiecare pagină</string>
+    <string name="pdf_no_entries">Nu există înregistrări pentru acest tip de raport.</string>
+    <string name="pdf_photo_pairs_note">La comparație se folosesc 8 fotografii în loc de 9 pentru a păstra perechile.</string>
+    <string name="pdf_prepared_by">Întocmit de</string>
+    <string name="pdf_preview">Previzualizare PDF pe tot ecranul</string>
+    <string name="pdf_profile">Aspect PDF</string>
+    <string name="pdf_profile_note">Aceste valori implicite se aplică noilor PDF-uri. Nu modifică documentele semnate sau PDF-urile existente.</string>
+    <string name="pdf_report_type">Tip de document</string>
+    <string name="pdf_reset_layout">Restabilește aspectul implicit</string>
+    <string name="pdf_source_signatures">Aceste semnături aparțin inspecției inițiale, nu acestui extras separat.</string>
 </resources>

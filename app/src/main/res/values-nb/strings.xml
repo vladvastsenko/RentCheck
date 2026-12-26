@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Sammenligningen bruker lagrede identifikatorer eller entydig samsvarende typer og navn (målernumre). Poster uten samsvar vises separat.</string>
     <string name="comparison_all">Alle elementer</string>
     <string name="comparison_empty">Ingen elementer eller overleveringsopplysninger er lagt inn i disse kontrollene.</string>
+    <string name="pdf_act">Overleveringsprotokoll for eiendom</string>
+    <string name="pdf_condition">Tilstandsrapport for eiendom</string>
+    <string name="pdf_custom_title">Dokumenttittel</string>
+    <string name="pdf_damage">Skaderapport</string>
+    <string name="pdf_footer">Bunntekst</string>
+    <string name="pdf_header">Topptekst</string>
+    <string name="pdf_logo">Logo</string>
+    <string name="pdf_logo_all">Logo på hver side</string>
+    <string name="pdf_no_entries">Ingen poster for denne rapporttypen.</string>
+    <string name="pdf_photo_pairs_note">Ved sammenligning brukes 8 i stedet for 9 bilder for å holde parene sammen.</string>
+    <string name="pdf_prepared_by">Utarbeidet av</string>
+    <string name="pdf_preview">PDF-forhåndsvisning i fullskjerm</string>
+    <string name="pdf_profile">PDF-oppsett</string>
+    <string name="pdf_profile_note">Disse standardinnstillingene gjelder nye PDF-filer. De endrer ikke signerte dokumenter eller eksisterende PDF-filer.</string>
+    <string name="pdf_report_type">Dokumenttype</string>
+    <string name="pdf_reset_layout">Gjenopprett standardoppsett</string>
+    <string name="pdf_source_signatures">Disse signaturene tilhører den opprinnelige kontrollen, ikke dette separate utdraget.</string>
 </resources>

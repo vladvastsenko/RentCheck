@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">La correspondance repose sur les identifiants enregistrés ou des types et noms concordants sans ambiguïté (numéros de compteurs). Les éléments sans correspondance sont affichés séparément.</string>
     <string name="comparison_all">Tous les éléments</string>
     <string name="comparison_empty">Aucun élément ni donnée de remise n’a encore été saisi dans ces inspections.</string>
+    <string name="pdf_act">Procès-verbal de remise du bien</string>
+    <string name="pdf_condition">Rapport sur l’état du bien</string>
+    <string name="pdf_custom_title">Titre du document</string>
+    <string name="pdf_damage">Rapport des dommages</string>
+    <string name="pdf_footer">Pied de page</string>
+    <string name="pdf_header">En-tête</string>
+    <string name="pdf_logo">Logo</string>
+    <string name="pdf_logo_all">Logo sur chaque page</string>
+    <string name="pdf_no_entries">Aucune entrée pour ce type de rapport.</string>
+    <string name="pdf_photo_pairs_note">La comparaison utilise 8 photos au lieu de 9 pour conserver les paires.</string>
+    <string name="pdf_prepared_by">Rédigé par</string>
+    <string name="pdf_preview">Aperçu PDF en plein écran</string>
+    <string name="pdf_profile">Mise en page PDF</string>
+    <string name="pdf_profile_note">Ces réglages s’appliquent aux nouveaux PDF. Ils ne modifient pas les documents signés ni les PDF existants.</string>
+    <string name="pdf_report_type">Type de document</string>
+    <string name="pdf_reset_layout">Rétablir la mise en page par défaut</string>
+    <string name="pdf_source_signatures">Ces signatures concernent l’inspection source, et non cet extrait séparé.</string>
 </resources>

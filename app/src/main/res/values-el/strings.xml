@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Η αντιστοίχιση χρησιμοποιεί αποθηκευμένα αναγνωριστικά ή μοναδικά αντίστοιχους τύπους και ονόματα (αριθμούς μετρητών). Οι μη αντιστοιχισμένες εγγραφές εμφανίζονται χωριστά.</string>
     <string name="comparison_all">Όλα τα στοιχεία</string>
     <string name="comparison_empty">Δεν έχουν καταχωριστεί ακόμη στοιχεία ή δεδομένα παράδοσης σε αυτές τις επιθεωρήσεις.</string>
+    <string name="pdf_act">Πρωτόκολλο παράδοσης και παραλαβής ακινήτου</string>
+    <string name="pdf_condition">Έκθεση κατάστασης ακινήτου</string>
+    <string name="pdf_custom_title">Τίτλος εγγράφου</string>
+    <string name="pdf_damage">Έκθεση φθορών</string>
+    <string name="pdf_footer">Υποσέλιδο</string>
+    <string name="pdf_header">Κεφαλίδα</string>
+    <string name="pdf_logo">Λογότυπο</string>
+    <string name="pdf_logo_all">Λογότυπο σε κάθε σελίδα</string>
+    <string name="pdf_no_entries">Δεν υπάρχουν καταχωρίσεις για αυτόν τον τύπο έκθεσης.</string>
+    <string name="pdf_photo_pairs_note">Στη σύγκριση χρησιμοποιούνται 8 αντί για 9 φωτογραφίες ώστε να διατηρούνται τα ζεύγη.</string>
+    <string name="pdf_prepared_by">Συντάχθηκε από</string>
+    <string name="pdf_preview">Προεπισκόπηση PDF πλήρους οθόνης</string>
+    <string name="pdf_profile">Διάταξη PDF</string>
+    <string name="pdf_profile_note">Αυτές οι προεπιλογές ισχύουν για νέα PDF. Δεν αλλάζουν υπογεγραμμένα έγγραφα ή υπάρχοντα PDF.</string>
+    <string name="pdf_report_type">Τύπος εγγράφου</string>
+    <string name="pdf_reset_layout">Επαναφορά προεπιλεγμένης διάταξης</string>
+    <string name="pdf_source_signatures">Αυτές οι υπογραφές ανήκουν στην αρχική επιθεώρηση, όχι σε αυτό το ξεχωριστό απόσπασμα.</string>
 </resources>

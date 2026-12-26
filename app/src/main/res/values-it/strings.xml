@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Il confronto usa identificativi salvati o tipi e nomi corrispondenti in modo univoco (numeri dei contatori). Le voci senza corrispondenza sono mostrate separatamente.</string>
     <string name="comparison_all">Tutti gli elementi</string>
     <string name="comparison_empty">In queste ispezioni non sono stati inseriti elementi o dati di consegna.</string>
+    <string name="pdf_act">Verbale di consegna dell’immobile</string>
+    <string name="pdf_condition">Rapporto sullo stato dell’immobile</string>
+    <string name="pdf_custom_title">Titolo del documento</string>
+    <string name="pdf_damage">Rapporto dei danni</string>
+    <string name="pdf_footer">Piè di pagina</string>
+    <string name="pdf_header">Intestazione</string>
+    <string name="pdf_logo">Logo</string>
+    <string name="pdf_logo_all">Logo su ogni pagina</string>
+    <string name="pdf_no_entries">Nessuna voce per questo tipo di rapporto.</string>
+    <string name="pdf_photo_pairs_note">Nel confronto si usano 8 foto anziché 9 per mantenere unite le coppie.</string>
+    <string name="pdf_prepared_by">Redatto da</string>
+    <string name="pdf_preview">Anteprima PDF a schermo intero</string>
+    <string name="pdf_profile">Layout PDF</string>
+    <string name="pdf_profile_note">Queste impostazioni si applicano ai nuovi PDF. Non modificano i documenti firmati né i PDF esistenti.</string>
+    <string name="pdf_report_type">Tipo di documento</string>
+    <string name="pdf_reset_layout">Ripristina layout predefinito</string>
+    <string name="pdf_source_signatures">Queste firme appartengono all’ispezione originale, non a questo estratto separato.</string>
 </resources>

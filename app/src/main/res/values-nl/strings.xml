@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Koppeling gebeurt op basis van opgeslagen ID’s of eenduidig overeenkomende typen en namen (meternummers). Niet-gekoppelde vermeldingen worden afzonderlijk getoond.</string>
     <string name="comparison_all">Alle onderdelen</string>
     <string name="comparison_empty">In deze inspecties zijn nog geen onderdelen of overdrachtsgegevens ingevoerd.</string>
+    <string name="pdf_act">Overdrachtsrapport van het pand</string>
+    <string name="pdf_condition">Staat van het pand</string>
+    <string name="pdf_custom_title">Documenttitel</string>
+    <string name="pdf_damage">Schaderapport</string>
+    <string name="pdf_footer">Voettekst</string>
+    <string name="pdf_header">Koptekst</string>
+    <string name="pdf_logo">Logo</string>
+    <string name="pdf_logo_all">Logo op elke pagina</string>
+    <string name="pdf_no_entries">Geen vermeldingen voor dit rapporttype.</string>
+    <string name="pdf_photo_pairs_note">Bij vergelijking worden 8 in plaats van 9 foto\'s gebruikt om paren bij elkaar te houden.</string>
+    <string name="pdf_prepared_by">Opgesteld door</string>
+    <string name="pdf_preview">PDF-voorbeeld op volledig scherm</string>
+    <string name="pdf_profile">PDF-indeling</string>
+    <string name="pdf_profile_note">Deze standaardinstellingen gelden voor nieuwe PDF\'s. Ze wijzigen geen ondertekende documenten of bestaande PDF\'s.</string>
+    <string name="pdf_report_type">Documenttype</string>
+    <string name="pdf_reset_layout">Standaardindeling herstellen</string>
+    <string name="pdf_source_signatures">Deze handtekeningen horen bij de oorspronkelijke inspectie, niet bij dit afzonderlijke uittreksel.</string>
 </resources>

@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Vertailu perustuu tallennettuihin tunnisteisiin tai yksiselitteisesti vastaaviin tyyppeihin ja nimiin (mittarinumeroihin). Vastaamattomat kohdat näytetään erikseen.</string>
     <string name="comparison_all">Kaikki kohdat</string>
     <string name="comparison_empty">Näihin tarkastuksiin ei ole vielä lisätty kohteita tai luovutustietoja.</string>
+    <string name="pdf_act">Kiinteistön vastaanotto- ja luovutuspöytäkirja</string>
+    <string name="pdf_condition">Kiinteistön kuntoraportti</string>
+    <string name="pdf_custom_title">Asiakirjan nimi</string>
+    <string name="pdf_damage">Vaurioraportti</string>
+    <string name="pdf_footer">Alatunniste</string>
+    <string name="pdf_header">Ylätunniste</string>
+    <string name="pdf_logo">Logo</string>
+    <string name="pdf_logo_all">Logo jokaisella sivulla</string>
+    <string name="pdf_no_entries">Tälle raporttityypille ei ole merkintöjä.</string>
+    <string name="pdf_photo_pairs_note">Vertailussa käytetään 9 kuvan sijasta 8 kuvaa, jotta kuvaparit säilyvät yhdessä.</string>
+    <string name="pdf_prepared_by">Laatija</string>
+    <string name="pdf_preview">PDF-esikatselu koko näytöllä</string>
+    <string name="pdf_profile">PDF-asettelu</string>
+    <string name="pdf_profile_note">Nämä oletusasetukset koskevat uusia PDF-tiedostoja. Allekirjoitettuja tai aiemmin luotuja asiakirjoja ei muuteta.</string>
+    <string name="pdf_report_type">Asiakirjatyyppi</string>
+    <string name="pdf_reset_layout">Palauta asettelun oletukset</string>
+    <string name="pdf_source_signatures">Allekirjoitukset koskevat alkuperäistä tarkastusta, eivät tätä erillistä otetta.</string>
 </resources>

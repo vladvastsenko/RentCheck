@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Uparivanje se temelji na spremljenim identifikatorima ili jednoznačno podudarnim vrstama i nazivima (brojevima brojila). Neuparene stavke prikazuju se zasebno.</string>
     <string name="comparison_all">Svi elementi</string>
     <string name="comparison_empty">U ove preglede još nisu uneseni elementi ni podaci o primopredaji.</string>
+    <string name="pdf_act">Zapisnik o primopredaji nekretnine</string>
+    <string name="pdf_condition">Izvješće o stanju nekretnine</string>
+    <string name="pdf_custom_title">Naslov dokumenta</string>
+    <string name="pdf_damage">Izvješće o oštećenjima</string>
+    <string name="pdf_footer">Podnožje</string>
+    <string name="pdf_header">Zaglavlje</string>
+    <string name="pdf_logo">Logotip</string>
+    <string name="pdf_logo_all">Logotip na svakoj stranici</string>
+    <string name="pdf_no_entries">Nema stavki za ovu vrstu izvješća.</string>
+    <string name="pdf_photo_pairs_note">Pri usporedbi koristi se 8 umjesto 9 fotografija kako bi parovi ostali zajedno.</string>
+    <string name="pdf_prepared_by">Sastavio</string>
+    <string name="pdf_preview">Pregled PDF-a na cijelom zaslonu</string>
+    <string name="pdf_profile">Izgled PDF-a</string>
+    <string name="pdf_profile_note">Ove postavke vrijede za nove PDF-ove. Ne mijenjaju potpisane dokumente ni postojeće PDF-ove.</string>
+    <string name="pdf_report_type">Vrsta dokumenta</string>
+    <string name="pdf_reset_layout">Vrati zadani izgled</string>
+    <string name="pdf_source_signatures">Ovi potpisi pripadaju izvornom pregledu, a ne ovom zasebnom izvatku.</string>
 </resources>

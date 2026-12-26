@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Vastavus leitakse salvestatud tunnuste või üheselt kattuvate tüüpide ja nimede (arvesti numbrite) alusel. Vasteta kirjed kuvatakse eraldi.</string>
     <string name="comparison_all">Kõik elemendid</string>
     <string name="comparison_empty">Nendesse ülevaatustesse pole veel elemente ega üleandmisandmeid lisatud.</string>
+    <string name="pdf_act">Kinnisvara üleandmise-vastuvõtmise akt</string>
+    <string name="pdf_condition">Kinnisvara seisukorra aruanne</string>
+    <string name="pdf_custom_title">Dokumendi pealkiri</string>
+    <string name="pdf_damage">Kahjustuste aruanne</string>
+    <string name="pdf_footer">Jalus</string>
+    <string name="pdf_header">Päis</string>
+    <string name="pdf_logo">Logo</string>
+    <string name="pdf_logo_all">Logo igal lehel</string>
+    <string name="pdf_no_entries">Seda tüüpi aruande jaoks puuduvad kirjed.</string>
+    <string name="pdf_photo_pairs_note">Võrdluses kasutatakse 9 foto asemel 8 fotot, et paarid jääksid kokku.</string>
+    <string name="pdf_prepared_by">Koostaja</string>
+    <string name="pdf_preview">PDF-i täisekraanvaade</string>
+    <string name="pdf_profile">PDF-i kujundus</string>
+    <string name="pdf_profile_note">Need vaikeseaded kehtivad uutele PDF-failidele. Need ei muuda allkirjastatud ega varem loodud PDF-e.</string>
+    <string name="pdf_report_type">Dokumendi liik</string>
+    <string name="pdf_reset_layout">Taasta kujunduse vaikeseaded</string>
+    <string name="pdf_source_signatures">Need allkirjad kuuluvad algse ülevaatuse, mitte selle eraldi väljavõtte juurde.</string>
 </resources>

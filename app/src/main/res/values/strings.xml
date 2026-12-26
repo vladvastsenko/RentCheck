@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Matching uses saved identities or unique matching types and names (meter numbers for meters). Unmatched entries are shown separately.</string>
     <string name="comparison_all">All elements</string>
     <string name="comparison_empty">No elements or handover records have been entered in these inspections.</string>
+    <string name="pdf_act">Property handover report</string>
+    <string name="pdf_condition">Property condition report</string>
+    <string name="pdf_custom_title">Document title</string>
+    <string name="pdf_damage">Damage report</string>
+    <string name="pdf_footer">Footer</string>
+    <string name="pdf_header">Header</string>
+    <string name="pdf_logo">Logo</string>
+    <string name="pdf_logo_all">Logo on every page</string>
+    <string name="pdf_no_entries">No entries for this report type.</string>
+    <string name="pdf_photo_pairs_note">For comparison, 8 photos are used instead of 9 to keep pairs together.</string>
+    <string name="pdf_prepared_by">Prepared by</string>
+    <string name="pdf_preview">Full-screen PDF preview</string>
+    <string name="pdf_profile">PDF layout</string>
+    <string name="pdf_profile_note">These defaults apply to new PDF exports. They do not change signed documents or existing PDFs.</string>
+    <string name="pdf_report_type">Document type</string>
+    <string name="pdf_reset_layout">Restore layout defaults</string>
+    <string name="pdf_source_signatures">These signatures belong to the source inspection, not to this separate extract.</string>
 </resources>

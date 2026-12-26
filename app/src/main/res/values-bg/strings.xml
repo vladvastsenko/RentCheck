@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Съпоставянето използва запазени идентификатори или еднозначно съвпадащи типове и имена (номера на измервателни уреди). Несъпоставените позиции се показват отделно.</string>
     <string name="comparison_all">Всички елементи</string>
     <string name="comparison_empty">В тези проверки все още няма въведени елементи или записи за предаване.</string>
+    <string name="pdf_act">Приемо-предавателен протокол за имота</string>
+    <string name="pdf_condition">Доклад за състоянието на имота</string>
+    <string name="pdf_custom_title">Заглавие на документа</string>
+    <string name="pdf_damage">Доклад за повреди</string>
+    <string name="pdf_footer">Долен колонтитул</string>
+    <string name="pdf_header">Горен колонтитул</string>
+    <string name="pdf_logo">Лого</string>
+    <string name="pdf_logo_all">Лого на всяка страница</string>
+    <string name="pdf_no_entries">Няма записи за този тип отчет.</string>
+    <string name="pdf_photo_pairs_note">При сравнение вместо 9 се използват 8 снимки, за да се запазят двойките.</string>
+    <string name="pdf_prepared_by">Съставил</string>
+    <string name="pdf_preview">Преглед на PDF на цял екран</string>
+    <string name="pdf_profile">Оформление на PDF</string>
+    <string name="pdf_profile_note">Тези настройки важат за нови PDF файлове. Те не променят подписани документи или съществуващи PDF файлове.</string>
+    <string name="pdf_report_type">Вид документ</string>
+    <string name="pdf_reset_layout">Възстановяване на стандартното оформление</string>
+    <string name="pdf_source_signatures">Тези подписи са от първоначалната проверка, а не от този отделен извлек.</string>
 </resources>

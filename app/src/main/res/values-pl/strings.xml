@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Dopasowanie opiera się na zapisanych identyfikatorach lub jednoznacznie zgodnych typach i nazwach (numerach liczników). Niedopasowane pozycje są wyświetlane osobno.</string>
     <string name="comparison_all">Wszystkie elementy</string>
     <string name="comparison_empty">W tych kontrolach nie wprowadzono jeszcze elementów ani danych przekazania.</string>
+    <string name="pdf_act">Protokół zdawczo-odbiorczy nieruchomości</string>
+    <string name="pdf_condition">Raport o stanie nieruchomości</string>
+    <string name="pdf_custom_title">Tytuł dokumentu</string>
+    <string name="pdf_damage">Raport uszkodzeń</string>
+    <string name="pdf_footer">Stopka</string>
+    <string name="pdf_header">Nagłówek</string>
+    <string name="pdf_logo">Logo</string>
+    <string name="pdf_logo_all">Logo na każdej stronie</string>
+    <string name="pdf_no_entries">Brak pozycji dla tego typu raportu.</string>
+    <string name="pdf_photo_pairs_note">W porównaniu używa się 8 zamiast 9 zdjęć, aby zachować pary.</string>
+    <string name="pdf_prepared_by">Sporządzono przez</string>
+    <string name="pdf_preview">Pełnoekranowy podgląd PDF</string>
+    <string name="pdf_profile">Układ PDF</string>
+    <string name="pdf_profile_note">Te ustawienia domyślne dotyczą nowych PDF. Nie zmieniają podpisanych dokumentów ani istniejących PDF.</string>
+    <string name="pdf_report_type">Typ dokumentu</string>
+    <string name="pdf_reset_layout">Przywróć domyślny układ</string>
+    <string name="pdf_source_signatures">Te podpisy dotyczą kontroli źródłowej, a nie tego osobnego wyciągu.</string>
 </resources>

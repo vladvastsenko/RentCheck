@@ -104,7 +104,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     fun back(force:Boolean=false){
         if(page=="item"&&itemDirty&&!force){discardDialog=true;return}
         itemDirty=false
-        page=when(page){"property"->"properties";"inspection"->"history";"room"->"inspection";"item"->"room";"compare"->compareReturn;"compare_detail"->"compare";"compare_pdf"->"compare_detail";"handover"->"inspection";"pdf"->"inspection";"plans"->planReturn;"documents"->if(documentsProperty!=null)"property" else "home";"backup"->"settings";else->"home"}
+        page=when(page){"property"->"properties";"inspection"->"history";"room"->"inspection";"item"->"room";"compare"->compareReturn;"compare_detail"->"compare";"compare_pdf"->"compare_detail";"handover"->"inspection";"pdf"->"inspection";"plans"->planReturn;"documents"->if(documentsProperty!=null)"property" else "home";"backup","pdf_profile"->"settings";else->"home"}
     }
     LaunchedEffect(Unit){if(splash){delay(2000);splash=false}}
     BackHandler(enabled=!splash&&page!="home"){if(!busy)back()}
@@ -122,7 +122,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     val current=inspections.find{it.id==inspectionId}
     val loaded by remember(inspectionId){repo.dao.details(inspectionId).map{InspectionLoad(inspectionId,it)}}.collectAsStateWithLifecycle(initialValue=null)
     val details=loaded?.takeIf{it.id==inspectionId}?.details
-    val title=when(page){"properties"->l.s(R.string.properties);"new"->l.s(R.string.new_check);"property"->property?.name.orEmpty();"history"->l.s(R.string.history);"inspection"->current?.let{l.kind(it.kind)}.orEmpty();"room"->details?.rooms?.find{it.room.id==roomId}?.room?.let{l.room(it.kind,it.name)}.orEmpty();"item"->details?.rooms?.find{it.room.id==roomId}?.items?.find{it.item.id==itemId}?.item?.let(l::element)?:l.s(R.string.element);"compare","compare_detail"->l.s(R.string.comparison);"handover"->l.s(R.string.handover);"pdf","compare_pdf"->l.s(R.string.pdf_report);"exchange"->l.s(R.string.exchange_title);"settings"->l.s(R.string.settings);"plans"->l.s(R.string.plan_title);"documents"->l.s(R.string.documents);"calendar"->l.s(R.string.calendar);"backup"->l.s(R.string.backup_title);else->"RentPDF"}
+    val title=when(page){"properties"->l.s(R.string.properties);"new"->l.s(R.string.new_check);"property"->property?.name.orEmpty();"history"->l.s(R.string.history);"inspection"->current?.let{l.kind(it.kind)}.orEmpty();"room"->details?.rooms?.find{it.room.id==roomId}?.room?.let{l.room(it.kind,it.name)}.orEmpty();"item"->details?.rooms?.find{it.room.id==roomId}?.items?.find{it.item.id==itemId}?.item?.let(l::element)?:l.s(R.string.element);"compare","compare_detail"->l.s(R.string.comparison);"handover"->l.s(R.string.handover);"pdf","compare_pdf"->l.s(R.string.pdf_report);"exchange"->l.s(R.string.exchange_title);"settings"->l.s(R.string.settings);"plans"->l.s(R.string.plan_title);"documents"->l.s(R.string.documents);"calendar"->l.s(R.string.calendar);"backup"->l.s(R.string.backup_title);"pdf_profile"->l.s(R.string.pdf_profile);else->"RentPDF"}
     Scaffold(containerColor=MaterialTheme.colorScheme.background,topBar={
         TopAppBar(title={Text(title)},navigationIcon={if(page!="home")IconButton(onClick={if(!busy)back()},modifier=Modifier.testTag("navigate-back")){Icon(Icons.AutoMirrored.Filled.ArrowBack,l.s(R.string.back))}},actions={
             // The profile/plan control never replaces the working screen, particularly signing.
@@ -169,12 +169,17 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
                         if(page=="compare_pdf")PdfScreen(l,settings,after,repo,store,entitlement,before)
                         else CompareScreen(l,before,after,store,entitlement.permits(Feature.EXTENDED_COMPARISON,after.inspection.propertyId)){page="compare_pdf"}
                     }
-                    "settings"->SettingsScreen(l,settings,entitlement,{page="backup"}){value->act{settingsRepo.save(value)}}
+                    "settings"->SettingsScreen(l,settings,entitlement,{page="backup"},{page="pdf_profile"}){value->act{settingsRepo.save(value)}}
                     "plans"->PlansScreen(l,entitlement)
                     "exchange"->ExchangeScreen(l,repo,store,settings,exchangeSource,incoming,entitlement,consumed)
                     "documents"->DocumentsScreen(l,repo,properties,documentsProperty){busy=it}
                     "calendar"->CalendarScreen(l,repo,settingsRepo,settings,properties,inspections){inspectionId=it;page="inspection"}
                     "backup"->BackupScreen(l,entitlement) { busy=it }
+                    "pdf_profile"->PdfProfileScreen(l,settings.pdfProfile,busy){value->act{
+                        settingsRepo.savePdfProfile(value)
+                        withContext(Dispatchers.IO){fi.vladi.rentpdf.pdf.LogoStore(l.context.applicationContext).pruneExcept(value.logo)}
+                        page="settings"
+                    }}
                 }
             }
         }
@@ -439,7 +444,7 @@ private val ItemSaver=androidx.compose.runtime.saveable.listSaver<Item,String>(s
     if(photo.annotation!=null)Text(l.s(R.string.mark_annotated),style=MaterialTheme.typography.labelSmall)
     if(zoom)PhotoZoom(l,store.file(photo.original),photo.annotation?.let(store::file)){zoom=false}
 }
-@Composable private fun SettingsScreen(l:Labels,settings:Settings,entitlement:Entitlement,backup:()->Unit,save:(Settings)->Unit){
+@Composable private fun SettingsScreen(l:Labels,settings:Settings,entitlement:Entitlement,backup:()->Unit,pdfProfile:()->Unit,save:(Settings)->Unit){
     var value by remember(settings){mutableStateOf(settings)}
     Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical=16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
         Field(l.s(R.string.name),value.name){value=value.copy(name=it)}
@@ -448,6 +453,7 @@ private val ItemSaver=androidx.compose.runtime.saveable.listSaver<Item,String>(s
         Choice(l.s(R.string.pdf_language),listOf("system")+supportedLanguages,value.pdfLanguage,{languageName(l,it)}){value=value.copy(pdfLanguage=it)}
         if(entitlement.plan!=Plan.FREE)Choice(l.s(R.string.second_language),listOf("")+supportedLanguages,value.pdfSecondLanguage,{languageName(l,it)}){value=value.copy(pdfSecondLanguage=it)}
         Button(onClick={save(value)},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.save))}
+        OutlinedButton(onClick=pdfProfile,modifier=Modifier.fillMaxWidth().testTag("open-pdf-profile")){Text(l.s(R.string.pdf_profile))}
         OutlinedButton(onClick=backup,modifier=Modifier.fillMaxWidth().testTag("open-backup")){Text(l.s(R.string.backup_title))}
         if(BuildConfig.DEVELOPER_PREMIUM)Text(l.s(R.string.dev_mode),color=MaterialTheme.colorScheme.primary)
         Text("RentPDF ${BuildConfig.VERSION_NAME}");Text("VLADI Mobile Tools & Vision · vladi.fi")

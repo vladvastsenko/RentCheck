@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Párovanie využíva uložené identifikátory alebo jednoznačne zhodné typy a názvy (čísla meračov). Nespárované položky sa zobrazujú samostatne.</string>
     <string name="comparison_all">Všetky prvky</string>
     <string name="comparison_empty">V týchto kontrolách zatiaľ nie sú žiadne prvky ani záznamy o odovzdaní.</string>
+    <string name="pdf_act">Preberací a odovzdávací protokol nehnuteľnosti</string>
+    <string name="pdf_condition">Správa o stave nehnuteľnosti</string>
+    <string name="pdf_custom_title">Názov dokumentu</string>
+    <string name="pdf_damage">Správa o poškodeniach</string>
+    <string name="pdf_footer">Päta</string>
+    <string name="pdf_header">Hlavička</string>
+    <string name="pdf_logo">Logo</string>
+    <string name="pdf_logo_all">Logo na každej strane</string>
+    <string name="pdf_no_entries">Pre tento typ správy nie sú žiadne položky.</string>
+    <string name="pdf_photo_pairs_note">Pri porovnaní sa použije 8 namiesto 9 fotografií, aby páry zostali spolu.</string>
+    <string name="pdf_prepared_by">Vypracoval</string>
+    <string name="pdf_preview">Náhľad PDF na celej obrazovke</string>
+    <string name="pdf_profile">Rozloženie PDF</string>
+    <string name="pdf_profile_note">Tieto nastavenia platia pre nové PDF. Nemenia podpísané dokumenty ani existujúce PDF.</string>
+    <string name="pdf_report_type">Typ dokumentu</string>
+    <string name="pdf_reset_layout">Obnoviť predvolené rozloženie</string>
+    <string name="pdf_source_signatures">Tieto podpisy patria k pôvodnej kontrole, nie k tomuto samostatnému výpisu.</string>
 </resources>

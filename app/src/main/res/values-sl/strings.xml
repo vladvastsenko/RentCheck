@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Ujemanje temelji na shranjenih identifikatorjih ali nedvoumno ujemajočih se vrstah in imenih (številkah števcev). Neujemajoči se vnosi so prikazani ločeno.</string>
     <string name="comparison_all">Vsi elementi</string>
     <string name="comparison_empty">V teh pregledih še ni vnesenih elementov ali podatkov o predaji.</string>
+    <string name="pdf_act">Primopredajni zapisnik nepremičnine</string>
+    <string name="pdf_condition">Poročilo o stanju nepremičnine</string>
+    <string name="pdf_custom_title">Naslov dokumenta</string>
+    <string name="pdf_damage">Poročilo o poškodbah</string>
+    <string name="pdf_footer">Noga</string>
+    <string name="pdf_header">Glava</string>
+    <string name="pdf_logo">Logotip</string>
+    <string name="pdf_logo_all">Logotip na vsaki strani</string>
+    <string name="pdf_no_entries">Za to vrsto poročila ni vnosov.</string>
+    <string name="pdf_photo_pairs_note">Pri primerjavi se uporabi 8 namesto 9 fotografij, da pari ostanejo skupaj.</string>
+    <string name="pdf_prepared_by">Pripravil</string>
+    <string name="pdf_preview">Celozaslonski predogled PDF</string>
+    <string name="pdf_profile">Postavitev PDF</string>
+    <string name="pdf_profile_note">Te nastavitve veljajo za nove PDF-je. Ne spreminjajo podpisanih dokumentov ali obstoječih PDF-jev.</string>
+    <string name="pdf_report_type">Vrsta dokumenta</string>
+    <string name="pdf_reset_layout">Obnovi privzeto postavitev</string>
+    <string name="pdf_source_signatures">Ti podpisi pripadajo prvotnemu pregledu, ne temu ločenemu izpisu.</string>
 </resources>

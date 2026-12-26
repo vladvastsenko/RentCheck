@@ -1,10 +1,14 @@
 # RentPDF — Property Inspection & Handover
 Native Android app by VLADI Mobile Tools & Vision — https://vladi.fi/rentpdf (planned)
 
-## 0.4.6 development prototype
+## 0.4.7 development prototype
 Kotlin, Jetpack Compose, Room, DataStore; Android API 26–36. No server, registration, analytics, ads or internet permission. Debug package `fi.vladi.rentpdf.dev`; public release build deliberately blocked until production requirements are implemented.
 
 Implemented: native PDF export and preview (A4/A3, bilingual labels, comparison photo pairs, local sharing), SHA-256 integrity and available EXIF capture dates, report revisions, handwritten signatures, key/meter/inventory records, multiple properties, configurable room lists, direct start of an inspection even without preconfigured rooms (rooms added in a draft are stored as a property template), inspection snapshots, six inspection types, nine condition statuses, notes and repair metadata, localized calendar date selection for leases, repair deadlines, actual inspection dates and handover records, camera/gallery imports with separately stored originals and optimized previews, pinch zoom and non-destructive photo markup (arrows, ellipses, rectangles, freehand and text), locked completed reports, linked move-out checks with fresh ratings, comparison by stable room/item IDs. All 25 VLADI locales have complete string catalogs for the implemented interface and PDF labels, with independent PDF language selection (Norwegian uses nb). Translations require native-speaker review. Calendar, document import and encrypted local backups are implemented. Drive, PIN/biometrics, live billing/UMP and full physical-device QA are pending. All core features work offline in free mode; only debug unlocks developer Premium. No real ads or payments.
+
+## 0.4.7 PDF presentation
+
+New PDF layout preferences in Settings include preparer, contact details, header, footer, private PNG logo (first or all pages), page size and photo density. Per-report presentation overrides do not change the default settings or the inspection. Report types include full handover, condition, inventory, keys, damage and custom title/notes with full inspection content; the latter is not a blank free-form editor. Extracts label existing signatures as belonging to the source inspection. Comparative PDFs render aligned, paginated before/after columns and retain all source observations. Numbered photo appendix groups photos across elements, with wrapped captions and complete evidence metadata in the body. The 9-photo comparison option uses 8 cells to maintain pairs. Every page includes a page number; missing evidence photos cause explicit export failure. Full-screen native PDF preview supports pinch/pan, double tap, zoom controls and bounded bitmap decoding. No Room schema changes. Signed exchange exports remain full, use the frozen baseline only and exclude local profile/custom text. Profile preferences/logo are local settings, not included in the existing data backup. Synthetic sample PDF is produced by instrumented QA and uploaded to CI for visual inspection.
 
 ## 0.4.6 Condition comparison
 

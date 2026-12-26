@@ -5,7 +5,7 @@ import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.map
 private val Context.settingsStore by preferencesDataStore("settings")
-data class Settings(val name:String="",val theme:String="system",val language:String="system",val pdfLanguage:String="system",val pdfSecondLanguage:String="",val activePropertyId:String?=null,val remindersEnabled:Boolean=false)
+data class Settings(val name:String="",val theme:String="system",val language:String="system",val pdfLanguage:String="system",val pdfSecondLanguage:String="",val activePropertyId:String?=null,val remindersEnabled:Boolean=false,val pdfProfile:PdfProfile=PdfProfile())
 class SettingsRepository(private val context:Context) {
     private val name=stringPreferencesKey("name")
     private val theme=stringPreferencesKey("theme")
@@ -14,7 +14,19 @@ class SettingsRepository(private val context:Context) {
     private val pdfSecond=stringPreferencesKey("pdf_second_language")
     private val activeProperty=stringPreferencesKey("active_property_id")
     private val reminders=booleanPreferencesKey("reminders_enabled")
-    val values=context.settingsStore.data.map { Settings(it[name].orEmpty(),it[theme]?:"system",it[language]?:"system",it[pdfLanguage]?:"system",it[pdfSecond].orEmpty(),it[activeProperty],it[reminders]?:false) }
+    private val pdfPreparedBy=stringPreferencesKey("pdf_prepared_by")
+    private val pdfContact=stringPreferencesKey("pdf_contact")
+    private val pdfHeader=stringPreferencesKey("pdf_header")
+    private val pdfFooter=stringPreferencesKey("pdf_footer")
+    private val pdfLogo=stringPreferencesKey("pdf_logo")
+    private val pdfLogoAll=booleanPreferencesKey("pdf_logo_all")
+    private val pdfPaper=stringPreferencesKey("pdf_paper")
+    private val pdfPhotos=intPreferencesKey("pdf_photos")
+    val values=context.settingsStore.data.map { Settings(it[name].orEmpty(),it[theme]?:"system",it[language]?:"system",it[pdfLanguage]?:"system",it[pdfSecond].orEmpty(),it[activeProperty],it[reminders]?:false,PdfProfile(it[pdfPreparedBy].orEmpty(),it[pdfContact].orEmpty(),it[pdfHeader].orEmpty(),it[pdfFooter].orEmpty(),it[pdfLogo].orEmpty(),it[pdfLogoAll]?:false,it[pdfPaper]?:"A4",it[pdfPhotos]?:4).sanitized()) }
+    suspend fun savePdfProfile(value:PdfProfile){
+        val v=value.sanitized()
+        context.settingsStore.edit{it[pdfPreparedBy]=v.preparedBy;it[pdfContact]=v.contact;it[pdfHeader]=v.header;it[pdfFooter]=v.footer;it[pdfLogo]=v.logo;it[pdfLogoAll]=v.logoAllPages;it[pdfPaper]=v.paper;it[pdfPhotos]=v.photosPerPage}
+    }
     suspend fun setReminders(enabled:Boolean){ context.settingsStore.edit { it[reminders]=enabled } }
     suspend fun initializeActiveProperty(id:String) { context.settingsStore.edit { if(it[activeProperty]==null)it[activeProperty]=id } }
     suspend fun setActiveProperty(id:String) { context.settingsStore.edit { it[activeProperty]=id } }

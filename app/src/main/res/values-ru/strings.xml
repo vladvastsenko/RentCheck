@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Сопоставление выполняется по сохранённым идентификаторам или уникальным совпадениям типа и названия (номера счётчиков). Несопоставленные позиции показаны отдельно.</string>
     <string name="comparison_all">Все элементы</string>
     <string name="comparison_empty">В этих проверках ещё нет элементов или записей о передаче имущества.</string>
+    <string name="pdf_act">Акт приёма-передачи недвижимости</string>
+    <string name="pdf_condition">Отчёт о состоянии недвижимости</string>
+    <string name="pdf_custom_title">Название документа</string>
+    <string name="pdf_damage">Перечень повреждений</string>
+    <string name="pdf_footer">Нижний колонтитул</string>
+    <string name="pdf_header">Верхний колонтитул</string>
+    <string name="pdf_logo">Логотип</string>
+    <string name="pdf_logo_all">Логотип на каждой странице</string>
+    <string name="pdf_no_entries">Нет записей для этого вида отчёта.</string>
+    <string name="pdf_photo_pairs_note">При сравнении вместо 9 используется 8 фотографий, чтобы сохранять пары.</string>
+    <string name="pdf_prepared_by">Документ составил</string>
+    <string name="pdf_preview">Полноэкранный просмотр PDF</string>
+    <string name="pdf_profile">Оформление PDF</string>
+    <string name="pdf_profile_note">Эти настройки применяются к новым PDF. Они не изменяют подписанные документы или ранее созданные PDF.</string>
+    <string name="pdf_report_type">Вид документа</string>
+    <string name="pdf_reset_layout">Восстановить настройки оформления</string>
+    <string name="pdf_source_signatures">Эти подписи относятся к исходной проверке, а не к данной отдельной выписке.</string>
 </resources>

@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">A correspondência usa identificadores guardados ou tipos e nomes coincidentes de forma inequívoca (números de contadores). Os itens sem correspondência são apresentados separadamente.</string>
     <string name="comparison_all">Todos os elementos</string>
     <string name="comparison_empty">Ainda não foram introduzidos elementos nem registos de entrega nestas inspeções.</string>
+    <string name="pdf_act">Auto de entrega do imóvel</string>
+    <string name="pdf_condition">Relatório do estado do imóvel</string>
+    <string name="pdf_custom_title">Título do documento</string>
+    <string name="pdf_damage">Relatório de danos</string>
+    <string name="pdf_footer">Rodapé</string>
+    <string name="pdf_header">Cabeçalho</string>
+    <string name="pdf_logo">Logótipo</string>
+    <string name="pdf_logo_all">Logótipo em todas as páginas</string>
+    <string name="pdf_no_entries">Não há entradas para este tipo de relatório.</string>
+    <string name="pdf_photo_pairs_note">Na comparação são utilizadas 8 fotografias em vez de 9 para manter os pares juntos.</string>
+    <string name="pdf_prepared_by">Elaborado por</string>
+    <string name="pdf_preview">Pré-visualização PDF em ecrã inteiro</string>
+    <string name="pdf_profile">Formato do PDF</string>
+    <string name="pdf_profile_note">Estas predefinições aplicam-se aos novos PDF. Não alteram documentos assinados nem PDF existentes.</string>
+    <string name="pdf_report_type">Tipo de documento</string>
+    <string name="pdf_reset_layout">Repor formato predefinido</string>
+    <string name="pdf_source_signatures">Estas assinaturas pertencem à inspeção original, não a este extrato separado.</string>
 </resources>

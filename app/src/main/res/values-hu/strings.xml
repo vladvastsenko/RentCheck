@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">A párosítás mentett azonosítókon vagy egyértelműen egyező típusokon és neveken (mérőóraszámokon) alapul. A pár nélküli tételek külön jelennek meg.</string>
     <string name="comparison_all">Minden elem</string>
     <string name="comparison_empty">Ezekben az ellenőrzésekben még nincsenek elemek vagy átadási adatok.</string>
+    <string name="pdf_act">Ingatlan átadás-átvételi jegyzőkönyve</string>
+    <string name="pdf_condition">Ingatlan állapotjelentése</string>
+    <string name="pdf_custom_title">Dokumentum címe</string>
+    <string name="pdf_damage">Kárjelentés</string>
+    <string name="pdf_footer">Lábléc</string>
+    <string name="pdf_header">Fejléc</string>
+    <string name="pdf_logo">Logó</string>
+    <string name="pdf_logo_all">Logó minden oldalon</string>
+    <string name="pdf_no_entries">Ehhez a jelentéstípushoz nincsenek bejegyzések.</string>
+    <string name="pdf_photo_pairs_note">Az összehasonlítás 9 helyett 8 fényképet használ, hogy a párok együtt maradjanak.</string>
+    <string name="pdf_prepared_by">Készítette</string>
+    <string name="pdf_preview">Teljes képernyős PDF-előnézet</string>
+    <string name="pdf_profile">PDF-elrendezés</string>
+    <string name="pdf_profile_note">Ezek az alapbeállítások az új PDF-ekre vonatkoznak. Nem módosítják az aláírt dokumentumokat vagy a meglévő PDF-eket.</string>
+    <string name="pdf_report_type">Dokumentumtípus</string>
+    <string name="pdf_reset_layout">Alapértelmezett elrendezés visszaállítása</string>
+    <string name="pdf_source_signatures">Ezek az aláírások az eredeti ellenőrzéshez tartoznak, nem ehhez a külön kivonathoz.</string>
 </resources>

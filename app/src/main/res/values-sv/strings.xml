@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Matchning bygger på sparade identifierare eller entydigt matchande typer och namn (mätarnummer). Poster utan matchning visas separat.</string>
     <string name="comparison_all">Alla delar</string>
     <string name="comparison_empty">Inga delar eller överlämningsuppgifter har lagts till i dessa kontroller.</string>
+    <string name="pdf_act">Överlämningsprotokoll för fastighet</string>
+    <string name="pdf_condition">Tillståndsrapport för fastighet</string>
+    <string name="pdf_custom_title">Dokumenttitel</string>
+    <string name="pdf_damage">Skaderapport</string>
+    <string name="pdf_footer">Sidfot</string>
+    <string name="pdf_header">Sidhuvud</string>
+    <string name="pdf_logo">Logotyp</string>
+    <string name="pdf_logo_all">Logotyp på varje sida</string>
+    <string name="pdf_no_entries">Inga poster för denna rapporttyp.</string>
+    <string name="pdf_photo_pairs_note">Vid jämförelse används 8 i stället för 9 foton för att hålla paren tillsammans.</string>
+    <string name="pdf_prepared_by">Upprättat av</string>
+    <string name="pdf_preview">PDF-förhandsgranskning i helskärm</string>
+    <string name="pdf_profile">PDF-layout</string>
+    <string name="pdf_profile_note">Dessa standardinställningar gäller nya PDF-filer. De ändrar inte signerade dokument eller befintliga PDF-filer.</string>
+    <string name="pdf_report_type">Dokumenttyp</string>
+    <string name="pdf_reset_layout">Återställ layoutens standardvärden</string>
+    <string name="pdf_source_signatures">Dessa underskrifter hör till den ursprungliga kontrollen, inte till detta separata utdrag.</string>
 </resources>

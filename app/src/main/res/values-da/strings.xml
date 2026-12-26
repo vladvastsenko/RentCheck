@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Sammenligningen bruger gemte identifikatorer eller entydigt matchende typer og navne (målernumre). Poster uden match vises separat.</string>
     <string name="comparison_all">Alle elementer</string>
     <string name="comparison_empty">Der er endnu ingen elementer eller overdragelsesoplysninger i disse inspektioner.</string>
+    <string name="pdf_act">Overdragelsesprotokol for ejendom</string>
+    <string name="pdf_condition">Tilstandsrapport for ejendom</string>
+    <string name="pdf_custom_title">Dokumenttitel</string>
+    <string name="pdf_damage">Skadesrapport</string>
+    <string name="pdf_footer">Sidefod</string>
+    <string name="pdf_header">Sidehoved</string>
+    <string name="pdf_logo">Logo</string>
+    <string name="pdf_logo_all">Logo på hver side</string>
+    <string name="pdf_no_entries">Ingen poster for denne rapporttype.</string>
+    <string name="pdf_photo_pairs_note">Ved sammenligning bruges 8 i stedet for 9 billeder for at holde parrene samlet.</string>
+    <string name="pdf_prepared_by">Udarbejdet af</string>
+    <string name="pdf_preview">PDF-forhåndsvisning i fuld skærm</string>
+    <string name="pdf_profile">PDF-layout</string>
+    <string name="pdf_profile_note">Disse standardindstillinger gælder nye PDF-filer. De ændrer ikke underskrevne dokumenter eller eksisterende PDF-filer.</string>
+    <string name="pdf_report_type">Dokumenttype</string>
+    <string name="pdf_reset_layout">Gendan standardlayout</string>
+    <string name="pdf_source_signatures">Disse underskrifter hører til den oprindelige inspektion, ikke til dette særskilte uddrag.</string>
 </resources>

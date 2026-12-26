@@ -48,7 +48,8 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           emulator-boot-timeout: 1800
-          script: ./gradlew --no-daemon :app:connectedDebugAndroidTest
+          script: |
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest && adb exec-out run-as fi.vladi.rentpdf.dev cat files/qa-pdf/RentPDF-layout-sample.pdf > app/build/outputs/RentPDF-layout-sample.pdf
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -56,4 +57,5 @@ jobs:
           path: |
             app/build/outputs/androidTest-results/connected/**
             app/build/reports/androidTests/connected/**
+            app/build/outputs/RentPDF-layout-sample.pdf
           if-no-files-found: warn

@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Atbilstību nosaka pēc saglabātajiem identifikatoriem vai viennozīmīgi atbilstošiem tipiem un nosaukumiem (skaitītāju numuriem). Neatbilstošie ieraksti tiek rādīti atsevišķi.</string>
     <string name="comparison_all">Visi elementi</string>
     <string name="comparison_empty">Šajās pārbaudēs vēl nav ievadīti elementi vai nodošanas ieraksti.</string>
+    <string name="pdf_act">Nekustamā īpašuma pieņemšanas un nodošanas akts</string>
+    <string name="pdf_condition">Nekustamā īpašuma stāvokļa pārskats</string>
+    <string name="pdf_custom_title">Dokumenta nosaukums</string>
+    <string name="pdf_damage">Bojājumu pārskats</string>
+    <string name="pdf_footer">Kājene</string>
+    <string name="pdf_header">Galvene</string>
+    <string name="pdf_logo">Logotips</string>
+    <string name="pdf_logo_all">Logotips katrā lapā</string>
+    <string name="pdf_no_entries">Šim pārskata veidam nav ierakstu.</string>
+    <string name="pdf_photo_pairs_note">Salīdzinājumā izmanto 8, nevis 9 fotoattēlus, lai saglabātu pārus.</string>
+    <string name="pdf_prepared_by">Sagatavoja</string>
+    <string name="pdf_preview">PDF priekšskatījums pilnekrānā</string>
+    <string name="pdf_profile">PDF izkārtojums</string>
+    <string name="pdf_profile_note">Šie noklusējumi attiecas uz jauniem PDF. Tie nemaina parakstītus dokumentus vai esošos PDF.</string>
+    <string name="pdf_report_type">Dokumenta veids</string>
+    <string name="pdf_reset_layout">Atjaunot noklusējuma izkārtojumu</string>
+    <string name="pdf_source_signatures">Šie paraksti attiecas uz sākotnējo pārbaudi, nevis šo atsevišķo izrakstu.</string>
 </resources>

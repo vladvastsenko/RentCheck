@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">Die Zuordnung erfolgt anhand gespeicherter Kennungen oder eindeutig übereinstimmender Typen und Namen (Zählernummern). Nicht zugeordnete Einträge werden separat angezeigt.</string>
     <string name="comparison_all">Alle Elemente</string>
     <string name="comparison_empty">Für diese Prüfungen wurden noch keine Elemente oder Übergabedaten erfasst.</string>
+    <string name="pdf_act">Übergabeprotokoll für die Immobilie</string>
+    <string name="pdf_condition">Zustandsbericht der Immobilie</string>
+    <string name="pdf_custom_title">Dokumenttitel</string>
+    <string name="pdf_damage">Schadensbericht</string>
+    <string name="pdf_footer">Fußzeile</string>
+    <string name="pdf_header">Kopfzeile</string>
+    <string name="pdf_logo">Logo</string>
+    <string name="pdf_logo_all">Logo auf jeder Seite</string>
+    <string name="pdf_no_entries">Keine Einträge für diesen Berichtstyp.</string>
+    <string name="pdf_photo_pairs_note">Beim Vergleich werden 8 statt 9 Fotos verwendet, damit die Paare zusammenbleiben.</string>
+    <string name="pdf_prepared_by">Erstellt von</string>
+    <string name="pdf_preview">PDF-Vorschau im Vollbild</string>
+    <string name="pdf_profile">PDF-Layout</string>
+    <string name="pdf_profile_note">Diese Vorgaben gelten für neue PDF-Dateien. Sie ändern weder unterschriebene Dokumente noch vorhandene PDF-Dateien.</string>
+    <string name="pdf_report_type">Dokumenttyp</string>
+    <string name="pdf_reset_layout">Standardlayout wiederherstellen</string>
+    <string name="pdf_source_signatures">Diese Unterschriften gehören zur ursprünglichen Prüfung und nicht zu diesem separaten Auszug.</string>
 </resources>

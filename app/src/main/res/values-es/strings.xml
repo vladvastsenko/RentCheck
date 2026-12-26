@@ -279,4 +279,21 @@
     <string name="comparison_matching_note">La coincidencia se basa en identificadores guardados o tipos y nombres coincidentes de forma inequívoca (números de contadores). Las entradas sin coincidencia se muestran por separado.</string>
     <string name="comparison_all">Todos los elementos</string>
     <string name="comparison_empty">No se han añadido elementos ni registros de entrega a estas inspecciones.</string>
+    <string name="pdf_act">Acta de entrega del inmueble</string>
+    <string name="pdf_condition">Informe del estado del inmueble</string>
+    <string name="pdf_custom_title">Título del documento</string>
+    <string name="pdf_damage">Informe de daños</string>
+    <string name="pdf_footer">Pie de página</string>
+    <string name="pdf_header">Encabezado</string>
+    <string name="pdf_logo">Logotipo</string>
+    <string name="pdf_logo_all">Logotipo en cada página</string>
+    <string name="pdf_no_entries">No hay entradas para este tipo de informe.</string>
+    <string name="pdf_photo_pairs_note">En la comparación se usan 8 fotos en lugar de 9 para mantener las parejas juntas.</string>
+    <string name="pdf_prepared_by">Elaborado por</string>
+    <string name="pdf_preview">Vista previa PDF a pantalla completa</string>
+    <string name="pdf_profile">Diseño del PDF</string>
+    <string name="pdf_profile_note">Estos ajustes se aplican a los nuevos PDF. No modifican documentos firmados ni PDF existentes.</string>
+    <string name="pdf_report_type">Tipo de documento</string>
+    <string name="pdf_reset_layout">Restaurar el diseño predeterminado</string>
+    <string name="pdf_source_signatures">Estas firmas pertenecen a la inspección original, no a este extracto independiente.</string>
 </resources>
