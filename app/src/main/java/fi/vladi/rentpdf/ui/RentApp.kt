@@ -79,9 +79,9 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     var itemId by rememberSaveable{mutableStateOf("")}
     var splash by rememberSaveable{mutableStateOf(true)}
     var busy by remember{mutableStateOf(false)}
-    LaunchedEffect(incoming,busy){if(incoming!=null&&!busy){exchangeSource=null;page="exchange"}}
     var itemDirty by remember{mutableStateOf(false)}
     var discardDialog by remember{mutableStateOf(false)}
+    LaunchedEffect(incoming,busy,page){if(incoming!=null&&!busy&&page=="home"){exchangeSource=null;page="exchange"}}
     val scope=rememberCoroutineScope()
     val snackbar=remember{SnackbarHostState()}
     fun act(block:suspend ()->Unit){
@@ -131,6 +131,11 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
             Spacer(Modifier.height(20.dp));Text("VLADI Mobile Tools & Vision",color=MaterialTheme.colorScheme.onPrimary)
         }
     };return}
+    if(incoming!=null&&!busy&&page!="home"&&page!="exchange")AlertDialog(
+        onDismissRequest=consumed,title={Text(l.s(R.string.exchange_import))},
+        text={Text(l.s(R.string.exchange_open_received))},
+        confirmButton={TextButton(onClick={itemDirty=false;templateDirty=false;discardDialog=false;exchangeSource=null;page="exchange"}){Text(l.s(R.string.exchange_import))}},
+        dismissButton={TextButton(onClick=consumed){Text(l.s(R.string.cancel))}})
     if(discardDialog)Confirm(l,l.s(R.string.discard_changes)){yes->discardDialog=false;if(yes)back(true)}
     val property=properties.find{it.id==propertyId}
     val current=inspections.find{it.id==inspectionId}
@@ -191,18 +196,18 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
                     "handover"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->HandoverScreen(l,d,busy,store,properties.find{it.id==d.inspection.propertyId}?.currency.orEmpty(),{v->act{repo.saveRecord(v)}},{v->act{repo.removeRecord(v).forEach(store::discard)}},{v->act{repo.sign(v)}},{v->act{repo.removeSignature(v)}},
                         {id,uri->act{val photo=store.importPhoto(id,uri);try{repo.addRecordPhoto(photo)}catch(t:Throwable){store.discard(photo);throw t}}},
                         {p->act{if(repo.removeRecordPhoto(p))store.discard(p)}},{scope.launch{snackbar.showSnackbar(l.s(R.string.failed))}})}
-                    "pdf"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->PdfScreen(l,settings,d,repo,store,entitlement)}
+                    "pdf"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->PdfScreen(l,settings,d,repo,store,entitlement){busy=it}}
                     "compare"->ComparisonPicker(l,properties,inspections,compareProperty,compareBefore,compareAfter,
                         {pid,before,after->compareProperty=pid;compareBefore=before;compareAfter=after;page="compare_detail"},
                         {pid->propertyId=pid;page="new"})
                     "compare_detail","compare_pdf"->ComparisonPair(l,repo,compareBefore,compareAfter){
                         before,after->
-                        if(page=="compare_pdf")PdfScreen(l,settings,after,repo,store,entitlement,before)
+                        if(page=="compare_pdf")PdfScreen(l,settings,after,repo,store,entitlement,before){busy=it}
                         else CompareScreen(l,before,after,store,entitlement.permits(Feature.EXTENDED_COMPARISON,after.inspection.propertyId)){page="compare_pdf"}
                     }
                     "settings"->SettingsScreen(l,settings,entitlement,appLock,{page="backup"},{page="pdf_profile"}){value->act{settingsRepo.save(value)}}
                     "plans"->PlansScreen(l,entitlement)
-                    "exchange"->ExchangeScreen(l,repo,store,settings,exchangeSource,incoming,entitlement,consumed)
+                    "exchange"->ExchangeScreen(l,repo,store,settings,exchangeSource,incoming,entitlement,consumed){busy=it}
                     "documents"->DocumentsScreen(l,repo,properties,documentsProperty){busy=it}
                     "calendar"->CalendarScreen(l,repo,settingsRepo,settings,properties,inspections){inspectionId=it;page="inspection"}
                     "backup"->BackupScreen(l,entitlement,settingsRepo) { busy=it }

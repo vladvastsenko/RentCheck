@@ -333,4 +333,6 @@
     <string name="template_property_layout">Lista de habitaciones de la propiedad</string>
     <string name="template_from_inspection">Guardar como plantilla</string>
     <string name="template_elements_count">Elementos: %1$d</string>
+    <string name="exchange_open_received">¿Abrir el documento recibido? Los cambios no guardados en esta pantalla pueden perderse.</string>
+    <string name="exchange_enclosed_pdf">PDF adjunto — no forma parte del contenido firmado.</string>
 </resources>

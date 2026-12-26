@@ -333,4 +333,6 @@
     <string name="template_property_layout">Ruimtelijst van het pand</string>
     <string name="template_from_inspection">Opslaan als sjabloon</string>
     <string name="template_elements_count">Onderdelen: %1$d</string>
+    <string name="exchange_open_received">Het ontvangen document openen? Niet-opgeslagen wijzigingen op dit scherm kunnen verloren gaan.</string>
+    <string name="exchange_enclosed_pdf">Bijgevoegde PDF — geen onderdeel van de ondertekende inhoud.</string>
 </resources>

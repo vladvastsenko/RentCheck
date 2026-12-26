@@ -79,6 +79,13 @@ class ExchangeTest {
             }finally{remote.close()}
         }finally{s.close()}
     }
+    @Test fun readyButUnsignedContentCannotBeRehashedOnSave(){
+        val s=fixture("v1-ready.rentpdf")
+        try{
+            s.document.getJSONObject("inspection").put("address","Tampered before signature")
+            assertThrows(IllegalArgumentException::class.java){Container.write(s,ByteArrayOutputStream())}
+        }finally{s.close()}
+    }
     @Test fun encryptedEnvelopeRoundTripAndWrongPassword(){
         val zip=instrumentation.context.assets.open("v1-ready.rentpdf").use{it.readBytes()}
         val password="Test-ÄΩ-12345"

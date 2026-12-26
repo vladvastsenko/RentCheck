@@ -333,4 +333,6 @@
     <string name="template_property_layout">Ejendommens rumliste</string>
     <string name="template_from_inspection">Gem som skabelon</string>
     <string name="template_elements_count">Elementer: %1$d</string>
+    <string name="exchange_open_received">Åbn det modtagne dokument? Ændringer, der ikke er gemt på denne skærm, kan gå tabt.</string>
+    <string name="exchange_enclosed_pdf">Vedlagt PDF — ikke en del af det underskrevne indhold.</string>
 </resources>

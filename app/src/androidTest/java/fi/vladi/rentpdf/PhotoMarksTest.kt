@@ -46,6 +46,10 @@ class PhotoMarksTest {
             assertNull(repo.savePhotoMarks(original,marked))
             assertTrue(store.verify(original));assertEquals(original.sha256,store.hash(store.file(original.original)))
             assertNotEquals(original.sha256,marked.annotationSha256)
+            assertEquals(store.file(original.original),store.reportFile(original))
+            assertEquals(store.file(marked.displayFile),store.reportFile(marked))
+            assertTrue(runCatching{store.reportFile(marked.copy(annotationSha256="0".repeat(64)))}.isFailure)
+            assertTrue(runCatching{store.reportFile(original.copy(sha256="0".repeat(64)))}.isFailure)
             val rendered=BitmapFactory.decodeFile(store.file(marked.displayFile).path)
             try{assertTrue((0 until rendered.height).any{y->(0 until rendered.width).any{x->rendered.getPixel(x,y)!=Color.WHITE}})}finally{rendered.recycle()}
             repo.finish(inspection)

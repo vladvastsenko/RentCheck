@@ -19,12 +19,16 @@ import androidx.compose.ui.window.SecureFlagPolicy
 import fi.vladi.rentpdf.R
 import fi.vladi.rentpdf.security.AppLock
 
+internal val LocalProtectionLocked=compositionLocalOf{false}
+
 /** Never mount private content before the first unlock. Afterwards a modal
  * covers it without discarding in-progress forms and pending file operations. */
 @Composable fun ProtectionGate(locked:Boolean,l:Labels,authenticating:Boolean,available:Boolean,unlock:((Boolean)->Unit)->Unit,content:@Composable ()->Unit){
     var mounted by remember{mutableStateOf(!locked)}
     if(!locked&&!mounted)SideEffect{mounted=true}
-    if(mounted)Box(Modifier.fillMaxSize().then(if(locked)Modifier.clearAndSetSemantics{} else Modifier)){content()}
+    if(mounted)CompositionLocalProvider(LocalProtectionLocked provides locked){
+        Box(Modifier.fillMaxSize().then(if(locked)Modifier.clearAndSetSemantics{} else Modifier)){content()}
+    }
     if(locked){
         var failed by remember{mutableStateOf(false)}
         Dialog(onDismissRequest={},properties=DialogProperties(dismissOnBackPress=false,dismissOnClickOutside=false,usePlatformDefaultWidth=false,securePolicy=SecureFlagPolicy.SecureOn,decorFitsSystemWindows=false)){

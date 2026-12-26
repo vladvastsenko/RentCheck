@@ -333,4 +333,6 @@
     <string name="template_property_layout">Seznam místností objektu</string>
     <string name="template_from_inspection">Uložit jako šablonu</string>
     <string name="template_elements_count">Prvky: %1$d</string>
+    <string name="exchange_open_received">Otevřít přijatý dokument? Neuložené změny na této obrazovce mohou být ztraceny.</string>
+    <string name="exchange_enclosed_pdf">Přiložené PDF — není součástí podepsaného obsahu.</string>
 </resources>

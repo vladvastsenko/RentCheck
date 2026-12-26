@@ -21,6 +21,10 @@ class ExchangeStore(context:Context){
     private val cache=File(context.cacheDir,"exchange-stage").apply{check(isDirectory||mkdirs())}
     private val outgoing=File(context.cacheDir,"exchange-out").apply{check(isDirectory||mkdirs())}
     // System choosers may read asynchronously. Share a frozen copy, not a mutable saved slot.
+    fun markShared(slot:String){
+        val s=open(slot)
+        try{if(!s.closed&&s.ready&&!s.manifest.getBoolean("sent")){s.shared();save(slot,s)}}finally{s.close()}
+    }
     fun shareCopy(slot:String):File=saved(slot).copyTo(File(outgoing,"RentPDF-"+newId()+".rentpdf"))
     fun attachmentCopy(session:PortableSession,a:JSONObject):File{
         val suffix=if(a.optString("mimeType")=="application/pdf")".pdf" else ".bin"

@@ -24,6 +24,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class MainActivity:AppCompatActivity(){
+    companion object{private val cacheCleanupStarted=java.util.concurrent.atomic.AtomicBoolean(false)}
     private lateinit var appLock:AppLock
     private val offReceiver=object:BroadcastReceiver(){override fun onReceive(context:Context,intent:Intent){if(intent.action==Intent.ACTION_SCREEN_OFF)appLock.screenOff()}}
     override fun onStart(){super.onStart();appLock.onStart()}
@@ -35,9 +36,13 @@ class MainActivity:AppCompatActivity(){
         if(uri?.scheme=="content")incoming=uri
     }
     override fun onNewIntent(intent:Intent){super.onNewIntent(intent);setIntent(intent);receive(intent)}
+    override fun onSaveInstanceState(outState:Bundle){
+        incoming?.let{outState.putString("pending_exchange_uri",it.toString())}
+        super.onSaveInstanceState(outState)
+    }
     override fun onCreate(savedInstanceState:Bundle?){
         super.onCreate(savedInstanceState)
-        if(savedInstanceState==null)receive(intent)
+        if(savedInstanceState==null)receive(intent) else incoming=savedInstanceState.getString("pending_exchange_uri")?.let(Uri::parse)
         appLock=AppLock(this)
         ContextCompat.registerReceiver(this,offReceiver,IntentFilter(Intent.ACTION_SCREEN_OFF),ContextCompat.RECEIVER_NOT_EXPORTED)
         enableEdgeToEdge()
@@ -51,6 +56,12 @@ class MainActivity:AppCompatActivity(){
                     cacheDir.listFiles().orEmpty().filter{it.isDirectory&&it.name.startsWith("rentbackup-")&&System.currentTimeMillis()-it.lastModified()>24L*60*60*1000}.forEach{it.deleteRecursively()}
                     // Shared encrypted copies are temporary; never remove a current share.
                     java.io.File(cacheDir,"backup-share").listFiles().orEmpty().filter{it.isDirectory&&System.currentTimeMillis()-it.lastModified()>24L*60*60*1000}.forEach{it.deleteRecursively()}
+                    if(cacheCleanupStarted.compareAndSet(false,true)){
+                        val cutoff=System.currentTimeMillis()-24L*60*60*1000
+                        listOf("exchange-stage","exchange-out","camera-captures").forEach{name->
+                            java.io.File(cacheDir,name).listFiles().orEmpty().filter{it.lastModified()<cutoff}.forEach{it.deleteRecursively()}
+                        }
+                    }
                     repo.dao.unhashedPhotos().forEach{photo->
                     runCatching{val file=store.file(photo.original);repo.dao.fillPhotoMetadata(photo.id,store.hash(file),store.captureDate(file))}
                 }}

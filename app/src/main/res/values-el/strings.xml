@@ -333,4 +333,6 @@
     <string name="template_property_layout">Λίστα χώρων ακινήτου</string>
     <string name="template_from_inspection">Αποθήκευση ως πρότυπο</string>
     <string name="template_elements_count">Στοιχεία: %1$d</string>
+    <string name="exchange_open_received">Άνοιγμα του ληφθέντος εγγράφου; Οι μη αποθηκευμένες αλλαγές σε αυτή την οθόνη ενδέχεται να χαθούν.</string>
+    <string name="exchange_enclosed_pdf">Συνημμένο PDF — δεν αποτελεί μέρος του υπογεγραμμένου περιεχομένου.</string>
 </resources>

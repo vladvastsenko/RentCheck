@@ -333,4 +333,6 @@
     <string name="template_property_layout">Seznam prostorov nepremičnine</string>
     <string name="template_from_inspection">Shrani kot predlogo</string>
     <string name="template_elements_count">Elementi: %1$d</string>
+    <string name="exchange_open_received">Odpreti prejeti dokument? Neshranjene spremembe na tem zaslonu se lahko izgubijo.</string>
+    <string name="exchange_enclosed_pdf">Priloženi PDF — ni del podpisane vsebine.</string>
 </resources>

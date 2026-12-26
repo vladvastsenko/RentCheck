@@ -333,4 +333,6 @@
     <string name="template_property_layout">Liste des pièces du bien</string>
     <string name="template_from_inspection">Enregistrer comme modèle</string>
     <string name="template_elements_count">Éléments : %1$d</string>
+    <string name="exchange_open_received">Ouvrir le document reçu ? Les modifications non enregistrées sur cet écran peuvent être perdues.</string>
+    <string name="exchange_enclosed_pdf">PDF joint — ne fait pas partie du contenu signé.</string>
 </resources>

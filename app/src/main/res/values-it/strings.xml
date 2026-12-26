@@ -333,4 +333,6 @@
     <string name="template_property_layout">Elenco stanze della proprietà</string>
     <string name="template_from_inspection">Salva come modello</string>
     <string name="template_elements_count">Elementi: %1$d</string>
+    <string name="exchange_open_received">Aprire il documento ricevuto? Le modifiche non salvate in questa schermata potrebbero andare perse.</string>
+    <string name="exchange_enclosed_pdf">PDF allegato — non fa parte del contenuto firmato.</string>
 </resources>

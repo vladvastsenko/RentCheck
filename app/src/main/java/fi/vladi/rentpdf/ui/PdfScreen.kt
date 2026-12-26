@@ -47,7 +47,7 @@ import java.util.Locale
 import kotlin.math.sqrt
 
 fun languageName(l:Labels,id:String)=when(id){"system"->l.s(R.string.system);""->l.s(R.string.none);else->Locale.forLanguageTag(id).getDisplayLanguage(Locale.forLanguageTag(id)).replaceFirstChar{it.titlecase(Locale.forLanguageTag(id))}}
-@Composable fun PdfScreen(l:Labels,settings:Settings,d:InspectionDetails,repo:Repository,store:PhotoStore,entitlement:Entitlement,selectedBefore:InspectionDetails?=null){
+@Composable fun PdfScreen(l:Labels,settings:Settings,d:InspectionDetails,repo:Repository,store:PhotoStore,entitlement:Entitlement,selectedBefore:InspectionDetails?=null,onBusyChange:(Boolean)->Unit={}){
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
     val bilingual=entitlement.permits(Feature.BILINGUAL_PDF,d.inspection.propertyId)
@@ -89,12 +89,12 @@ fun languageName(l:Labels,id:String)=when(id){"system"->l.s(R.string.system);""-
             TextButton(onClick={options=options.copy(profile=settings.pdfProfile,paper=settings.pdfProfile.paper,photosPerPage=settings.pdfProfile.photosPerPage)}){Text(l.s(R.string.pdf_reset_layout))}
         }
         Button(enabled=!busy&&(!manualComparison||extended)&& (options.comparison||options.kind!=ReportKind.CUSTOM||options.customTitle.isNotBlank()),onClick={
-            busy=true;error=false;file=null
+            busy=true;onBusyChange(true);error=false;file=null
             val selected=options.forEntitlement(entitlement,d.inspection.propertyId)
             scope.launch{try{
                 val baseline=if(selected.comparison)selectedBefore?:d.inspection.baselineId?.let{repo.dao.load(it)}else null
                 file=ReportPdf.generate(context,d,baseline,selected,store)
-            }catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
+            }catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false;onBusyChange(false)}}
         },modifier=Modifier.fillMaxWidth().testTag("generate-pdf")){Text(l.s(R.string.generate_pdf))}
         if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
         if(error)Text(l.s(R.string.failed),color=MaterialTheme.colorScheme.error)

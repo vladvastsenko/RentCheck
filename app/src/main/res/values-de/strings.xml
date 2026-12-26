@@ -333,4 +333,6 @@
     <string name="template_property_layout">Raumliste des Objekts</string>
     <string name="template_from_inspection">Als Vorlage speichern</string>
     <string name="template_elements_count">Prüfpunkte: %1$d</string>
+    <string name="exchange_open_received">Empfangenes Dokument öffnen? Nicht gespeicherte Änderungen auf diesem Bildschirm können verloren gehen.</string>
+    <string name="exchange_enclosed_pdf">Beigefügte PDF-Datei — nicht Teil des unterzeichneten Inhalts.</string>
 </resources>

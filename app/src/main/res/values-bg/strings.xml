@@ -333,4 +333,6 @@
     <string name="template_property_layout">Списък на помещенията на имота</string>
     <string name="template_from_inspection">Запазване като шаблон</string>
     <string name="template_elements_count">Елементи: %1$d</string>
+    <string name="exchange_open_received">Отваряне на получения документ? Незапазените промени на този екран може да се загубят.</string>
+    <string name="exchange_enclosed_pdf">Приложен PDF — не е част от подписаното съдържание.</string>
 </resources>

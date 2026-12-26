@@ -268,7 +268,9 @@ object Container {
         }catch(e:Throwable){stage.deleteRecursively();throw e}
     }
     fun write(s:PortableSession,output:OutputStream){
-        s.rehash()
+        // Ready content is frozen even before the first participant signs.
+        if(s.ready||s.closed||s.signed.isNotEmpty())require(s.hash==s.contentHash()){"Frozen document changed"}
+        else s.rehash()
         Canonical.write(s.file("manifest.json"),s.manifest)
         Canonical.write(s.file("document.json"),s.document)
         Canonical.write(s.file("participants.json"),s.participants)
@@ -278,6 +280,7 @@ object Container {
         require(files.size<MAX_ENTRIES&&files.sumOf{it.second.length()}<=MAX_TOTAL)
         val checks=JSONObject();files.forEach{(p,f)->require(allowed(p)&&f.length()<=(if(p in roots)Canonical.MAX_JSON else MAX_FILE));checks.put(p,Canonical.hash(f))}
         Canonical.write(s.file("checksums.json"),obj("files" to checks))
+        require(files.sumOf{it.second.length()}+s.file("checksums.json").length()<=MAX_TOTAL)
         ZipOutputStream(output.buffered()).use{zip->
             zip.setLevel(0)
             (files+("checksums.json" to s.file("checksums.json"))).forEach{(p,f)->zip.putNextEntry(ZipEntry(p));f.inputStream().use{it.copyTo(zip)};zip.closeEntry()}
@@ -315,7 +318,13 @@ object Container {
         }
         require(before==null||before.inspection.propertyId==after.inspection.propertyId)
         allPhotos.forEach{p->
-            refs.add(p.original);verified(p.original,p.sha256)
+            if(refs.add(p.original)){
+                verified(p.original,p.sha256)
+                // A matching checksum alone does not make an asset a viewable photo.
+                val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
+                BitmapFactory.decodeFile(s.file(p.original).path,bounds)
+                require(bounds.outWidth in 1..30000&&bounds.outHeight in 1..30000){"Invalid photo"}
+            }else verified(p.original,p.sha256)
         }
         // Optional interoperable attachments and annotated images are immutable referenced assets.
         listOf("attachments","annotations").forEach{key->s.document.getJSONArray(key).objects().forEach{a->
@@ -325,7 +334,7 @@ object Container {
         s.document.getJSONArray("history").objects().forEach{e->e.id("id");iso(e.text("at"));e.text("action");e.nullString("parentSha256")?.let(::sha)}
         s.signed.forEach{d->
             s.party(d.id("participantId"));require(d.id("documentId")==s.id&&d.getInt("revision")==s.revision&&d.text("contentSha256")==s.hash)
-            iso(d.text("at"))
+            iso(d.text("at"));require(d.get("acknowledged") is Boolean&&d.get("revision") is Int)
             when(d.text("decision")){
                 "SIGN"->{require(d.getBoolean("acknowledged")&&d.text("reason").isEmpty());val path=d.text("path");require(path=="signatures/"+d.id("id")+".png")
                     refs.add(path);val f=s.file(path);require(f.isFile&&f.length()<=4*1024*1024&&Canonical.hash(f)==sha(d.text("sha256")))

@@ -333,4 +333,6 @@
     <string name="template_property_layout">Lista camerelor imobilului</string>
     <string name="template_from_inspection">Salvați ca șablon</string>
     <string name="template_elements_count">Elemente: %1$d</string>
+    <string name="exchange_open_received">Deschideți documentul primit? Modificările nesalvate de pe acest ecran se pot pierde.</string>
+    <string name="exchange_enclosed_pdf">PDF atașat — nu face parte din conținutul semnat.</string>
 </resources>

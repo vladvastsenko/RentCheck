@@ -333,4 +333,6 @@
     <string name="template_property_layout">Помещения объекта</string>
     <string name="template_from_inspection">Сохранить как шаблон</string>
     <string name="template_elements_count">Элементов: %1$d</string>
+    <string name="exchange_open_received">Открыть полученный документ? Несохранённые изменения на этом экране могут быть потеряны.</string>
+    <string name="exchange_enclosed_pdf">Вложенный PDF — не является частью подписанного содержания.</string>
 </resources>

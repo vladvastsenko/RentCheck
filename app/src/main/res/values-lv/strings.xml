@@ -333,4 +333,6 @@
     <string name="template_property_layout">Īpašuma telpu saraksts</string>
     <string name="template_from_inspection">Saglabāt kā veidni</string>
     <string name="template_elements_count">Elementi: %1$d</string>
+    <string name="exchange_open_received">Atvērt saņemto dokumentu? Nesaglabātās izmaiņas šajā ekrānā var tikt zaudētas.</string>
+    <string name="exchange_enclosed_pdf">Pievienotais PDF — nav parakstītā satura daļa.</string>
 </resources>

@@ -34,7 +34,7 @@ data class PdfParty(val role:String,val name:String,val signedAt:String?,val ack
 data class SigningAppendix(val documentId:String,val revision:Int,val hash:String,val parties:List<PdfParty>,val attachments:List<String> = emptyList())
 private data class PhotoCell(val photo:Photo?,val title:String,val detail:String="")
 object ReportPdf {
-    suspend fun generate(context:Context, after:InspectionDetails,before:InspectionDetails?,options:PdfOptions,store:PhotoStore):File=generate(context,after,before,options,{p->store.file(p.displayFile)},null)
+    suspend fun generate(context:Context, after:InspectionDetails,before:InspectionDetails?,options:PdfOptions,store:PhotoStore):File=generate(context,after,before,options,store::reportFile,null)
     suspend fun generate(context:Context,after:InspectionDetails,before:InspectionDetails?,options:PdfOptions,photoFile:(Photo)->File,appendix:SigningAppendix?):File=withContext(Dispatchers.IO){
         require(!options.comparison || (before!=null && before.inspection.id!=after.inspection.id && before.inspection.propertyId==after.inspection.propertyId))
         require(options.paper in listOf("A4","A3"))

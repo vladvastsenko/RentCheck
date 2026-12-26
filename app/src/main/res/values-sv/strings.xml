@@ -333,4 +333,6 @@
     <string name="template_property_layout">Fastighetens rumslista</string>
     <string name="template_from_inspection">Spara som mall</string>
     <string name="template_elements_count">Objekt: %1$d</string>
+    <string name="exchange_open_received">Öppna det mottagna dokumentet? Ändringar som inte har sparats på den här skärmen kan gå förlorade.</string>
+    <string name="exchange_enclosed_pdf">Bifogad PDF — ingår inte i det signerade innehållet.</string>
 </resources>

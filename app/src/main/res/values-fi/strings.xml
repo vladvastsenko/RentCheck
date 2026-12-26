@@ -333,4 +333,6 @@
     <string name="template_property_layout">Kiinteistön huoneluettelo</string>
     <string name="template_from_inspection">Tallenna pohjaksi</string>
     <string name="template_elements_count">Kohteita: %1$d</string>
+    <string name="exchange_open_received">Avataanko vastaanotettu asiakirja? Tämän näytön tallentamattomat muutokset voivat kadota.</string>
+    <string name="exchange_enclosed_pdf">Liitetty PDF — ei ole osa allekirjoitettua sisältöä.</string>
 </resources>

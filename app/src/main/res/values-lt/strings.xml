@@ -333,4 +333,6 @@
     <string name="template_property_layout">Objekto patalpų sąrašas</string>
     <string name="template_from_inspection">Išsaugoti kaip šabloną</string>
     <string name="template_elements_count">Elementų: %1$d</string>
+    <string name="exchange_open_received">Atidaryti gautą dokumentą? Neišsaugoti šio ekrano pakeitimai gali būti prarasti.</string>
+    <string name="exchange_enclosed_pdf">Pridėtas PDF — nėra pasirašyto turinio dalis.</string>
 </resources>

@@ -333,4 +333,6 @@
     <string name="template_property_layout">Popis prostorija nekretnine</string>
     <string name="template_from_inspection">Spremi kao predložak</string>
     <string name="template_elements_count">Elementi: %1$d</string>
+    <string name="exchange_open_received">Otvoriti primljeni dokument? Nespremljene promjene na ovom zaslonu mogu se izgubiti.</string>
+    <string name="exchange_enclosed_pdf">Priloženi PDF — nije dio potpisanog sadržaja.</string>
 </resources>

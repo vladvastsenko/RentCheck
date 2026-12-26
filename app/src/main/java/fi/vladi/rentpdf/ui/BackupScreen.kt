@@ -88,7 +88,7 @@ import kotlinx.coroutines.*
             pendingPresentation=result.presentation
         }
     }}
-    pendingPresentation?.let{presentation->
+    if(!LocalProtectionLocked.current)pendingPresentation?.let{presentation->
         AlertDialog(onDismissRequest={pendingPresentation=null},title={Text(l.s(R.string.backup_settings_title))},
             text={Text(l.s(R.string.backup_settings_note))},
             confirmButton={TextButton(onClick={

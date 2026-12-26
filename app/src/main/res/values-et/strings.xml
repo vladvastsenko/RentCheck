@@ -333,4 +333,6 @@
     <string name="template_property_layout">Objekti ruumide loend</string>
     <string name="template_from_inspection">Salvesta mallina</string>
     <string name="template_elements_count">Elemente: %1$d</string>
+    <string name="exchange_open_received">Kas avada saadud dokument? Selle kuva salvestamata muudatused võivad kaduma minna.</string>
+    <string name="exchange_enclosed_pdf">Lisatud PDF — ei kuulu allkirjastatud sisu hulka.</string>
 </resources>

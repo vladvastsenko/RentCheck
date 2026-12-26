@@ -333,4 +333,6 @@
     <string name="template_property_layout">Eiendommens romliste</string>
     <string name="template_from_inspection">Lagre som mal</string>
     <string name="template_elements_count">Elementer: %1$d</string>
+    <string name="exchange_open_received">Åpne det mottatte dokumentet? Endringer som ikke er lagret på denne skjermen, kan gå tapt.</string>
+    <string name="exchange_enclosed_pdf">Vedlagt PDF — ikke en del av det signerte innholdet.</string>
 </resources>

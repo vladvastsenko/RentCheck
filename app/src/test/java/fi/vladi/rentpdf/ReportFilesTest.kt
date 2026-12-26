@@ -3,6 +3,7 @@ package fi.vladi.rentpdf
 import fi.vladi.rentpdf.data.DateOnly
 import fi.vladi.rentpdf.data.Inspection
 import fi.vladi.rentpdf.pdf.ReportFiles
+import fi.vladi.rentpdf.exchange.Canonical
 import java.io.File
 import org.junit.Assert.*
 import org.junit.Rule
@@ -37,11 +38,17 @@ class ReportFilesTest {
 
     @Test fun importedReportKeepsReadableNameWithoutDuplicating(){
         val root=temp.newFolder("received")
-        val asset=File(temp.newFolder("container"),"a".repeat(64)+".pdf").apply{writeText("signed pdf")}
+        val asset=File(temp.newFolder("container"),Canonical.hash("signed pdf".toByteArray())+".pdf").apply{writeText("signed pdf")}
         val first=ReportFiles.copyReceived(root,inspection,asset)
         val second=ReportFiles.copyReceived(root,inspection,asset)
         assertEquals(ReportFiles.name(inspection),first.name);assertEquals(first,second)
         assertEquals("signed pdf",first.readText())
         assertEquals(listOf(first),ReportFiles.list(root))
+        first.writeText("forged pdf") // Same size, different bytes.
+        assertEquals(first,ReportFiles.copyReceived(root,inspection,asset))
+        assertEquals("signed pdf",first.readText())
+        asset.writeText("forged pdf")
+        assertThrows(IllegalArgumentException::class.java){ReportFiles.copyReceived(root,inspection,asset)}
+        assertEquals("signed pdf",first.readText())
     }
 }

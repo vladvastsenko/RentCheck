@@ -333,4 +333,6 @@
     <string name="template_property_layout">Lista pomieszczeń nieruchomości</string>
     <string name="template_from_inspection">Zapisz jako szablon</string>
     <string name="template_elements_count">Elementy: %1$d</string>
+    <string name="exchange_open_received">Otworzyć otrzymany dokument? Niezapisane zmiany na tym ekranie mogą zostać utracone.</string>
+    <string name="exchange_enclosed_pdf">Załączony PDF — nie stanowi części podpisanej treści.</string>
 </resources>

@@ -50,7 +50,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
     DocumentStatus.PARTIAL->R.string.exchange_partial;DocumentStatus.SIGNED->R.string.exchange_signed;DocumentStatus.REJECTED->R.string.exchange_rejected
     DocumentStatus.ANNULLED->R.string.exchange_annulled;DocumentStatus.ARCHIVED->R.string.exchange_archived
 })
-@Composable fun ExchangeScreen(l:Labels,repo:Repository,photos:PhotoStore,settings:Settings,sourceId:String?,incomingUri:Uri?=null,entitlement:Entitlement=PrototypeEntitlements.current(),consumed:()->Unit={}){
+@Composable fun ExchangeScreen(l:Labels,repo:Repository,photos:PhotoStore,settings:Settings,sourceId:String?,incomingUri:Uri?=null,entitlement:Entitlement=PrototypeEntitlements.current(),consumed:()->Unit={},onBusyChange:(Boolean)->Unit={}){
     val ctx=LocalContext.current;val scope=rememberCoroutineScope()
     val store=remember{ExchangeStore(ctx.applicationContext)}
     var listing by remember{mutableStateOf(emptyList<StoredDocument>())}
@@ -64,7 +64,12 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
     var stamp by remember{mutableIntStateOf(0)}
     var pdf by remember{mutableStateOf<File?>(null)}
     var incomingPdf by remember{mutableStateOf<File?>(null)}
-    var passwordUri by remember{mutableStateOf<Uri?>(null)}
+    var passwordUri by rememberSaveable{mutableStateOf<Uri?>(null)}
+    var conflictUri by remember{mutableStateOf<Uri?>(null)}
+    val latestIncoming by rememberUpdatedState(incomingUri)
+    val latestConsumed by rememberUpdatedState(consumed)
+    val latestBusyChange by rememberUpdatedState(onBusyChange)
+    fun consume(uri:Uri){if(latestIncoming==uri)latestConsumed()}
     var encryptDialog by remember{mutableStateOf(false)}
     var photoFor by rememberSaveable{mutableStateOf<String?>(null)}
     var recordPhotoFor by rememberSaveable{mutableStateOf(false)}
@@ -72,37 +77,46 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
     fun closeCurrent(){session?.close();session=null;slot=null;pdf=null;incomingPdf=null}
     fun runWork(block:suspend ()->Unit){
         if(busy)return
-        busy=true;error=false
+        busy=true;latestBusyChange(true);error=false
         scope.launch{
             try{block()}catch(e:CancellationException){throw e}catch(_:Exception){error=true}
-            finally{busy=false}
+            finally{busy=false;latestBusyChange(false)}
         }
     }
     suspend fun refresh(){listing=withContext(Dispatchers.IO){store.list()}}
     suspend fun open(id:String){
-        val s=withContext(Dispatchers.IO){store.open(id)}
-        closeCurrent();slot=id;session=s;integrity=true;stamp++
+        var opened:PortableSession?=null
+        try{
+            withContext(Dispatchers.IO){opened=store.open(id)}
+            closeCurrent();slot=id;session=opened;opened=null;integrity=true;stamp++
+        }finally{opened?.close()}
     }
     fun mutate(block:(PortableSession)->Unit){
         val id=slot?:return;val old=session?:return
         runWork{
             // Work on a validated private copy. Publish only after successful atomic save.
-            val next=withContext(Dispatchers.IO){
-                val s=store.open(id)
-                try{block(s);store.save(id,s);s}catch(t:Throwable){s.close();throw t}
-            }
-            old.close();session=next;integrity=true;stamp++;pdf=null;incomingPdf=null;refresh()
+            var next:PortableSession?=null
+            try{
+                withContext(Dispatchers.IO){val s=store.open(id);next=s;block(s);store.save(id,s)}
+                old.close();session=next;next=null;integrity=true;stamp++;pdf=null;incomingPdf=null;refresh()
+            }finally{next?.close()}
         }
     }
     fun importUri(uri:Uri,password:String?=null){
         runWork{
-            val result=try{withContext(Dispatchers.IO){requireNotNull(ctx.contentResolver.openInputStream(uri)).use{store.import(it,password)}}}
-            catch(_:PasswordRequired){passwordUri=uri;return@runWork}
-            catch(e:javax.crypto.AEADBadTagException){passwordUri=uri;error=true;return@runWork}
-            when(result){
-                is ImportResult.Accepted->{open(result.slot);refresh()}
-                is ImportResult.Conflict->{conflict?.incoming?.close();conflict=result}
-            }
+            var result:ImportResult?=null
+            try{
+                withContext(Dispatchers.IO){result=requireNotNull(ctx.contentResolver.openInputStream(uri)).use{store.import(it,password)}}
+                when(val imported=result){
+                    is ImportResult.Accepted->{open(imported.slot);refresh();consume(uri)}
+                    is ImportResult.Conflict->{conflict?.incoming?.close();conflict=imported;conflictUri=uri;result=null}
+                    null->throw IllegalStateException("Missing import result")
+                }
+            }catch(_:PasswordRequired){passwordUri=uri}
+            catch(_:javax.crypto.AEADBadTagException){passwordUri=uri;error=true}
+            catch(e:CancellationException){throw e}
+            catch(e:Exception){consume(uri);throw e}
+            finally{(result as? ImportResult.Conflict)?.incoming?.close()}
         }
     }
     val importLauncher=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->uri?.let{importUri(it)}}
@@ -131,24 +145,29 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
             }
         }
     }
-    LaunchedEffect(incomingUri,busy){if(incomingUri!=null&&!busy){consumed();importUri(incomingUri)}}
+    LaunchedEffect(incomingUri,busy,passwordUri,conflict){if(incomingUri!=null&&!busy&&passwordUri==null&&conflict==null)importUri(incomingUri)}
     DisposableEffect(Unit){onDispose{session?.close();conflict?.incoming?.close()}}
-    BackHandler(enabled=session!=null&&!busy){closeCurrent()}
-    conflict?.let{c->
-        AlertDialog(onDismissRequest={c.incoming.close();conflict=null},title={Text(l.s(R.string.exchange_conflict))},
+    BackHandler(enabled=busy||session!=null){if(!busy)closeCurrent()}
+    fun dismissConflict(){conflict?.incoming?.close();conflict=null;conflictUri?.let(::consume);conflictUri=null}
+    val locked=LocalProtectionLocked.current
+    if(!locked)conflict?.let{c->
+        AlertDialog(onDismissRequest={if(!busy)dismissConflict()},title={Text(l.s(R.string.exchange_conflict))},
             text={Text(l.s(R.string.exchange_conflict_note)+"\n"+c.existing.joinToString("\n"){l.s(R.string.revision_number,it.revision)+" · "+it.hash.take(12)})},
-            confirmButton={TextButton(enabled=!busy,onClick={runWork{val id=withContext(Dispatchers.IO){store.keep(c.incoming)};conflict=null;open(id);refresh()}}){Text(l.s(R.string.exchange_keep_both))}},
-            dismissButton={TextButton(onClick={c.incoming.close();conflict=null}){Text(l.s(R.string.cancel))}})
+            confirmButton={TextButton(enabled=!busy,onClick={runWork{
+                // Detach the staged conflict so disposal cannot delete files during the save.
+                val uri=conflictUri;conflict=null;conflictUri=null
+                try{val id=withContext(Dispatchers.IO){store.keep(c.incoming)};open(id);refresh();uri?.let(::consume)}
+                finally{c.incoming.close()}
+            }}){Text(l.s(R.string.exchange_keep_both))}},
+            dismissButton={TextButton(enabled=!busy,onClick=::dismissConflict){Text(l.s(R.string.cancel))}})
     }
-    passwordUri?.let{uri->PasswordDialog(l,false,{passwordUri=null}){password->passwordUri=null;importUri(uri,password)}}
-    if(encryptDialog)PasswordDialog(l,true,{encryptDialog=false}){password->
+    if(!locked)passwordUri?.let{uri->PasswordDialog(l,false,{passwordUri=null;consume(uri)}){password->passwordUri=null;importUri(uri,password)}}
+    if(!locked&&encryptDialog)PasswordDialog(l,true,{encryptDialog=false}){password->
         encryptDialog=false
         runWork{
-            val file=withContext(Dispatchers.IO){
-                val id=requireNotNull(slot);val s=requireNotNull(session)
-                if(!s.closed&&s.ready){s.shared();store.save(id,s)}
-                store.encryptedCopy(id,password)
-            };stamp++
+            val id=requireNotNull(slot)
+            val file=withContext(Dispatchers.IO){store.markShared(id);store.encryptedCopy(id,password)}
+            open(id)
             val uri=FileProvider.getUriForFile(ctx,ctx.packageName+".files",file)
             ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type=Container.MIME;putExtra(Intent.EXTRA_STREAM,uri);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},l.s(R.string.share)))
         }
@@ -187,7 +206,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                     Text("SHA-256: "+s.hash,style=MaterialTheme.typography.labelSmall)
                     Text(l.s(R.string.exchange_disclaimer),style=MaterialTheme.typography.bodySmall)
                     TextButton(enabled=!busy,onClick={runWork{
-                        integrity=try{withContext(Dispatchers.IO){Container.validate(s)};true}catch(_:Exception){false}
+                        integrity=try{withContext(Dispatchers.IO){store.open(requireNotNull(slot)).close()};true}catch(e:CancellationException){throw e}catch(_:Exception){false}
                     }}){Text(l.s(R.string.verify_photo))}
                     integrity?.let{Text(l.s(if(it)R.string.hash_matches else R.string.hash_mismatch),color=if(it)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)}
                 }
@@ -211,8 +230,8 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                 item{
                     OutlinedButton(enabled=!busy,onClick={runWork{
                         val id=requireNotNull(slot)
-                        if(!s.closed&&s.ready){withContext(Dispatchers.IO){s.shared();store.save(id,s)};stamp++}
-                        val shared=withContext(Dispatchers.IO){store.shareCopy(id)}
+                        val shared=withContext(Dispatchers.IO){store.markShared(id);store.shareCopy(id)}
+                        open(id)
                         val uri=FileProvider.getUriForFile(ctx,ctx.packageName+".files",shared)
                         ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type=Container.MIME;putExtra(Intent.EXTRA_STREAM,uri);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},l.s(R.string.share)))
                     }},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_share))}
@@ -231,10 +250,18 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                         ExchangeChoice(l.s(R.string.pdf_language),listOf("system")+supportedLanguages,options.language,{languageName(l,it)}){options=options.copy(language=it)}
                         Button(enabled=!busy,onClick={runWork{
                             val id=requireNotNull(slot)
-                            val f=withContext(Dispatchers.IO){val result=finalPdf(ctx,s,options.forEntitlement(entitlement,current.inspection.propertyId,signed=true));store.save(id,s);result}
-                            pdf=f;stamp++
+                            val f=withContext(Dispatchers.IO){
+                                val copy=store.open(id)
+                                try{
+                                    val result=finalPdf(ctx,copy,options.forEntitlement(entitlement,current.inspection.propertyId,signed=true))
+                                    try{store.save(id,copy)}catch(t:Throwable){result.parentFile?.deleteRecursively();throw t}
+                                    result
+                                }finally{copy.close()}
+                            }
+                            open(id);pdf=f
                         }},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.generate_pdf))}
                     }
+                    if(reports.isNotEmpty())Text(l.s(R.string.exchange_enclosed_pdf),style=MaterialTheme.typography.bodySmall)
                     reports.forEach{f->TextButton(enabled=!busy,onClick={runWork{
                         incomingPdf=withContext(Dispatchers.IO){ReportFiles.copyReceived(File(ctx.filesDir,"reports"),current.inspection,f)}
                     }}){Text(ReportFiles.name(current.inspection))}}

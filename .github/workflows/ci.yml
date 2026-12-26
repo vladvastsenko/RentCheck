@@ -71,7 +71,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
-          name: RentPDF-0.5.0-dev
+          name: RentPDF-0.5.1-dev
           path: app/build/outputs/apk/debug/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4

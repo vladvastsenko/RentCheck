@@ -333,4 +333,6 @@
     <string name="template_property_layout">Lista de divisões do imóvel</string>
     <string name="template_from_inspection">Guardar como modelo</string>
     <string name="template_elements_count">Elementos: %1$d</string>
+    <string name="exchange_open_received">Abrir o documento recebido? As alterações não guardadas neste ecrã poderão perder-se.</string>
+    <string name="exchange_enclosed_pdf">PDF anexado — não faz parte do conteúdo assinado.</string>
 </resources>

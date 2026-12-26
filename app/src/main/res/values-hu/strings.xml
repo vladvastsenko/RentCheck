@@ -333,4 +333,6 @@
     <string name="template_property_layout">Ingatlan helyiséglistája</string>
     <string name="template_from_inspection">Mentés sablonként</string>
     <string name="template_elements_count">Elemek: %1$d</string>
+    <string name="exchange_open_received">Megnyitja a kapott dokumentumot? A képernyőn lévő nem mentett módosítások elveszhetnek.</string>
+    <string name="exchange_enclosed_pdf">Mellékelt PDF — nem része az aláírt tartalomnak.</string>
 </resources>

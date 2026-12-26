@@ -23,13 +23,14 @@ class PhotoStore(private val context:Context) {
         val id=newId();val original=file("$id-original.img");val preview=file("$id-preview.jpg")
         try {
             val stream=requireNotNull(context.contentResolver.openInputStream(uri))
-            stream.use { input -> original.outputStream().use { out ->
+            stream.use { input -> java.io.FileOutputStream(original).use { out ->
                 val buf=ByteArray(65536);var total=0L
                 while(true){val n=input.read(buf);if(n<0)break;total+=n;require(total<=100L*1024*1024);out.write(buf,0,n)}
+                out.fd.sync()
             } }
             val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
             BitmapFactory.decodeFile(original.path,bounds)
-            require(bounds.outWidth>0 && bounds.outHeight>0)
+            require(bounds.outWidth in 1..30000 && bounds.outHeight in 1..30000)
             var sample=1
             while(maxOf(bounds.outWidth,bounds.outHeight)/sample>2400)sample*=2
             val bitmap=requireNotNull(BitmapFactory.decodeFile(original.path,BitmapFactory.Options().apply{inSampleSize=sample}))
@@ -40,7 +41,7 @@ class PhotoStore(private val context:Context) {
                     postRotate((exif?.rotationDegrees?:0).toFloat())
                 }
                 val result=Bitmap.createBitmap(bitmap,0,0,bitmap.width,bitmap.height,matrix,true)
-                try { preview.outputStream().use{check(result.compress(Bitmap.CompressFormat.JPEG,85,it))} }
+                try { java.io.FileOutputStream(preview).use{check(result.compress(Bitmap.CompressFormat.JPEG,85,it));it.fd.sync()} }
                 finally { if(result!==bitmap)result.recycle() }
             } finally {bitmap.recycle()}
             Photo(id,itemId,original.name,preview.name,sha256=hash(original),capturedAt=captureDate(original))
@@ -63,6 +64,14 @@ class PhotoStore(private val context:Context) {
             ?:exif.getAttribute(ExifInterface.TAG_DATETIME)
     }.getOrNull()
     suspend fun verify(photo:Photo):Boolean=withContext(Dispatchers.IO){photo.sha256.isNotBlank()&&runCatching{hash(file(photo.original))==photo.sha256}.getOrDefault(false)}
+    /** PDF evidence is the original or the verified annotation, never the UI thumbnail. */
+    fun reportFile(photo:Photo):File{
+        val original=file(photo.original)
+        require(original.isFile&&(photo.sha256.isBlank()||hash(original)==photo.sha256)){"Original photo missing or changed"}
+        val annotated=photo.annotation?.let(::file)?:return original
+        require(annotated.isFile&&photo.annotationSha256.isNotBlank()&&hash(annotated)==photo.annotationSha256){"Annotation missing or changed"}
+        return annotated
+    }
     suspend fun withMarks(photo:Photo,marks:List<PhotoMark>):Photo=withContext(Dispatchers.IO){
         MarkCodec.validate(marks)
         val original=file(photo.original)
