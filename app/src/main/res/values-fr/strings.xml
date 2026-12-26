@@ -147,9 +147,9 @@
     <string name="clear_signature">Effacer la signature</string>
     <string name="added_date">Ajouté</string>
     <string name="capture_date">Date de prise de vue disponible (métadonnées)</string>
-    <string name="verify_photo">Vérifier l\'intégrité de l\'original</string>
-    <string name="hash_matches">Somme de contrôle correspondante</string>
-    <string name="hash_mismatch">Somme de contrôle différente ou original indisponible</string>
+    <string name="verify_document">Vérifier l’intégrité du document</string>
+    <string name="document_integrity_ok">Vérification d’intégrité réussie</string>
+    <string name="document_integrity_failed">Impossible de vérifier l’intégrité du document</string>
     <string name="hash_notice">SHA-256 vérifie l\'intégrité du fichier enregistré, sans prouver l\'authenticité, date de prise de vue ou validité juridique.</string>
     <string name="reading_difference">Différence des relevés documentés</string>
     <string name="revision_number">Révision %1$d</string>

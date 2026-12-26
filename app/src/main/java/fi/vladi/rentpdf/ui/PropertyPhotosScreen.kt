@@ -93,15 +93,7 @@ import kotlinx.coroutines.*
                 Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
                     val file=remember(value){store.file(value)}
                     val preview by produceState<Bitmap?>(null,file){this.value=withContext(Dispatchers.IO){runCatching{MarkRenderer.oriented(file,900)}.getOrNull()}}
-                    val captured by produceState<String?>(null,file){this.value=withContext(Dispatchers.IO){photos.captureDate(file)}}
-                    var verified by remember(value.id){mutableStateOf<Boolean?>(null)}
-                    preview?.let{Image(it.asImageBitmap(),value.name,Modifier.fillMaxWidth().height(180.dp).clickable{zoom=value},contentScale=ContentScale.Fit)}
-                    Text(value.name,style=MaterialTheme.typography.titleMedium)
-                    Text(l.s(R.string.added_date)+": "+l.date(value.addedAt),style=MaterialTheme.typography.bodySmall)
-                    captured?.let{Text(l.s(R.string.capture_date)+": "+it,style=MaterialTheme.typography.bodySmall)}
-                    Text("SHA-256: "+value.sha256,style=MaterialTheme.typography.labelSmall)
-                    TextButton(enabled=!busy,onClick={scope.launch{verified=store.verify(value)}}){Text(l.s(R.string.verify_photo))}
-                    verified?.let{Text(l.s(if(it)R.string.hash_matches else R.string.hash_mismatch))}
+                    preview?.let{Image(it.asImageBitmap(),l.s(R.string.mark_zoom),Modifier.fillMaxWidth().height(180.dp).clickable{zoom=value},contentScale=ContentScale.Fit)}
                     Row{
                         TextButton(enabled=!busy,onClick={share(value)},modifier=Modifier.weight(1f)){Text(l.s(R.string.share))}
                         if(active)TextButton(enabled=!busy,onClick={deletion=value},modifier=Modifier.weight(1f)){Text(l.s(R.string.delete),color=MaterialTheme.colorScheme.error)}

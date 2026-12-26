@@ -147,9 +147,9 @@
     <string name="clear_signature">Unterschrift löschen</string>
     <string name="added_date">Hinzugefügt</string>
     <string name="capture_date">Verfügbares Aufnahmedatum (Metadaten)</string>
-    <string name="verify_photo">Integrität des Originals prüfen</string>
-    <string name="hash_matches">Prüfsumme stimmt überein</string>
-    <string name="hash_mismatch">Prüfsumme weicht ab oder Original fehlt</string>
+    <string name="verify_document">Dokumentintegrität prüfen</string>
+    <string name="document_integrity_ok">Integritätsprüfung erfolgreich</string>
+    <string name="document_integrity_failed">Dokumentintegrität konnte nicht geprüft werden</string>
     <string name="hash_notice">SHA-256 prüft die Integrität der gespeicherten Datei, beweist jedoch weder Echtheit noch Aufnahmedatum oder Rechtsgültigkeit.</string>
     <string name="reading_difference">Differenz der dokumentierten Zählerstände</string>
     <string name="revision_number">Revision %1$d</string>

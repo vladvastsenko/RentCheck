@@ -147,9 +147,9 @@
     <string name="clear_signature">Išvalyti parašą</string>
     <string name="added_date">Pridėta</string>
     <string name="capture_date">Turima fotografavimo data (metaduomenys)</string>
-    <string name="verify_photo">Tikrinti originalo vientisumą</string>
-    <string name="hash_matches">Kontrolinė suma sutampa</string>
-    <string name="hash_mismatch">Kontrolinė suma nesutampa arba nėra originalo</string>
+    <string name="verify_document">Patikrinti dokumento vientisumą</string>
+    <string name="document_integrity_ok">Vientisumo patikra sėkminga</string>
+    <string name="document_integrity_failed">Nepavyko patikrinti dokumento vientisumo</string>
     <string name="hash_notice">SHA-256 tikrina išsaugoto failo vientisumą, tačiau neįrodo autentiškumo, fotografavimo datos ar teisinės galios.</string>
     <string name="reading_difference">Dokumentuotų rodmenų skirtumas</string>
     <string name="revision_number">Redakcija %1$d</string>

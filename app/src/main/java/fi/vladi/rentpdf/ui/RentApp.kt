@@ -54,7 +54,7 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
-fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:Labels,store:PhotoStore,incoming:Uri?=null,entitlement:Entitlement=PrototypeEntitlements.current(),appLock:fi.vladi.rentpdf.security.AppLock?=null,consumed:()->Unit={}){
+fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:Labels,store:PhotoStore,incoming:Uri?=null,entitlement:Entitlement=PrototypeEntitlements.current(),appLock:fi.vladi.rentpdf.security.AppLock?=null,showInitialWelcome:Boolean=true,consumed:()->Unit={}){
     val properties by repo.dao.properties().collectAsStateWithLifecycle(initialValue=emptyList())
     val inspections by repo.dao.inspections().collectAsStateWithLifecycle(initialValue=emptyList())
     val templates by repo.dao.inspectionTemplates().collectAsStateWithLifecycle(initialValue=emptyList())
@@ -83,7 +83,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     var compareReturn by rememberSaveable{mutableStateOf("home")}
     var roomId by rememberSaveable{mutableStateOf("")}
     var itemId by rememberSaveable{mutableStateOf("")}
-    var splash by rememberSaveable{mutableStateOf(true)}
+    var splash by rememberSaveable{mutableStateOf(showInitialWelcome)}
     var busy by remember{mutableStateOf(false)}
     var itemDirty by remember{mutableStateOf(false)}
     var discardDialog by remember{mutableStateOf(false)}
@@ -126,9 +126,9 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
         itemDirty=false
         page=when(page){"property"->"properties";"property_photos"->"property";"inspection"->"history";"room"->"inspection";"item"->"room";"compare"->compareReturn;"compare_detail"->"compare";"compare_pdf"->"compare_detail";"handover"->"inspection";"pdf"->"inspection";"plans"->planReturn;"documents"->if(documentsProperty!=null)"property" else "home";"backup","pdf_profile"->"settings";else->"home"}
     }
-    LaunchedEffect(Unit){if(splash){delay(2000);splash=false}}
+    LaunchedEffect(Unit){if(splash){if(showInitialWelcome)delay(2000);splash=false}}
     BackHandler(enabled=!splash&&page!="home"){if(!busy)back()}
-    if(splash){BrandWelcome(l,settings.name);return}
+    if(splash&&showInitialWelcome){BrandWelcome(l,settings.name);return}
     if(incoming!=null&&!busy&&page!="home"&&page!="exchange")AlertDialog(
         onDismissRequest=consumed,title={Text(l.s(R.string.exchange_import))},
         text={Text(l.s(R.string.exchange_open_received))},
@@ -229,7 +229,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     }
 }
 /** Preserve the uploaded artwork without cropping, including on an unfolded or landscape display. */
-@Composable private fun BrandWelcome(l:Labels,name:String){
+@Composable internal fun BrandWelcome(l:Labels,name:String,actions:@Composable ()->Unit={}){
     Surface(color=MaterialTheme.colorScheme.background,modifier=Modifier.fillMaxSize().testTag("brand-welcome")){
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)){
             val greeting:@Composable ()->Unit={
@@ -237,6 +237,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
                     Text(if(name.isBlank())l.s(R.string.welcome)else l.s(R.string.welcome_name,name),style=MaterialTheme.typography.headlineSmall,textAlign=TextAlign.Center,color=MaterialTheme.colorScheme.primary)
                     Text(l.s(R.string.home_intro),style=MaterialTheme.typography.bodyMedium,textAlign=TextAlign.Center)
                     Text("VLADI Mobile Tools & Vision",style=MaterialTheme.typography.labelSmall,textAlign=TextAlign.Center)
+                    actions()
                 }
             }
             if(maxWidth>maxHeight){
@@ -524,7 +525,7 @@ private fun statusColor(value:String):Color=when(value){Condition.NEW.name,Condi
                 OutlinedButton(enabled=!busy,onClick={gallery.launch("image/*")},modifier=Modifier.weight(1f)){Text(l.s(R.string.gallery))}
             }
         }
-        items(entry.photos,key={it.id}){p->Column{PhotoView(l,store,p);PhotoMetadata(l,store,p)
+        items(entry.photos,key={it.id}){p->Column{PhotoView(l,store,p)
             if(!readOnly)Row{TextButton(onClick={editingPhoto=p},enabled=!busy){Text(l.s(R.string.mark_edit))};TextButton(onClick={photoToDelete=p},enabled=!busy){Text(l.s(R.string.delete_photo))}}}}
         if(!readOnly){
             item{TextButton(onClick={confirm=true},enabled=!busy){Text(l.s(R.string.delete),color=MaterialTheme.colorScheme.error)}}

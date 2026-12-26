@@ -147,9 +147,9 @@
     <string name="clear_signature">Εκκαθάριση υπογραφής</string>
     <string name="added_date">Προστέθηκε</string>
     <string name="capture_date">Διαθέσιμη ημερομηνία λήψης (μεταδεδομένα)</string>
-    <string name="verify_photo">Έλεγχος ακεραιότητας πρωτοτύπου</string>
-    <string name="hash_matches">Το άθροισμα ελέγχου συμφωνεί</string>
-    <string name="hash_mismatch">Ασυμφωνία αθροίσματος ελέγχου ή μη διαθέσιμο πρωτότυπο</string>
+    <string name="verify_document">Έλεγχος ακεραιότητας εγγράφου</string>
+    <string name="document_integrity_ok">Ο έλεγχος ακεραιότητας ολοκληρώθηκε επιτυχώς</string>
+    <string name="document_integrity_failed">Δεν ήταν δυνατός ο έλεγχος ακεραιότητας του εγγράφου</string>
     <string name="hash_notice">Το SHA-256 ελέγχει την ακεραιότητα του καταγεγραμμένου αρχείου· δεν αποδεικνύει αυθεντικότητα, ημερομηνία λήψης ή νομική ισχύ.</string>
     <string name="reading_difference">Διαφορά καταγεγραμμένων ενδείξεων</string>
     <string name="revision_number">Αναθεώρηση %1$d</string>

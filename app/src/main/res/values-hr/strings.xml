@@ -147,9 +147,9 @@
     <string name="clear_signature">Obriši potpis</string>
     <string name="added_date">Dodano</string>
     <string name="capture_date">Dostupan datum snimanja (metapodaci)</string>
-    <string name="verify_photo">Provjeri cjelovitost originala</string>
-    <string name="hash_matches">Kontrolni zbroj odgovara</string>
-    <string name="hash_mismatch">Kontrolni zbroj ne odgovara ili izvorna datoteka nije dostupna</string>
+    <string name="verify_document">Provjeri cjelovitost dokumenta</string>
+    <string name="document_integrity_ok">Provjera cjelovitosti je uspješna</string>
+    <string name="document_integrity_failed">Nije moguće provjeriti cjelovitost dokumenta</string>
     <string name="hash_notice">SHA-256 provjerava cjelovitost zapisane datoteke; ne dokazuje autentičnost, datum snimanja ili pravnu valjanost.</string>
     <string name="reading_difference">Razlika zabilježenih očitanja</string>
     <string name="revision_number">Revizija %1$d</string>

@@ -147,9 +147,9 @@
     <string name="clear_signature">Vymazať podpis</string>
     <string name="added_date">Pridané</string>
     <string name="capture_date">Dostupný dátum nasnímania (metadáta)</string>
-    <string name="verify_photo">Overiť integritu originálu</string>
-    <string name="hash_matches">Kontrolný súčet súhlasí</string>
-    <string name="hash_mismatch">Kontrolný súčet nesúhlasí alebo originál chýba</string>
+    <string name="verify_document">Overiť integritu dokumentu</string>
+    <string name="document_integrity_ok">Kontrola integrity bola úspešná</string>
+    <string name="document_integrity_failed">Integritu dokumentu sa nepodarilo overiť</string>
     <string name="hash_notice">SHA-256 overuje integritu uloženého súboru, ale nepreukazuje pravosť, dátum nasnímania ani právnu platnosť.</string>
     <string name="reading_difference">Rozdiel zaznamenaných odpočtov</string>
     <string name="revision_number">Revízia %1$d</string>

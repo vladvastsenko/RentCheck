@@ -147,9 +147,9 @@
     <string name="clear_signature">Aláírás törlése</string>
     <string name="added_date">Hozzáadva</string>
     <string name="capture_date">Elérhető fényképezési dátum (metaadat)</string>
-    <string name="verify_photo">Eredeti fájl integritásának ellenőrzése</string>
-    <string name="hash_matches">Az ellenőrzőösszeg egyezik</string>
-    <string name="hash_mismatch">Az ellenőrzőösszeg eltér vagy az eredeti hiányzik</string>
+    <string name="verify_document">Dokumentum sértetlenségének ellenőrzése</string>
+    <string name="document_integrity_ok">A sértetlenség ellenőrzése sikeres</string>
+    <string name="document_integrity_failed">A dokumentum sértetlensége nem ellenőrizhető</string>
     <string name="hash_notice">Az SHA-256 a mentett fájl integritását ellenőrzi, de nem igazolja a hitelességet, a felvétel idejét vagy a jogi érvényességet.</string>
     <string name="reading_difference">A dokumentált mérőállások különbsége</string>
     <string name="revision_number">%1$d. változat</string>

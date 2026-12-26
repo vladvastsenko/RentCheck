@@ -147,9 +147,9 @@
     <string name="clear_signature">Cancella firma</string>
     <string name="added_date">Aggiunto</string>
     <string name="capture_date">Data di scatto disponibile (metadati)</string>
-    <string name="verify_photo">Verifica integrità dell\'originale</string>
-    <string name="hash_matches">Checksum corrispondente</string>
-    <string name="hash_mismatch">Checksum diverso o originale non disponibile</string>
+    <string name="verify_document">Verifica integrità del documento</string>
+    <string name="document_integrity_ok">Verifica di integrità riuscita</string>
+    <string name="document_integrity_failed">Impossibile verificare l’integrità del documento</string>
     <string name="hash_notice">SHA-256 verifica l\'integrità del file salvato, ma non dimostra autenticità, data di scatto o validità giuridica.</string>
     <string name="reading_difference">Differenza tra letture registrate</string>
     <string name="revision_number">Revisione %1$d</string>

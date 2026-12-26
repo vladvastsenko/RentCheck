@@ -147,9 +147,9 @@
     <string name="clear_signature">Borrar firma</string>
     <string name="added_date">Añadido</string>
     <string name="capture_date">Fecha de captura disponible (metadatos)</string>
-    <string name="verify_photo">Verificar integridad del original</string>
-    <string name="hash_matches">La suma de comprobación coincide</string>
-    <string name="hash_mismatch">La suma no coincide o falta el original</string>
+    <string name="verify_document">Comprobar la integridad del documento</string>
+    <string name="document_integrity_ok">Comprobación de integridad correcta</string>
+    <string name="document_integrity_failed">No se pudo verificar la integridad del documento</string>
     <string name="hash_notice">SHA-256 comprueba la integridad del archivo guardado; no acredita autenticidad, fecha de captura ni validez jurídica.</string>
     <string name="reading_difference">Diferencia entre lecturas registradas</string>
     <string name="revision_number">Revisión %1$d</string>

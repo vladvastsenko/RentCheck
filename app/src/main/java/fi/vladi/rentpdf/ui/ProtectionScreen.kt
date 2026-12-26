@@ -2,10 +2,6 @@ package fi.vladi.rentpdf.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,6 +12,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import fi.vladi.rentpdf.R
 import fi.vladi.rentpdf.security.AppLock
 
@@ -23,27 +21,37 @@ internal val LocalProtectionLocked=compositionLocalOf{false}
 
 /** Never mount private content before the first unlock. Afterwards a modal
  * covers it without discarding in-progress forms and pending file operations. */
-@Composable fun ProtectionGate(locked:Boolean,l:Labels,authenticating:Boolean,available:Boolean,unlock:((Boolean)->Unit)->Unit,content:@Composable ()->Unit){
+@Composable fun ProtectionGate(locked:Boolean,l:Labels,authenticating:Boolean,available:Boolean,unlock:((Boolean)->Unit)->Unit,welcomeName:String="",content:@Composable ()->Unit){
     var mounted by remember{mutableStateOf(!locked)}
     if(!locked&&!mounted)SideEffect{mounted=true}
     if(mounted)CompositionLocalProvider(LocalProtectionLocked provides locked){
         Box(Modifier.fillMaxSize().then(if(locked)Modifier.clearAndSetSemantics{} else Modifier)){content()}
     }
     if(locked){
-        var failed by remember{mutableStateOf(false)}
+        // Keep private content behind the secure modal, including on relock.
+        // Attempt exactly once per lock; cancellation leaves a retry on the same welcome screen.
+        var attempted by remember{mutableStateOf(false)}
+        val latestUnlock by rememberUpdatedState(unlock)
+        val lifecycle=LocalLifecycleOwner.current.lifecycle
+        val lifecycleState by lifecycle.currentStateFlow.collectAsState()
+        val resumed=lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
+        fun requestUnlock(){attempted=true;latestUnlock{}}
         Dialog(onDismissRequest={},properties=DialogProperties(dismissOnBackPress=false,dismissOnClickOutside=false,usePlatformDefaultWidth=false,securePolicy=SecureFlagPolicy.SecureOn,decorFitsSystemWindows=false)){
             BackHandler{}
             Surface(Modifier.fillMaxSize().testTag("protection-locked"),color=MaterialTheme.colorScheme.background){
-                Box(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),contentAlignment=Alignment.Center){
-                    Column(Modifier.widthIn(max=420.dp).fillMaxWidth().verticalScroll(rememberScrollState()),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(16.dp)){
-                        Icon(Icons.Default.Lock,null,Modifier.size(64.dp),tint=MaterialTheme.colorScheme.primary)
-                        Text("RentPDF",style=MaterialTheme.typography.headlineMedium)
-                        Text(l.s(R.string.protection_locked))
-                        if(!available)Text(l.s(R.string.protection_unavailable),color=MaterialTheme.colorScheme.error)
-                        Button(enabled=available&&!authenticating,onClick={failed=false;unlock{ok->failed=!ok}},modifier=Modifier.fillMaxWidth().testTag("protection-unlock")){Text(l.s(R.string.protection_unlock))}
-                        if(failed)Text(l.s(R.string.protection_failed),color=MaterialTheme.colorScheme.error)
+                BrandWelcome(l,welcomeName){
+                    if(!available)Text(l.s(R.string.protection_unavailable),color=MaterialTheme.colorScheme.error)
+                    if(attempted&&!authenticating&&available){
+                        Button(enabled=resumed,onClick=::requestUnlock,modifier=Modifier.widthIn(max=320.dp).fillMaxWidth().testTag("protection-unlock")){Text(l.s(R.string.protection_unlock))}
                     }
                 }
+            }
+        }
+        // Let the welcome window attach before the Android-owned authentication UI opens.
+        LaunchedEffect(resumed,available,authenticating){
+            if(resumed&&available&&!authenticating&&!attempted){
+                withFrameNanos{}
+                if(!attempted)requestUnlock()
             }
         }
     }

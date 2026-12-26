@@ -147,9 +147,9 @@
     <string name="clear_signature">Clear signature</string>
     <string name="added_date">Added</string>
     <string name="capture_date">Available capture date (metadata)</string>
-    <string name="verify_photo">Verify original integrity</string>
-    <string name="hash_matches">Checksum matches</string>
-    <string name="hash_mismatch">Checksum mismatch or original unavailable</string>
+    <string name="verify_document">Check document integrity</string>
+    <string name="document_integrity_ok">Integrity check passed</string>
+    <string name="document_integrity_failed">Unable to verify document integrity</string>
     <string name="hash_notice">SHA-256 checks recorded file integrity; it does not prove authenticity, capture date or legal validity.</string>
     <string name="reading_difference">Difference in recorded readings</string>
     <string name="revision_number">Revision %1$d</string>

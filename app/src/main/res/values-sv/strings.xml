@@ -147,9 +147,9 @@
     <string name="clear_signature">Rensa underskrift</string>
     <string name="added_date">Tillagd</string>
     <string name="capture_date">Tillgängligt fotodatum (metadata)</string>
-    <string name="verify_photo">Kontrollera originalets integritet</string>
-    <string name="hash_matches">Kontrollsumman stämmer</string>
-    <string name="hash_mismatch">Kontrollsumman avviker eller originalet saknas</string>
+    <string name="verify_document">Kontrollera dokumentets integritet</string>
+    <string name="document_integrity_ok">Integritetskontrollen lyckades</string>
+    <string name="document_integrity_failed">Det gick inte att kontrollera dokumentets integritet</string>
     <string name="hash_notice">SHA-256 kontrollerar integriteten hos den sparade filen, men bevisar inte äkthet, fotodatum eller rättslig giltighet.</string>
     <string name="reading_difference">Skillnad mellan dokumenterade mätarställningar</string>
     <string name="revision_number">Revision %1$d</string>

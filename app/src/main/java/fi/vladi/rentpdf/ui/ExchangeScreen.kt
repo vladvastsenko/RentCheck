@@ -233,12 +233,12 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                     Text(l.statusName(s.status),color=MaterialTheme.colorScheme.primary)
                     Text(l.s(R.string.revision_number,s.revision)+" · "+l.s(R.string.exchange_progress,signedCount,s.parties.size))
                     Text("ID: "+s.id,style=MaterialTheme.typography.labelSmall)
-                    Text("SHA-256: "+s.hash,style=MaterialTheme.typography.labelSmall)
+                    Text(l.s(R.string.document_checksum)+": "+s.hash,style=MaterialTheme.typography.labelSmall)
                     Text(l.s(R.string.exchange_disclaimer),style=MaterialTheme.typography.bodySmall)
                     TextButton(enabled=!busy,onClick={runWork{
                         integrity=try{withContext(Dispatchers.IO){store.open(requireNotNull(slot)).close()};true}catch(e:CancellationException){throw e}catch(_:Exception){false}
-                    }}){Text(l.s(R.string.verify_photo))}
-                    integrity?.let{Text(l.s(if(it)R.string.hash_matches else R.string.hash_mismatch),color=if(it)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)}
+                    }}){Text(l.s(R.string.verify_document))}
+                    integrity?.let{Text(l.s(if(it)R.string.document_integrity_ok else R.string.document_integrity_failed),color=if(it)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)}
                 }
                 item{Text(l.s(R.string.exchange_participants),style=MaterialTheme.typography.titleLarge)}
                 items(s.parties,key={it.id("id")}){p->
@@ -306,7 +306,6 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                     Text(l.s(R.string.documents),style=MaterialTheme.typography.titleLarge)
                     s.document.getJSONArray("attachments").objects().forEachIndexed{index,a->
                         Text(a.optString("name",a.text("path")))
-                        Text("SHA-256: "+a.text("sha256"),style=MaterialTheme.typography.labelSmall)
                         OutlinedButton(enabled=!busy,onClick={runWork{
                             val file=withContext(Dispatchers.IO){store.attachmentCopy(s,a)}
                             val uri=FileProvider.getUriForFile(ctx,ctx.packageName+".files",file)
@@ -315,7 +314,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                         if(s.editable)TextButton(enabled=!busy,onClick={removal=R.string.document_delete to {draft:PortableSession->draft.removeAttachment(index)}}){Text(l.s(R.string.delete))}
                     }
                     if(s.editable)OutlinedButton(enabled=!busy,onClick={attachmentLauncher.launch(arrayOf("*/*"))},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.documents)+" +")}
-                    s.document.getJSONArray("annotations").objects().filterNot{it.has("photoId")}.forEach{a->PortableImage(s.file(a.text("path")),200);Text("SHA-256: "+a.text("sha256"),style=MaterialTheme.typography.labelSmall)}
+                    s.document.getJSONArray("annotations").objects().filterNot{it.has("photoId")}.forEach{a->PortableImage(s.file(a.text("path")),200)}
                 }
                 item{Text(l.s(R.string.exchange_content),style=MaterialTheme.typography.titleLarge);Text(current.inspection.address);Text(l.kind(current.inspection.kind))
                     val date=current.inspection.observedDate.ifBlank{DateOnly.fromTimestamp(current.inspection.createdAt)}
@@ -339,7 +338,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                             Text(l.element(entry.item)+" · "+l.condition(entry.item.condition),modifier=if(s.editable)Modifier.fillMaxWidth().clickable(enabled=!busy){editing=entry.item}.padding(vertical=8.dp)else Modifier)
                             listOf(entry.item.comment,entry.item.damageSize,entry.item.repairCost,l.dateOnly(entry.item.repairDue),entry.item.repairStatus).filter{it.isNotBlank()}.forEach{Text(it)}
                             if(entry.item.needsRepair)Text(l.s(R.string.repair_needed))
-                            entry.photos.forEach{p->PortablePhoto(l,s,p,200);Text("SHA-256: "+p.sha256,style=MaterialTheme.typography.labelSmall)
+                            entry.photos.forEach{p->PortablePhoto(l,s,p,200)
                                 if(s.editable)Row{
                                     TextButton(enabled=!busy,onClick={editingPhoto=p},modifier=Modifier.weight(1f)){Text(l.s(R.string.mark_edit))}
                                     TextButton(enabled=!busy,onClick={removal=R.string.delete_photo_warning to {draft:PortableSession->draft.removePhoto(entry.item.id,p.id)}},modifier=Modifier.weight(1f)){Text(l.s(R.string.delete_photo))}
@@ -365,7 +364,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                 items(current.records.filter{it.category==category.name},key={it.id}){r->
                     Text(r.label,style=MaterialTheme.typography.titleMedium);l.recordLines(r).forEach{(k,v)->Text("$k: $v")}
                     current.photosFor(r.id).forEach{p->
-                        PortablePhoto(l,s,p,200);Text("SHA-256: "+p.sha256,style=MaterialTheme.typography.labelSmall)
+                        PortablePhoto(l,s,p,200)
                         if(s.editable)TextButton(enabled=!busy,onClick={removal=R.string.delete_photo_warning to {draft:PortableSession->draft.removePhoto(r.id,p.id,true)}}){Text(l.s(R.string.delete_photo))}
                     }
                     if(s.editable){

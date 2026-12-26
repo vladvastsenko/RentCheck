@@ -91,10 +91,9 @@ object ReportPdf {
                 if(i.needsRepair)lines+=label(R.string.repair_needed)
                 return lines.joinToString("\n")
             }
-            fun caption(p:Photo):String{
-                return listOfNotNull(label(R.string.added_date)+": "+a.date(p.createdAt),p.capturedAt?.let{label(R.string.capture_date)+": "+it},
-                    label(R.string.mark_annotated).takeIf{p.annotation!=null}).joinToString(" · ")
-            }
+            // Evidence metadata remains in the inspection/container, not in presentation captions.
+            fun caption(p:Photo)=photoPresentationDetail(p,label(R.string.mark_annotated))
+            fun photoReference(number:Int,p:Photo)=numberedPhotoReference(number,label(R.string.photos),caption(p))
             if(options.comparison){
                 val old=requireNotNull(before)
                 val changes=compare(old,after)
@@ -111,7 +110,7 @@ object ReportPdf {
                     writer.status(both{it.change(r.change)},when(r.change){Change.NEW_DAMAGE->Color.rgb(168,55,47);Change.RESOLVED->Color.rgb(36,114,82);else->Color.rgb(8,107,115)})
                     val left=r.before?.photos.orEmpty();val right=r.after?.photos.orEmpty()
                     val photoPairs=(0 until maxOf(left.size,right.size)).map{i->Triple(nextPhoto++,left.getOrNull(i),right.getOrNull(i))}
-                    fun sideText(item:ItemPhotos?,side:Int)=itemText(item)+photoPairs.mapNotNull{(n,l,r)->(if(side==0)l else r)?.let{"\n"+label(R.string.photos)+" $n: "+caption(it)}}.joinToString("")
+                    fun sideText(item:ItemPhotos?,side:Int)=itemText(item)+photoPairs.mapNotNull{(n,l,r)->(if(side==0)l else r)?.let{"\n"+photoReference(n,it)}}.joinToString("")
                     writer.pair(label(R.string.before),sideText(r.before,0),label(R.string.after),sideText(r.after,1))
                     val name=both{it.room(r.room.kind,r.room.name)}+" · "+element
                     photoPairs.forEach{(number,leftPhoto,rightPhoto)->
@@ -127,7 +126,7 @@ object ReportPdf {
                     if(r.category==RecordKind.INVENTORY.name)writer.status(both{it.change(recordChange(pair.before,pair.after))},Color.rgb(8,107,115))
                     val leftPhotos=pair.before?.let{old.photosFor(it.id)}.orEmpty();val rightPhotos=pair.after?.let{after.photosFor(it.id)}.orEmpty()
                     val photoPairs=(0 until maxOf(leftPhotos.size,rightPhotos.size)).map{i->Triple(nextPhoto++,leftPhotos.getOrNull(i),rightPhotos.getOrNull(i))}
-                    fun recordSide(entry:HandoverRecord?,side:Int)= (entry?.let{recordText(a,b,it)}?:"—")+photoPairs.mapNotNull{(n,l,r)->(if(side==0)l else r)?.let{"\n"+label(R.string.photos)+" $n: "+caption(it)}}.joinToString("")
+                    fun recordSide(entry:HandoverRecord?,side:Int)= (entry?.let{recordText(a,b,it)}?:"—")+photoPairs.mapNotNull{(n,l,r)->(if(side==0)l else r)?.let{"\n"+photoReference(n,it)}}.joinToString("")
                     writer.pair(label(R.string.before),recordSide(pair.before,0),label(R.string.after),recordSide(pair.after,1))
                     val recordName=both{it.recordKind(r.category)}+" · "+r.label
                     photoPairs.forEach{(n,l,r)->cells+=PhotoCell(l,"$n · "+label(R.string.before)+" · "+recordName,l?.let(::caption).orEmpty());cells+=PhotoCell(r,"$n · "+label(R.string.after)+" · "+recordName,r?.let(::caption).orEmpty())}
@@ -146,7 +145,7 @@ object ReportPdf {
                         writeItemNotes(writer,entry.item,a,b){id,args->label(id,*args)}
                         entry.photos.forEach{p->
                             val n=nextPhoto++
-                            writer.paragraph(label(R.string.photos)+" $n: "+caption(p),8.5f)
+                            writer.paragraph(photoReference(n,p),8.5f)
                             cells+=PhotoCell(p,"$n · $room · $element",caption(p))
                         }
                     }
@@ -158,7 +157,7 @@ object ReportPdf {
                         group.forEach{r->
                             writer.heading(r.label,12f);val v=recordText(a,b,r);if(v.isNotBlank())writer.paragraph(v)
                             after.photosFor(r.id).forEach{p->
-                                val n=nextPhoto++;writer.paragraph(label(R.string.photos)+" $n: "+caption(p),8.5f)
+                                val n=nextPhoto++;writer.paragraph(photoReference(n,p),8.5f)
                                 cells+=PhotoCell(p,"$n · "+both{it.recordKind(r.category)}+" · "+r.label,caption(p))
                             }
                         }

@@ -77,8 +77,9 @@ class MainActivity:AppCompatActivity(){
             }
             val labels=remember(settings.language){Labels(localizedContext(this,settings.language))}
             MaterialTheme(colorScheme=colors){
-                ProtectionGate(appLock.locked,labels,appLock.authenticating,appLock.available(),{done->appLock.unlock(labels,done)}){
-                    RentApp(repo,settingsRepo,settings,labels,store,if(appLock.locked)null else incoming,appLock=appLock){incoming=null}
+                val showRegularWelcome=remember{!appLock.locked}
+                ProtectionGate(appLock.locked,labels,appLock.authenticating,appLock.available(),{done->appLock.unlock(labels,done)},welcomeName=settings.name){
+                    RentApp(repo,settingsRepo,settings,labels,store,if(appLock.locked)null else incoming,appLock=appLock,showInitialWelcome=showRegularWelcome){incoming=null}
                 }
             }
         }

@@ -26,3 +26,9 @@ data class PhotoGrid(val columns:Int,val rows:Int){
         }
     }
 }
+
+/** Presentation-only helpers: capture dates and digests are never printed in photo captions. */
+internal fun photoPresentationDetail(photo:Photo,annotatedLabel:String):String =
+    if(photo.annotation!=null)annotatedLabel else ""
+internal fun numberedPhotoReference(number:Int,photosLabel:String,detail:String):String =
+    listOf("$photosLabel $number",detail).filter{it.isNotBlank()}.joinToString(" · ")

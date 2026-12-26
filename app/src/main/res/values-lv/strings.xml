@@ -147,9 +147,9 @@
     <string name="clear_signature">Notīrīt parakstu</string>
     <string name="added_date">Pievienots</string>
     <string name="capture_date">Pieejamais fotografēšanas datums (metadati)</string>
-    <string name="verify_photo">Pārbaudīt oriģināla integritāti</string>
-    <string name="hash_matches">Kontrolsumma sakrīt</string>
-    <string name="hash_mismatch">Kontrolsumma nesakrīt vai oriģināls nav pieejams</string>
+    <string name="verify_document">Pārbaudīt dokumenta integritāti</string>
+    <string name="document_integrity_ok">Integritātes pārbaude veiksmīga</string>
+    <string name="document_integrity_failed">Neizdevās pārbaudīt dokumenta integritāti</string>
     <string name="hash_notice">SHA-256 pārbauda saglabātā faila integritāti, bet nepierāda autentiskumu, fotografēšanas datumu vai juridisko spēku.</string>
     <string name="reading_difference">Dokumentēto rādījumu starpība</string>
     <string name="revision_number">Redakcija %1$d</string>

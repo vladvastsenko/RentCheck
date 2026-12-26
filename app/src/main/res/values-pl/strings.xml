@@ -147,9 +147,9 @@
     <string name="clear_signature">Wyczyść podpis</string>
     <string name="added_date">Dodano</string>
     <string name="capture_date">Dostępna data wykonania zdjęcia (metadane)</string>
-    <string name="verify_photo">Sprawdź integralność oryginału</string>
-    <string name="hash_matches">Suma kontrolna jest zgodna</string>
-    <string name="hash_mismatch">Niezgodna suma kontrolna lub brak oryginału</string>
+    <string name="verify_document">Sprawdź integralność dokumentu</string>
+    <string name="document_integrity_ok">Sprawdzenie integralności powiodło się</string>
+    <string name="document_integrity_failed">Nie można sprawdzić integralności dokumentu</string>
     <string name="hash_notice">SHA-256 weryfikuje integralność zapisanego pliku, ale nie dowodzi autentyczności, daty zdjęcia ani mocy prawnej.</string>
     <string name="reading_difference">Różnica udokumentowanych odczytów</string>
     <string name="revision_number">Wersja %1$d</string>

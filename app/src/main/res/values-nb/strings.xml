@@ -147,9 +147,9 @@
     <string name="clear_signature">Tøm signatur</string>
     <string name="added_date">Lagt til</string>
     <string name="capture_date">Tilgjengelig fotodato (metadata)</string>
-    <string name="verify_photo">Kontroller originalens integritet</string>
-    <string name="hash_matches">Kontrollsummen stemmer</string>
-    <string name="hash_mismatch">Kontrollsummen avviker eller originalen mangler</string>
+    <string name="verify_document">Kontroller dokumentets integritet</string>
+    <string name="document_integrity_ok">Integritetskontrollen var vellykket</string>
+    <string name="document_integrity_failed">Kunne ikke kontrollere dokumentets integritet</string>
     <string name="hash_notice">SHA-256 kontrollerer den lagrede filens integritet, men beviser ikke ekthet, fotodato eller juridisk gyldighet.</string>
     <string name="reading_difference">Forskjell mellom registrerte avlesninger</string>
     <string name="revision_number">Revisjon %1$d</string>

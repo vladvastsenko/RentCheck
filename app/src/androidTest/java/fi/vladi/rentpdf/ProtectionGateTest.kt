@@ -22,23 +22,31 @@ class ProtectionGateTest{
         val l=Labels(localizedContext(InstrumentationRegistry.getInstrumentation().targetContext,"en"))
         var locked by mutableStateOf(true)
         var allow by mutableStateOf(false)
+        val requests=java.util.concurrent.atomic.AtomicInteger()
         ui.setContent{
             MaterialTheme{
-                ProtectionGate(locked,l,false,true,{done->if(allow)locked=false;done(allow)}){
+                ProtectionGate(locked,l,false,true,{done->requests.incrementAndGet();if(allow)locked=false;done(allow)},welcomeName="Vlad"){
                     var draft by remember{mutableStateOf("")}
                     BasicTextField(draft,{draft=it},Modifier.testTag("private-draft"))
                 }
             }
         }
+        ui.waitUntil(timeoutMillis=10000){requests.get()==1}
         ui.onNodeWithTag("protection-locked").assertExists()
+        ui.onNodeWithTag("brand-welcome").assertExists()
+        ui.onNodeWithText("RentPDF is locked.").assertDoesNotExist()
         ui.onNodeWithTag("private-draft").assertDoesNotExist()
-        ui.onNodeWithTag("protection-unlock").performClick()
-        ui.onNodeWithTag("protection-locked").assertExists()
-        ui.runOnIdle{allow=true}
+        // After cancellation/failure, the same welcome displays a manual retry, not a second prompt loop.
+        ui.onNodeWithTag("protection-unlock").assertExists()
+        ui.runOnIdle{org.junit.Assert.assertEquals(1,requests.get());allow=true}
         ui.onNodeWithTag("protection-unlock").performClick()
         ui.onNodeWithTag("private-draft").performTextInput("Unsaved observation")
-        ui.runOnIdle{locked=true}
+        ui.runOnIdle{allow=false;locked=true}
+        ui.waitUntil(timeoutMillis=10000){requests.get()==3}
         ui.onNodeWithTag("protection-locked").assertExists()
+        ui.onNodeWithTag("brand-welcome").assertExists()
+        ui.onNodeWithTag("private-draft").assertDoesNotExist()
+        ui.runOnIdle{allow=true}
         ui.onNodeWithTag("protection-unlock").performClick()
         ui.onNodeWithTag("private-draft").assertTextContains("Unsaved observation")
     }

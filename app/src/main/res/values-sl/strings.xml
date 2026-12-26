@@ -147,9 +147,9 @@
     <string name="clear_signature">Počisti podpis</string>
     <string name="added_date">Dodano</string>
     <string name="capture_date">Razpoložljiv datum zajema (metapodatki)</string>
-    <string name="verify_photo">Preveri celovitost izvirnika</string>
-    <string name="hash_matches">Kontrolna vsota se ujema</string>
-    <string name="hash_mismatch">Kontrolna vsota se ne ujema ali izvirnik ni na voljo</string>
+    <string name="verify_document">Preveri celovitost dokumenta</string>
+    <string name="document_integrity_ok">Preverjanje celovitosti je uspešno</string>
+    <string name="document_integrity_failed">Celovitosti dokumenta ni bilo mogoče preveriti</string>
     <string name="hash_notice">SHA-256 preverja celovitost zabeležene datoteke; ne dokazuje pristnosti, datuma zajema ali pravne veljavnosti.</string>
     <string name="reading_difference">Razlika med zabeleženimi odčitki</string>
     <string name="revision_number">Revizija %1$d</string>

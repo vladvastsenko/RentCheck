@@ -147,9 +147,9 @@
     <string name="clear_signature">Șterge semnătura</string>
     <string name="added_date">Adăugată</string>
     <string name="capture_date">Data disponibilă a fotografierii (metadate)</string>
-    <string name="verify_photo">Verifică integritatea originalului</string>
-    <string name="hash_matches">Suma de control corespunde</string>
-    <string name="hash_mismatch">Sumă de control diferită sau original indisponibil</string>
+    <string name="verify_document">Verificați integritatea documentului</string>
+    <string name="document_integrity_ok">Verificarea integrității a reușit</string>
+    <string name="document_integrity_failed">Integritatea documentului nu a putut fi verificată</string>
     <string name="hash_notice">SHA-256 verifică integritatea fișierului înregistrat; nu dovedește autenticitatea, data fotografierii sau validitatea juridică.</string>
     <string name="reading_difference">Diferența între citirile înregistrate</string>
     <string name="revision_number">Revizia %1$d</string>

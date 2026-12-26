@@ -82,7 +82,7 @@ fun HandoverScreen(l:Labels,d:InspectionDetails,busy:Boolean,store:PhotoStore,de
                     l.recordLines(r).forEach{(label,value)->Text("$label: $value")}
                     val photos=d.photosFor(r.id)
                     if(photos.isNotEmpty())Text(l.s(R.string.photos)+" ("+photos.size+")",style=MaterialTheme.typography.titleSmall)
-                    photos.forEach{p->PhotoView(l,store,p);PhotoMetadata(l,store,p)
+                    photos.forEach{p->PhotoView(l,store,p)
                         if(!locked)TextButton(onClick={removePhoto=p},enabled=!busy){Text(l.s(R.string.delete_photo))}
                     }
                     if(!locked){
@@ -221,19 +221,6 @@ fun HandoverScreen(l:Labels,d:InspectionDetails,busy:Boolean,store:PhotoStore,de
     Canvas(modifier.background(Color.White).border(1.dp,Color(0xFFBBC7C7))) {
         strokes.forEach{stroke->stroke.zipWithNext().forEach{(a,b)->drawLine(Color(0xFF26343D),Offset(a.x*size.width,a.y*size.height),Offset(b.x*size.width,b.y*size.height),strokeWidth=2.dp.toPx(),cap=StrokeCap.Round)}}
     }
-}
-@Composable fun PhotoMetadata(l:Labels,store:fi.vladi.rentpdf.media.PhotoStore,photo:Photo){
-    var verified by remember(photo.id,photo.sha256){mutableStateOf<Boolean?>(null)}
-    val scope=rememberCoroutineScope()
-    Text(l.s(R.string.added_date)+": "+l.date(photo.createdAt),style=MaterialTheme.typography.bodySmall)
-    photo.capturedAt?.let{Text(l.s(R.string.capture_date)+": "+it,style=MaterialTheme.typography.bodySmall)}
-    if(photo.sha256.isNotBlank()){
-        Text("SHA-256: "+photo.sha256,style=MaterialTheme.typography.labelSmall)
-        TextButton(onClick={scope.launch{verified=store.verify(photo)}}){Text(l.s(R.string.verify_photo))}
-        verified?.let{Text(l.s(if(it)R.string.hash_matches else R.string.hash_mismatch))}
-    }
-    if(photo.annotationSha256.isNotBlank())Text(l.s(R.string.mark_annotated)+" SHA-256: "+photo.annotationSha256,style=MaterialTheme.typography.labelSmall)
-    Text(l.s(R.string.hash_notice),style=MaterialTheme.typography.bodySmall)
 }
 @Composable fun RecordComparison(l:Labels,before:InspectionDetails,after:InspectionDetails,photo:@Composable (Photo)->Unit){
     Column(verticalArrangement=Arrangement.spacedBy(6.dp)){

@@ -147,9 +147,9 @@
     <string name="clear_signature">Handtekening wissen</string>
     <string name="added_date">Toegevoegd</string>
     <string name="capture_date">Beschikbare opnamedatum (metadata)</string>
-    <string name="verify_photo">Integriteit origineel controleren</string>
-    <string name="hash_matches">Controlesom komt overeen</string>
-    <string name="hash_mismatch">Controlesom wijkt af of origineel ontbreekt</string>
+    <string name="verify_document">Documentintegriteit controleren</string>
+    <string name="document_integrity_ok">Integriteitscontrole geslaagd</string>
+    <string name="document_integrity_failed">Documentintegriteit kon niet worden gecontroleerd</string>
     <string name="hash_notice">SHA-256 controleert de integriteit van het opgeslagen bestand, maar bewijst geen authenticiteit, opnamedatum of juridische geldigheid.</string>
     <string name="reading_difference">Verschil tussen gedocumenteerde meterstanden</string>
     <string name="revision_number">Revisie %1$d</string>

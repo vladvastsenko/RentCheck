@@ -147,9 +147,9 @@
     <string name="clear_signature">Kustuta allkiri</string>
     <string name="added_date">Lisatud</string>
     <string name="capture_date">Saadaolev pildistamisaeg (metaandmed)</string>
-    <string name="verify_photo">Kontrolli originaali terviklust</string>
-    <string name="hash_matches">Kontrollsumma klapib</string>
-    <string name="hash_mismatch">Kontrollsumma ei klapi või originaal puudub</string>
+    <string name="verify_document">Kontrolli dokumendi terviklust</string>
+    <string name="document_integrity_ok">Tervikluse kontroll õnnestus</string>
+    <string name="document_integrity_failed">Dokumendi terviklust ei õnnestunud kontrollida</string>
     <string name="hash_notice">SHA-256 kontrollib salvestatud faili terviklust, kuid ei tõenda autentsust, pildistamise aega ega õiguslikku kehtivust.</string>
     <string name="reading_difference">Dokumenteeritud näitude vahe</string>
     <string name="revision_number">Redaktsioon %1$d</string>

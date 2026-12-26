@@ -147,9 +147,9 @@
     <string name="clear_signature">Изчистване на подписа</string>
     <string name="added_date">Добавена</string>
     <string name="capture_date">Налична дата на заснемане (метаданни)</string>
-    <string name="verify_photo">Проверка на целостта на оригинала</string>
-    <string name="hash_matches">Контролната сума съвпада</string>
-    <string name="hash_mismatch">Несъвпадение или липсващ оригинал</string>
+    <string name="verify_document">Проверка на целостта на документа</string>
+    <string name="document_integrity_ok">Проверката е успешна</string>
+    <string name="document_integrity_failed">Целостта на документа не може да бъде проверена</string>
     <string name="hash_notice">SHA-256 проверява целостта на записания файл; не доказва автентичността, датата на заснемане или правната валидност.</string>
     <string name="reading_difference">Разлика между записаните показания</string>
     <string name="revision_number">Редакция %1$d</string>

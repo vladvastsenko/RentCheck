@@ -147,9 +147,9 @@
     <string name="clear_signature">Ryd underskrift</string>
     <string name="added_date">Tilføjet</string>
     <string name="capture_date">Tilgængelig fotodato (metadata)</string>
-    <string name="verify_photo">Kontrollér originalens integritet</string>
-    <string name="hash_matches">Kontrolsummen stemmer</string>
-    <string name="hash_mismatch">Kontrolsummen afviger, eller originalen mangler</string>
+    <string name="verify_document">Kontrollér dokumentets integritet</string>
+    <string name="document_integrity_ok">Integritetskontrollen er gennemført</string>
+    <string name="document_integrity_failed">Dokumentets integritet kunne ikke kontrolleres</string>
     <string name="hash_notice">SHA-256 kontrollerer den gemte fils integritet, men beviser ikke ægthed, fotodato eller juridisk gyldighed.</string>
     <string name="reading_difference">Forskel mellem registrerede aflæsninger</string>
     <string name="revision_number">Revision %1$d</string>

@@ -147,9 +147,9 @@
     <string name="clear_signature">Очистить подпись</string>
     <string name="added_date">Дата добавления</string>
     <string name="capture_date">Доступная дата съёмки (метаданные)</string>
-    <string name="verify_photo">Проверить целостность оригинала</string>
-    <string name="hash_matches">Контрольная сумма совпадает</string>
-    <string name="hash_mismatch">Контрольная сумма не совпадает или оригинал недоступен</string>
+    <string name="verify_document">Проверить целостность документа</string>
+    <string name="document_integrity_ok">Проверка целостности пройдена</string>
+    <string name="document_integrity_failed">Не удалось проверить целостность документа</string>
     <string name="hash_notice">SHA-256 проверяет целостность сохранённого файла, но не подтверждает подлинность, дату съёмки или юридическую силу.</string>
     <string name="reading_difference">Разница показаний</string>
     <string name="revision_number">Редакция %1$d</string>

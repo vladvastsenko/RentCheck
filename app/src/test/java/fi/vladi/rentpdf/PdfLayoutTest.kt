@@ -7,6 +7,14 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PdfLayoutTest {
+    @Test fun photoCaptionsDoNotExposeTechnicalMetadata(){
+        val photo=Photo(itemId="floor",original="original.jpg",preview="preview.jpg",createdAt=123456789,sha256="a".repeat(64),capturedAt="2026-01-01 09:00")
+        assertEquals("",photoPresentationDetail(photo,"Annotated photo"))
+        assertEquals("Photos 1",numberedPhotoReference(1,"Photos",photoPresentationDetail(photo,"Annotated photo")))
+        val marked=photo.copy(annotation="annotation.png",annotationSha256="b".repeat(64))
+        assertEquals("Photos 2 · Annotated photo",numberedPhotoReference(2,"Photos",photoPresentationDetail(marked,"Annotated photo")))
+        assertEquals(photoPresentationDetail(marked,"Annotated photo"),photoPresentationDetail(marked.copy(createdAt=0,capturedAt=null,sha256="c".repeat(64)),"Annotated photo"))
+    }
     @Test fun gridCapacitiesAndComparisonPairs(){
         for(n in listOf(2,4,6,9,12)){
             assertEquals(n,PhotoGrid.forCount(n).capacity)

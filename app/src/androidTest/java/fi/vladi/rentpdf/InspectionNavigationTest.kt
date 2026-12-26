@@ -246,6 +246,20 @@ class InspectionNavigationTest {
         waitFor("property-photo-gallery")
         ui.onNodeWithTag("property-photo-camera").assertIsEnabled()
         ui.onNodeWithTag("property-photo-import").assertIsEnabled()
+        val documentStore=fi.vladi.rentpdf.documents.DocumentStore(ctx)
+        val photoBytes=java.io.ByteArrayOutputStream()
+        val bmp=android.graphics.Bitmap.createBitmap(32,32,android.graphics.Bitmap.Config.ARGB_8888)
+        try{assertTrue(bmp.compress(android.graphics.Bitmap.CompressFormat.PNG,100,photoBytes))}finally{bmp.recycle()}
+        val evidence=documentStore.importPropertyPhoto(photoBytes.toByteArray().inputStream(),"private-photo-fixture.png",property.id)
+        try{
+            runBlocking{dao.insertDocument(evidence)}
+            ui.waitUntil(timeoutMillis=10000){runCatching{ui.onAllNodesWithContentDescription(ctx.getString(R.string.mark_zoom)).fetchSemanticsNodes().isNotEmpty()}.getOrDefault(false)}
+            ui.onNodeWithText("SHA-256",substring=true).assertDoesNotExist()
+            ui.onNodeWithText(evidence.sha256,substring=true).assertDoesNotExist()
+            ui.onNodeWithText(evidence.name).assertDoesNotExist()
+            ui.onNodeWithText(ctx.getString(R.string.capture_date),substring=true).assertDoesNotExist()
+            ui.onNodeWithText(ctx.getString(R.string.added_date)+":",substring=true).assertDoesNotExist()
+        }finally{runBlocking{dao.deleteDocument(evidence)};documentStore.discard(evidence)}
         tap("navigate-back")
         waitFor("property-photos")
 
