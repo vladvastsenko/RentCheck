@@ -335,4 +335,6 @@
     <string name="template_elements_count">Елементи: %1$d</string>
     <string name="exchange_open_received">Отваряне на получения документ? Незапазените промени на този екран може да се загубят.</string>
     <string name="exchange_enclosed_pdf">Приложен PDF — не е част от подписаното съдържание.</string>
+    <string name="delete_draft_room">Да се изтрие ли това помещение и елементите му от черновата?</string>
+    <string name="copy_room_layout">Копира се само структурата на помещението, без оценки и снимки.</string>
 </resources>

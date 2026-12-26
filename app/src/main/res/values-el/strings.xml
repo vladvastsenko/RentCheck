@@ -335,4 +335,6 @@
     <string name="template_elements_count">Στοιχεία: %1$d</string>
     <string name="exchange_open_received">Άνοιγμα του ληφθέντος εγγράφου; Οι μη αποθηκευμένες αλλαγές σε αυτή την οθόνη ενδέχεται να χαθούν.</string>
     <string name="exchange_enclosed_pdf">Συνημμένο PDF — δεν αποτελεί μέρος του υπογεγραμμένου περιεχομένου.</string>
+    <string name="delete_draft_room">Να διαγραφεί αυτός ο χώρος και τα στοιχεία του από το προσχέδιο;</string>
+    <string name="copy_room_layout">Αντιγράφεται μόνο η δομή του χώρου, χωρίς αξιολογήσεις και φωτογραφίες.</string>
 </resources>

@@ -180,6 +180,9 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
                         }}
                     }else Text(l.s(R.string.template_premium))
                     "inspection"->details?.let{d->InspectionScreen(l,d,busy,{roomId=it;page="room"},{act{repo.finish(d.inspection.id)}},{openComparison(d.inspection,"inspection")},{page="handover"},{act{inspectionId=repo.revise(d.inspection.id);page="inspection"}},{page="pdf"},{exchangeSource=d.inspection.id;page="exchange"},{kind,name->act{roomId=repo.addInspectionRoom(d.inspection.id,kind,name);page="room"}},{date->act{repo.setInspectionDate(d.inspection.id,date)}},
+                        {id,name->act{repo.renameInspectionRoom(id,name)}},
+                        {id,name->act{roomId=repo.copyInspectionRoom(id,name);page="room"}},
+                        {id->act{val (originals,annotations)=repo.removeInspectionRoom(id);originals.forEach(store::discard);annotations.forEach(store::discardAnnotation)}},
                         if(entitlement.permits(Feature.TEMPLATES)){{act{
                             val layout=TemplateCodec.encode(TemplateCodec.fromInspection(d))
                             TemplateCodec.decode(layout)
@@ -395,8 +398,10 @@ private data class InspectionLoad(val id:String,val details:InspectionDetails?)
 @Composable private fun History(l:Labels,inspections:List<Inspection>,open:(String)->Unit){
     LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(vertical=12.dp)){if(inspections.isEmpty())item{Text(l.s(R.string.no_checks))};items(inspections,key={it.id}){v->CheckCard(l,v){open(v.id)}}}
 }
-@Composable private fun InspectionScreen(l:Labels,d:InspectionDetails,busy:Boolean,open:(String)->Unit,finish:()->Unit,compare:()->Unit,handover:()->Unit,revise:()->Unit,pdf:()->Unit,exchange:()->Unit,addRoom:(RoomKind,String)->Unit,setDate:(String)->Unit,saveTemplate:(()->Unit)?){
+@Composable private fun InspectionScreen(l:Labels,d:InspectionDetails,busy:Boolean,open:(String)->Unit,finish:()->Unit,compare:()->Unit,handover:()->Unit,revise:()->Unit,pdf:()->Unit,exchange:()->Unit,addRoom:(RoomKind,String)->Unit,setDate:(String)->Unit,renameRoom:(String,String)->Unit,copyRoom:(String,String)->Unit,removeRoom:(String)->Unit,saveTemplate:(()->Unit)?){
     var addingRoom by rememberSaveable(d.inspection.id){mutableStateOf(false)}
+    var roomAction by remember{mutableStateOf<Pair<String,InspectionRoom>?>(null)}
+    var deletingRoom by remember{mutableStateOf<InspectionRoom?>(null)}
     var confirm by remember{mutableStateOf(false)}
     var revisionConfirm by remember{mutableStateOf(false)}
     val all=d.rooms.flatMap{it.items}
@@ -409,7 +414,18 @@ private data class InspectionLoad(val id:String,val details:InspectionDetails?)
             if(draft)DateField(l,R.string.inspection_date,date,Modifier.testTag("inspection-date"),enabled=!busy,allowClear=false,change=setDate)
             else Text(l.s(R.string.inspection_date)+": "+l.dateOnly(date))
         }
-        items(d.rooms,key={it.room.id}){r->Card(onClick={open(r.room.id)},modifier=Modifier.fillMaxWidth().testTag("inspection-room")){Column(Modifier.padding(16.dp)){Text(l.room(r.room.kind,r.room.name),style=MaterialTheme.typography.titleLarge);Text(l.s(R.string.progress,r.items.count{it.item.condition!=Condition.UNCHECKED.name},r.items.size))}}}
+        items(d.rooms,key={it.room.id}){r->
+            Column{
+                Card(onClick={open(r.room.id)},enabled=!busy,modifier=Modifier.fillMaxWidth().testTag("inspection-room")){
+                    Column(Modifier.padding(16.dp)){Text(l.room(r.room.kind,r.room.name),style=MaterialTheme.typography.titleLarge);Text(l.s(R.string.progress,r.items.count{it.item.condition!=Condition.UNCHECKED.name},r.items.size))}
+                }
+                if(draft)Row{
+                    TextButton(enabled=!busy,onClick={roomAction="rename" to r.room},modifier=Modifier.weight(1f)){Text(l.s(R.string.edit))}
+                    TextButton(enabled=!busy,onClick={roomAction="copy" to r.room},modifier=Modifier.weight(1f)){Text(l.s(R.string.copy))}
+                    TextButton(enabled=!busy,onClick={deletingRoom=r.room},modifier=Modifier.weight(1f)){Text(l.s(R.string.delete))}
+                }
+            }
+        }
         if(draft)item{
             if(d.rooms.isEmpty())Text(l.s(R.string.rooms_required))
             Button(enabled=!busy,onClick={addingRoom=true},modifier=Modifier.fillMaxWidth().testTag("add-inspection-room")){Text(l.s(R.string.add_room))}
@@ -433,6 +449,10 @@ private data class InspectionLoad(val id:String,val details:InspectionDetails?)
             }
         },confirmButton={TextButton(enabled=!busy,onClick={addRoom(RoomKind.valueOf(kind),name);addingRoom=false},modifier=Modifier.testTag("save-inspection-room")){Text(l.s(R.string.save))}},dismissButton={TextButton(onClick={addingRoom=false}){Text(l.s(R.string.cancel))}})
     }
+    roomAction?.let{(action,room)->DraftRoomDialog(l,action,room,{roomAction=null}){_,name->
+        roomAction=null;if(action=="rename")renameRoom(room.id,name)else copyRoom(room.id,name)
+    }}
+    deletingRoom?.let{room->Confirm(l,l.s(R.string.delete_draft_room)){yes->deletingRoom=null;if(yes)removeRoom(room.id)}}
     if(revisionConfirm)Confirm(l,l.s(R.string.revision_warning)){yes->revisionConfirm=false;if(yes)revise()}
     if(confirm)Confirm(l,l.s(R.string.finish_warning)){yes->confirm=false;if(yes)finish()}
 }

@@ -335,4 +335,6 @@
     <string name="template_elements_count">Elementi: %1$d</string>
     <string name="exchange_open_received">Atvērt saņemto dokumentu? Nesaglabātās izmaiņas šajā ekrānā var tikt zaudētas.</string>
     <string name="exchange_enclosed_pdf">Pievienotais PDF — nav parakstītā satura daļa.</string>
+    <string name="delete_draft_room">Dzēst šo telpu un tās elementus no melnraksta?</string>
+    <string name="copy_room_layout">Tiek kopēta tikai telpas struktūra, bez vērtējumiem un fotoattēliem.</string>
 </resources>

@@ -335,4 +335,6 @@
     <string name="template_elements_count">Elemek: %1$d</string>
     <string name="exchange_open_received">Megnyitja a kapott dokumentumot? A képernyőn lévő nem mentett módosítások elveszhetnek.</string>
     <string name="exchange_enclosed_pdf">Mellékelt PDF — nem része az aláírt tartalomnak.</string>
+    <string name="delete_draft_room">Törli ezt a helyiséget és elemeit a piszkozatból?</string>
+    <string name="copy_room_layout">Csak a helyiség szerkezete másolódik, értékelések és fényképek nélkül.</string>
 </resources>

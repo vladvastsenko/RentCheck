@@ -335,4 +335,6 @@
     <string name="template_elements_count">Elementi: %1$d</string>
     <string name="exchange_open_received">Aprire il documento ricevuto? Le modifiche non salvate in questa schermata potrebbero andare perse.</string>
     <string name="exchange_enclosed_pdf">PDF allegato — non fa parte del contenuto firmato.</string>
+    <string name="delete_draft_room">Eliminare questo locale e i suoi elementi dalla bozza?</string>
+    <string name="copy_room_layout">Viene copiata solo la struttura del locale, senza valutazioni e foto.</string>
 </resources>

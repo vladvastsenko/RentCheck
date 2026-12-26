@@ -335,4 +335,6 @@
     <string name="template_elements_count">Prüfpunkte: %1$d</string>
     <string name="exchange_open_received">Empfangenes Dokument öffnen? Nicht gespeicherte Änderungen auf diesem Bildschirm können verloren gehen.</string>
     <string name="exchange_enclosed_pdf">Beigefügte PDF-Datei — nicht Teil des unterzeichneten Inhalts.</string>
+    <string name="delete_draft_room">Diesen Raum und seine Prüfpunkte aus dem Entwurf löschen?</string>
+    <string name="copy_room_layout">Nur die Raumstruktur wird kopiert, ohne Bewertungen und Fotos.</string>
 </resources>

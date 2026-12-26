@@ -335,4 +335,6 @@
     <string name="template_elements_count">Elementi: %1$d</string>
     <string name="exchange_open_received">Otvoriti primljeni dokument? Nespremljene promjene na ovom zaslonu mogu se izgubiti.</string>
     <string name="exchange_enclosed_pdf">Priloženi PDF — nije dio potpisanog sadržaja.</string>
+    <string name="delete_draft_room">Izbrisati ovu prostoriju i njezine stavke iz skice?</string>
+    <string name="copy_room_layout">Kopira se samo struktura prostorije, bez ocjena i fotografija.</string>
 </resources>

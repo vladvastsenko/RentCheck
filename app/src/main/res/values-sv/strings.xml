@@ -335,4 +335,6 @@
     <string name="template_elements_count">Objekt: %1$d</string>
     <string name="exchange_open_received">Öppna det mottagna dokumentet? Ändringar som inte har sparats på den här skärmen kan gå förlorade.</string>
     <string name="exchange_enclosed_pdf">Bifogad PDF — ingår inte i det signerade innehållet.</string>
+    <string name="delete_draft_room">Ta bort detta rum och dess kontrollpunkter från utkastet?</string>
+    <string name="copy_room_layout">Endast rummets struktur kopieras, utan bedömningar och foton.</string>
 </resources>

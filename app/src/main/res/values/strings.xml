@@ -335,4 +335,6 @@
     <string name="template_elements_count">Items: %1$d</string>
     <string name="exchange_open_received">Open the received document? Unsaved changes on this screen may be lost.</string>
     <string name="exchange_enclosed_pdf">Enclosed PDF — not part of the signed content.</string>
+    <string name="delete_draft_room">Delete this room and its items from the draft?</string>
+    <string name="copy_room_layout">Only the room layout is copied. Assessments and photos are not copied.</string>
 </resources>

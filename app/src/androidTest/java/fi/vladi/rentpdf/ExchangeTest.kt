@@ -29,6 +29,56 @@ class ExchangeTest {
     private fun bytes(s:PortableSession)=ByteArrayOutputStream().also{Container.write(s,it)}.toByteArray()
     private fun roundtrip(s:PortableSession)=Container.extract(ByteArrayInputStream(bytes(s)),stage())
     private val ink=listOf(listOf(Point(.1f,.2f),Point(.8f,.8f)))
+    @Test fun draftStructureAndAssetsRoundTripWithoutChangingFrozenRevision(){
+        val original=fixture("v1-ready.rentpdf")
+        val draft=roundtrip(original)
+        try{
+            draft.revise()
+            val oldHash=original.hash
+            draft.addRoom(RoomKind.KITCHEN,"New kitchen")
+            val room=draft.current.rooms.last().room
+            draft.renameRoom(room.id,"Renamed kitchen")
+            draft.addItem(room.id,ElementKind.OTHER,"Door seal")
+            val item=draft.current.rooms.last().items.last().item
+            draft.editItem(item.copy(condition="DAMAGED",comment="Crack",damageSize="2 cm",needsRepair=true,repairCost="50",repairDue="2027-01-02",repairStatus="Pending"))
+            val bmp=Bitmap.createBitmap(32,32,Bitmap.Config.ARGB_8888)
+            val png=ByteArrayOutputStream();bmp.compress(Bitmap.CompressFormat.PNG,100,png);bmp.recycle()
+            val evidence=png.toByteArray()
+            draft.addPhoto(item.id,evidence.inputStream())
+            val photo=draft.current.rooms.last().items.last().photos.single()
+            draft.copyRoom(room.id,"Second kitchen")
+            val copy=draft.current.rooms.last()
+            assertTrue(copy.items.all{it.item.condition=="UNCHECKED"&&it.photos.isEmpty()})
+            val record=HandoverRecord(inspectionId=draft.current.inspection.id,category="INVENTORY",label="Fridge",manufacturer="Example",recordDate="2027-01-02")
+            draft.putRecord(record);draft.putRecord(record.copy(serialNumber="A1"))
+            draft.addRecordPhoto(record.id,evidence.inputStream())
+            draft.removePhoto(item.id,photo.id)
+            assertTrue(draft.file(photo.original).exists()) // record still references the bytes
+            draft.addAttachment("A","text/plain","example".byteInputStream())
+            draft.addAttachment("B","text/plain","example".byteInputStream())
+            val attachments=draft.document.getJSONArray("attachments").objects()
+            val path=attachments.last().text("path")
+            draft.removeAttachment(attachments.lastIndex)
+            assertTrue(draft.file(path).exists())
+            val reopened=roundtrip(draft)
+            try{
+                assertEquals("Renamed kitchen",reopened.current.rooms.first{it.room.id==room.id}.room.name)
+                assertEquals("2 cm",reopened.current.rooms.first{it.room.id==room.id}.items.single{it.item.id==item.id}.item.damageSize)
+                assertEquals("A1",reopened.current.records.single{it.id==record.id}.serialNumber)
+                reopened.removeRoom(copy.room.id)
+                reopened.removeItem(item.id)
+                reopened.removeRecord(record.id)
+                assertFalse(reopened.file(photo.original).exists())
+                reopened.removeAttachment(reopened.document.getJSONArray("attachments").length()-1)
+                assertFalse(reopened.file(path).exists())
+                reopened.prepare()
+                assertThrows(IllegalStateException::class.java){reopened.removeRoom(room.id)}
+                assertThrows(IllegalStateException::class.java){reopened.putRecord(record)}
+                roundtrip(reopened).close()
+            }finally{reopened.close()}
+            assertEquals(oldHash,original.hash);assertEquals(oldHash,original.contentHash())
+        }finally{draft.close();original.close()}
+    }
     @Test fun canonicalFixtureParallelMergeAndConflict()=runBlocking{
         val a=fixture("v1-signed-a.rentpdf")
         val b=fixture("v1-signed-b.rentpdf")

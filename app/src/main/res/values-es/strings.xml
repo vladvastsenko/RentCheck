@@ -335,4 +335,6 @@
     <string name="template_elements_count">Elementos: %1$d</string>
     <string name="exchange_open_received">¿Abrir el documento recibido? Los cambios no guardados en esta pantalla pueden perderse.</string>
     <string name="exchange_enclosed_pdf">PDF adjunto — no forma parte del contenido firmado.</string>
+    <string name="delete_draft_room">¿Eliminar esta habitación y sus elementos del borrador?</string>
+    <string name="copy_room_layout">Solo se copia la estructura de la habitación, sin valoraciones ni fotos.</string>
 </resources>

@@ -335,4 +335,6 @@
     <string name="template_elements_count">Elementer: %1$d</string>
     <string name="exchange_open_received">Åpne det mottatte dokumentet? Endringer som ikke er lagret på denne skjermen, kan gå tapt.</string>
     <string name="exchange_enclosed_pdf">Vedlagt PDF — ikke en del av det signerte innholdet.</string>
+    <string name="delete_draft_room">Slette dette rommet og elementene fra utkastet?</string>
+    <string name="copy_room_layout">Bare romstrukturen kopieres, uten vurderinger og bilder.</string>
 </resources>

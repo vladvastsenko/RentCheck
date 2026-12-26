@@ -335,4 +335,6 @@
     <string name="template_elements_count">Elementos: %1$d</string>
     <string name="exchange_open_received">Abrir o documento recebido? As alterações não guardadas neste ecrã poderão perder-se.</string>
     <string name="exchange_enclosed_pdf">PDF anexado — não faz parte do conteúdo assinado.</string>
+    <string name="delete_draft_room">Eliminar esta divisão e os seus elementos do rascunho?</string>
+    <string name="copy_room_layout">Apenas a estrutura da divisão é copiada, sem avaliações e fotografias.</string>
 </resources>

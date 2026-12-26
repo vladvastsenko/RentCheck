@@ -335,4 +335,6 @@
     <string name="template_elements_count">Elemente: %1$d</string>
     <string name="exchange_open_received">Kas avada saadud dokument? Selle kuva salvestamata muudatused võivad kaduma minna.</string>
     <string name="exchange_enclosed_pdf">Lisatud PDF — ei kuulu allkirjastatud sisu hulka.</string>
+    <string name="delete_draft_room">Kas kustutada see ruum ja selle elemendid mustandist?</string>
+    <string name="copy_room_layout">Kopeeritakse ainult ruumi struktuur, ilma hinnangute ja fotodeta.</string>
 </resources>

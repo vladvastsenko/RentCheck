@@ -92,3 +92,7 @@ unchanged. All payment and advertising providers remain disabled.
 ## RentPDF visual identity
 
 The original user-supplied PNGs are kept at the repository root. Android packages the identical icon and portrait welcome artwork in drawable-nodpi; the landscape promotional banner is for the website only and is not included in the APK. The application uses teal #086B73, deep ocean #073F46, warm sand #795E35 and paper ivory #F8F5EF, with accessible dark-theme counterparts and unchanged semantic condition colors. The PDF header uses the same teal accent.
+
+## 0.6.0 — complete draft editing and signed PDF options
+
+Inspection drafts can rename, duplicate and delete rooms without changing the property layout or earlier completed reports. Duplicating copies the checklist structure with new identities, not observations or photos. Portable drafts can add, rename, copy and remove rooms, add/remove items, edit all observation and repair fields, add/edit/delete inventory, key and meter records, capture/import/remove photos, and remove attachments. Every operation advances portable revision history; unreferenced assets are removed only from the private draft, while baseline and shared evidence is retained. Ready and signed documents remain frozen; corrections require a new revision. Signed PDF exports offer independent primary/secondary languages (bilingual entitlement), A4/A3 and photo counts; signed content and participant decisions are unchanged. Existing v1/v2 portable formats and Room schema v7 remain compatible. Ads and real payments remain disabled.

@@ -335,4 +335,6 @@
     <string name="template_elements_count">Elementy: %1$d</string>
     <string name="exchange_open_received">Otworzyć otrzymany dokument? Niezapisane zmiany na tym ekranie mogą zostać utracone.</string>
     <string name="exchange_enclosed_pdf">Załączony PDF — nie stanowi części podpisanej treści.</string>
+    <string name="delete_draft_room">Usunąć to pomieszczenie i jego elementy ze szkicu?</string>
+    <string name="copy_room_layout">Kopiowana jest tylko struktura pomieszczenia, bez ocen i zdjęć.</string>
 </resources>

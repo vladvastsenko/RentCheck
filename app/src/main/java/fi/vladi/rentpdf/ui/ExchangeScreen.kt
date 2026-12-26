@@ -20,6 +20,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
@@ -73,7 +76,9 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
     var encryptDialog by remember{mutableStateOf(false)}
     var photoFor by rememberSaveable{mutableStateOf<String?>(null)}
     var recordPhotoFor by rememberSaveable{mutableStateOf(false)}
-    var options by remember{mutableStateOf(PdfOptions(settings.pdfLanguage,settings.pdfSecondLanguage))}
+    var capturePath by rememberSaveable{mutableStateOf("")}
+    var options by remember{mutableStateOf(PdfOptions(language=settings.pdfLanguage,second=settings.pdfSecondLanguage,
+        paper=settings.pdfProfile.paper,photosPerPage=settings.pdfProfile.photosPerPage,profile=settings.pdfProfile))}
     fun closeCurrent(){session?.close();session=null;slot=null;pdf=null;incomingPdf=null}
     fun runWork(block:suspend ()->Unit){
         if(busy)return
@@ -92,13 +97,13 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
         }finally{opened?.close()}
     }
     fun mutate(block:(PortableSession)->Unit){
-        val id=slot?:return;val old=session?:return
+        val id=slot?:return;val old=session
         runWork{
             // Work on a validated private copy. Publish only after successful atomic save.
             var next:PortableSession?=null
             try{
                 withContext(Dispatchers.IO){val s=store.open(id);next=s;block(s);store.save(id,s)}
-                old.close();session=next;next=null;integrity=true;stamp++;pdf=null;incomingPdf=null;refresh()
+                old?.close();session=next;next=null;integrity=true;stamp++;pdf=null;incomingPdf=null;refresh()
             }finally{next?.close()}
         }
     }
@@ -126,6 +131,28 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
     val photoLauncher=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
         val item=photoFor;val record=recordPhotoFor;photoFor=null;recordPhotoFor=false
         if(uri!=null&&item!=null)mutate{s->requireNotNull(ctx.contentResolver.openInputStream(uri)).use{if(record)s.addRecordPhoto(item,it)else s.addPhoto(item,it)}}
+    }
+    val cameraLauncher=rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()){ok->
+        val item=photoFor;val record=recordPhotoFor;val path=capturePath
+        photoFor=null;recordPhotoFor=false;capturePath=""
+        if(path.isNotBlank()){
+            val f=File(path)
+            if(ok&&item!=null&&f.length()>0&&slot!=null&&!busy)mutate{s->
+                try{f.inputStream().use{if(record)s.addRecordPhoto(item,it)else s.addPhoto(item,it)}}finally{f.delete()}
+            }else f.delete()
+        }
+    }
+    fun capture(id:String,record:Boolean){
+        try{
+            photoFor=id;recordPhotoFor=record
+            val f=photos.cameraFile();capturePath=f.path;cameraLauncher.launch(photos.cameraUri(f))
+        }catch(_:Exception){if(capturePath.isNotEmpty())File(capturePath).delete();capturePath="";photoFor=null;recordPhotoFor=false;error=true}
+    }
+    @Composable fun AddPhotos(id:String,record:Boolean){
+        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            OutlinedButton(enabled=!busy,onClick={capture(id,record)},modifier=Modifier.weight(1f)){Text(l.s(R.string.camera))}
+            OutlinedButton(enabled=!busy,onClick={recordPhotoFor=record;photoFor=id;photoLauncher.launch(arrayOf("image/*"))},modifier=Modifier.weight(1f)){Text(l.s(R.string.gallery))}
+        }
     }
     val attachmentLauncher=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
         if(uri!=null)mutate{s->
@@ -192,6 +219,9 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
             var editingRecord by remember{mutableStateOf<HandoverRecord?>(null)}
             var editingPhoto by remember{mutableStateOf<Photo?>(null)}
             var confirmation by remember{mutableStateOf<String?>(null)}
+            var roomAction by remember{mutableStateOf<Pair<String,InspectionRoom?>?>(null)}
+            var addingItem by remember{mutableStateOf<String?>(null)}
+            var removal by remember{mutableStateOf<Pair<Int,(PortableSession)->Unit>?>(null)}
             val current=s.current
             val signedCount=s.signed.count{it.text("decision")=="SIGN"}
             val baseline=s.baseline
@@ -247,7 +277,12 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                 item{
                     Text(l.s(R.string.pdf_report),style=MaterialTheme.typography.titleLarge)
                     if(s.allSigned&&s.status!=DocumentStatus.ANNULLED){
-                        ExchangeChoice(l.s(R.string.pdf_language),listOf("system")+supportedLanguages,options.language,{languageName(l,it)}){options=options.copy(language=it)}
+                        ExchangeChoice(l.s(R.string.pdf_language),listOf("system")+supportedLanguages,options.language,{languageName(l,it)}){options=options.copy(language=it);pdf=null}
+                        if(entitlement.permits(Feature.BILINGUAL_PDF,current.inspection.propertyId))
+                            ExchangeChoice(l.s(R.string.second_language),listOf("")+supportedLanguages,options.second,{languageName(l,it)}){options=options.copy(second=it);pdf=null}
+                        ExchangeChoice(l.s(R.string.paper),listOf("A4","A3"),options.paper,{it}){options=options.copy(paper=it);pdf=null}
+                        ExchangeChoice(l.s(R.string.photos_per_page),listOf("2","4","6","9","12"),options.photosPerPage.toString(),{it}){options=options.copy(photosPerPage=it.toInt());pdf=null}
+                        if(baseline!=null&&options.photosPerPage==9)Text(l.s(R.string.pdf_photo_pairs_note),style=MaterialTheme.typography.bodySmall)
                         Button(enabled=!busy,onClick={runWork{
                             val id=requireNotNull(slot)
                             val f=withContext(Dispatchers.IO){
@@ -269,7 +304,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                 }
                 item{
                     Text(l.s(R.string.documents),style=MaterialTheme.typography.titleLarge)
-                    s.document.getJSONArray("attachments").objects().forEach{a->
+                    s.document.getJSONArray("attachments").objects().forEachIndexed{index,a->
                         Text(a.optString("name",a.text("path")))
                         Text("SHA-256: "+a.text("sha256"),style=MaterialTheme.typography.labelSmall)
                         OutlinedButton(enabled=!busy,onClick={runWork{
@@ -277,6 +312,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                             val uri=FileProvider.getUriForFile(ctx,ctx.packageName+".files",file)
                             ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW).apply{setDataAndType(uri,a.optString("mimeType","application/octet-stream"));addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},l.s(R.string.documents)))
                         }}){Text(l.s(R.string.documents))}
+                        if(s.editable)TextButton(enabled=!busy,onClick={removal=R.string.document_delete to {draft:PortableSession->draft.removeAttachment(index)}}){Text(l.s(R.string.delete))}
                     }
                     if(s.editable)OutlinedButton(enabled=!busy,onClick={attachmentLauncher.launch(arrayOf("*/*"))},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.documents)+" +")}
                     s.document.getJSONArray("annotations").objects().filterNot{it.has("photoId")}.forEach{a->PortableImage(s.file(a.text("path")),200);Text("SHA-256: "+a.text("sha256"),style=MaterialTheme.typography.labelSmall)}
@@ -286,28 +322,60 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                     if(s.editable)DateField(l,R.string.inspection_date,date,enabled=!busy,allowClear=false){value->mutate{it.setInspectionDate(value)}}
                     else Text(l.s(R.string.inspection_date)+": "+l.dateOnly(date))
                 }
+                if(s.editable)item{OutlinedButton(enabled=!busy,onClick={roomAction="add" to null},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.add_room))}}
                 current.rooms.forEach{r->
-                    item{Text(l.room(r.room.kind,r.room.name),style=MaterialTheme.typography.titleMedium)}
+                    item{
+                        Text(l.room(r.room.kind,r.room.name),style=MaterialTheme.typography.titleMedium)
+                        if(s.editable){
+                            Row{
+                                TextButton(enabled=!busy,onClick={roomAction="rename" to r.room},modifier=Modifier.weight(1f)){Text(l.s(R.string.edit))}
+                                TextButton(enabled=!busy,onClick={roomAction="copy" to r.room},modifier=Modifier.weight(1f)){Text(l.s(R.string.copy))}
+                                TextButton(enabled=!busy,onClick={removal=R.string.delete_draft_room to {draft:PortableSession->draft.removeRoom(r.room.id)}},modifier=Modifier.weight(1f)){Text(l.s(R.string.delete))}
+                            }
+                        }
+                    }
                     items(r.items,key={it.item.id}){entry->
                         Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp)){
-                            Text(l.element(entry.item)+" · "+l.condition(entry.item.condition))
+                            Text(l.element(entry.item)+" · "+l.condition(entry.item.condition),modifier=if(s.editable)Modifier.fillMaxWidth().clickable(enabled=!busy){editing=entry.item}.padding(vertical=8.dp)else Modifier)
                             listOf(entry.item.comment,entry.item.damageSize,entry.item.repairCost,l.dateOnly(entry.item.repairDue),entry.item.repairStatus).filter{it.isNotBlank()}.forEach{Text(it)}
                             if(entry.item.needsRepair)Text(l.s(R.string.repair_needed))
                             entry.photos.forEach{p->PortablePhoto(l,s,p,200);Text("SHA-256: "+p.sha256,style=MaterialTheme.typography.labelSmall)
-                                if(s.editable)TextButton(enabled=!busy,onClick={editingPhoto=p}){Text(l.s(R.string.mark_edit))}
+                                if(s.editable)Row{
+                                    TextButton(enabled=!busy,onClick={editingPhoto=p},modifier=Modifier.weight(1f)){Text(l.s(R.string.mark_edit))}
+                                    TextButton(enabled=!busy,onClick={removal=R.string.delete_photo_warning to {draft:PortableSession->draft.removePhoto(entry.item.id,p.id)}},modifier=Modifier.weight(1f)){Text(l.s(R.string.delete_photo))}
+                                }
                             }
-                            if(s.editable){Row{TextButton(enabled=!busy,onClick={editing=entry.item}){Text(l.s(R.string.edit))};TextButton(enabled=!busy,onClick={recordPhotoFor=false;photoFor=entry.item.id;photoLauncher.launch(arrayOf("image/*"))}){Text(l.s(R.string.photos)+" +")}}}
+                            if(s.editable){
+                                Row{
+                                    TextButton(enabled=!busy,onClick={editing=entry.item},modifier=Modifier.weight(1f)){Text(l.s(R.string.edit))}
+                                    TextButton(enabled=!busy,onClick={removal=R.string.delete_element to {draft:PortableSession->draft.removeItem(entry.item.id)}},modifier=Modifier.weight(1f)){Text(l.s(R.string.delete))}
+                                }
+                                AddPhotos(entry.item.id,false)
+                            }
                         }}
                     }
+                    if(s.editable)item{OutlinedButton(enabled=!busy,onClick={addingItem=r.room.id},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.add_element))}}
                 }
                 item{Text(l.s(R.string.handover),style=MaterialTheme.typography.titleLarge)}
-                items(current.records,key={it.id}){r->
+                RecordKind.entries.forEach{category->
+                item{
+                    Text(l.recordKind(category.name),style=MaterialTheme.typography.titleMedium)
+                    if(s.editable)OutlinedButton(enabled=!busy,onClick={editingRecord=HandoverRecord(inspectionId=current.inspection.id,category=category.name,label="",recordDate=DateOnly.today().toString())},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.add_record))}
+                }
+                items(current.records.filter{it.category==category.name},key={it.id}){r->
                     Text(r.label,style=MaterialTheme.typography.titleMedium);l.recordLines(r).forEach{(k,v)->Text("$k: $v")}
-                    current.photosFor(r.id).forEach{p->PortablePhoto(l,s,p,200);Text("SHA-256: "+p.sha256,style=MaterialTheme.typography.labelSmall)}
-                    if(s.editable){
-                        DateField(l,recordDateLabel(r),r.recordDate,enabled=!busy){value->mutate{it.setRecordDate(r.id,value)}}
-                        Row{TextButton(enabled=!busy,onClick={editingRecord=r}){Text(l.s(R.string.edit))};TextButton(enabled=!busy,onClick={recordPhotoFor=true;photoFor=r.id;photoLauncher.launch(arrayOf("image/*"))}){Text(l.s(R.string.photos)+" +")}}
+                    current.photosFor(r.id).forEach{p->
+                        PortablePhoto(l,s,p,200);Text("SHA-256: "+p.sha256,style=MaterialTheme.typography.labelSmall)
+                        if(s.editable)TextButton(enabled=!busy,onClick={removal=R.string.delete_photo_warning to {draft:PortableSession->draft.removePhoto(r.id,p.id,true)}}){Text(l.s(R.string.delete_photo))}
                     }
+                    if(s.editable){
+                        Row{
+                            TextButton(enabled=!busy,onClick={editingRecord=r},modifier=Modifier.weight(1f)){Text(l.s(R.string.edit))}
+                            TextButton(enabled=!busy,onClick={removal=R.string.delete_record_warning to {draft:PortableSession->draft.removeRecord(r.id)}},modifier=Modifier.weight(1f)){Text(l.s(R.string.delete))}
+                        }
+                        AddPhotos(r.id,true)
+                    }
+                }
                 }
                 baseline?.let{old->
                     item{Text(l.s(R.string.comparison),style=MaterialTheme.typography.titleLarge);RecordComparison(l,old,current){p->PortablePhoto(l,s,p,130)}}
@@ -320,7 +388,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                     }
                 }
             }
-            editingRecord?.let{r->RecordDialog(l,r,photos,r.valueCurrency,{editingRecord=null}){value->editingRecord=null;mutate{it.editRecord(value)}}}
+            editingRecord?.let{r->RecordDialog(l,r,photos,r.valueCurrency,{editingRecord=null}){value->editingRecord=null;mutate{it.putRecord(value)}}}
             editingPhoto?.let{p->PhotoEditor(l,s.file(p.original),p.marks,{editingPhoto=null}){marks->editingPhoto=null;mutate{it.annotatePhoto(p.id,marks)}}}
             if(adding)PartyDialog(l,{adding=false}){name,role,custom->adding=false;mutate{it.addParty(name,role,custom)}}
             signing?.let{id->SigningDialog(l,s.party(id),{signing=null}){strokes->signing=null;mutate{it.sign(id,strokes,true)}}}
@@ -329,17 +397,65 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                 AlertDialog(onDismissRequest={rejecting=null},title={Text(l.s(R.string.exchange_reject))},text={OutlinedTextField(reason,{reason=it},label={Text(l.s(R.string.comment))})},
                     confirmButton={TextButton(enabled=reason.isNotBlank(),onClick={rejecting=null;mutate{it.reject(id,reason)}}){Text(l.s(R.string.confirm))}},dismissButton={TextButton(onClick={rejecting=null}){Text(l.s(R.string.cancel))}})
             }
-            editing?.let{item->
-                var condition by remember{mutableStateOf(item.condition)};var note by remember{mutableStateOf(item.comment)};var due by remember{mutableStateOf(item.repairDue)}
-                AlertDialog(onDismissRequest={editing=null},title={Text(l.element(item))},text={Column(Modifier.verticalScroll(rememberScrollState())){ExchangeChoice(l.s(R.string.condition),Condition.entries.map{it.name},condition,l::condition){condition=it};OutlinedTextField(note,{note=it},label={Text(l.s(R.string.comment))});DateField(l,R.string.repair_due,due){due=it}}},
-                    confirmButton={TextButton(onClick={editing=null;mutate{it.editItem(item.id,condition,note,due)}}){Text(l.s(R.string.save))}},dismissButton={TextButton(onClick={editing=null}){Text(l.s(R.string.cancel))}})
+            editing?.let{item->PortableItemDialog(l,item,{editing=null}){value->editing=null;mutate{it.editItem(value)}}}
+            roomAction?.let{(action,room)->DraftRoomDialog(l,action,room,{roomAction=null}){kind,name->
+                roomAction=null
+                mutate{session->when(action){"rename"->session.renameRoom(requireNotNull(room).id,name);"copy"->session.copyRoom(requireNotNull(room).id,name);else->session.addRoom(kind,name)}}
+            }}
+            addingItem?.let{roomId->
+                var kind by remember{mutableStateOf(ElementKind.OTHER.name)}
+                var name by remember{mutableStateOf("")}
+                AlertDialog(onDismissRequest={addingItem=null},title={Text(l.s(R.string.add_element))},text={Column{
+                    Choice(l.s(R.string.element),ElementKind.entries.map{it.name},kind,{l.element(Item(roomId=roomId,logicalId=it,kind=it))}){kind=it}
+                    OutlinedTextField(name,{name=it.take(300)},label={Text(l.s(R.string.custom_name))},modifier=Modifier.fillMaxWidth())
+                }},confirmButton={TextButton(enabled=kind!=ElementKind.OTHER.name||name.isNotBlank(),onClick={addingItem=null;mutate{it.addItem(roomId,ElementKind.valueOf(kind),name)}}){Text(l.s(R.string.save))}},
+                    dismissButton={TextButton(onClick={addingItem=null}){Text(l.s(R.string.cancel))}})
             }
+            removal?.let{(msg,action)->AlertDialog(onDismissRequest={removal=null},text={Text(l.s(msg))},
+                confirmButton={TextButton(onClick={removal=null;mutate(action)}){Text(l.s(R.string.delete))}},
+                dismissButton={TextButton(onClick={removal=null}){Text(l.s(R.string.cancel))}})}
             confirmation?.let{action->
                 AlertDialog(onDismissRequest={confirmation=null},text={Text(l.s(if(action=="ready")R.string.exchange_lock else if(action=="revision")R.string.revision_warning else R.string.exchange_confirm_status))},
                     confirmButton={TextButton(onClick={
                         confirmation=null
                         when(action){"ready"->mutate{it.prepare()};"revision"->runWork{open(withContext(Dispatchers.IO){store.newRevision(requireNotNull(slot))});refresh()};else->mutate{it.setLifecycle(action)}}
                     }){Text(l.s(R.string.confirm))}},dismissButton={TextButton(onClick={confirmation=null}){Text(l.s(R.string.cancel))}})
+            }
+        }
+    }
+}
+@Composable internal fun DraftRoomDialog(l:Labels,action:String,room:InspectionRoom?,close:()->Unit,save:(RoomKind,String)->Unit){
+    var kind by rememberSaveable{mutableStateOf(room?.kind?:RoomKind.ENTRY.name)}
+    var name by rememberSaveable{mutableStateOf(room?.name.orEmpty())}
+    AlertDialog(onDismissRequest=close,title={Text(l.s(when(action){"rename"->R.string.edit;"copy"->R.string.copy;else->R.string.add_room}))},text={Column{
+        if(action=="add")Choice(l.s(R.string.room_type),RoomKind.entries.map{it.name},kind,{l.room(it,"")}){kind=it}
+        OutlinedTextField(name,{name=it.take(300)},label={Text(l.s(R.string.custom_name))},modifier=Modifier.fillMaxWidth())
+        if(action=="copy")Text(l.s(R.string.copy_room_layout),style=MaterialTheme.typography.bodySmall)
+    }},confirmButton={TextButton(onClick={save(RoomKind.valueOf(kind),name)}){Text(l.s(R.string.save))}},dismissButton={TextButton(onClick=close){Text(l.s(R.string.cancel))}})
+}
+@Composable private fun PortableItemDialog(l:Labels,initial:Item,close:()->Unit,save:(Item)->Unit){
+    var value by remember(initial.id){mutableStateOf(initial)}
+    @Composable fun field(label:Int,text:String,max:Int=100000,change:(String)->Unit){
+        OutlinedTextField(text,{change(it.take(max))},label={Text(l.s(label))},modifier=Modifier.fillMaxWidth())
+    }
+    Dialog(onDismissRequest=close,properties=DialogProperties(usePlatformDefaultWidth=false,dismissOnClickOutside=false)){
+        Surface(Modifier.fillMaxSize()){
+            Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+                Text(l.element(initial),style=MaterialTheme.typography.headlineSmall)
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                    field(R.string.custom_name,value.name,300){value=value.copy(name=it)}
+                    Choice(l.s(R.string.condition),Condition.entries.map{it.name},value.condition,l::condition){value=value.copy(condition=it)}
+                    field(R.string.comment,value.comment){value=value.copy(comment=it)}
+                    field(R.string.damage_size,value.damageSize){value=value.copy(damageSize=it)}
+                    Row(verticalAlignment=Alignment.CenterVertically){Checkbox(value.needsRepair,{value=value.copy(needsRepair=it)});Text(l.s(R.string.repair_needed))}
+                    field(R.string.repair_cost,value.repairCost){value=value.copy(repairCost=it)}
+                    DateField(l,R.string.repair_due,value.repairDue){value=value.copy(repairDue=it)}
+                    field(R.string.repair_status,value.repairStatus){value=value.copy(repairStatus=it)}
+                }
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    OutlinedButton(onClick=close,modifier=Modifier.weight(1f)){Text(l.s(R.string.cancel))}
+                    Button(onClick={save(value)},modifier=Modifier.weight(1f)){Text(l.s(R.string.save))}
+                }
             }
         }
     }

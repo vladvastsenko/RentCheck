@@ -5,11 +5,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import fi.vladi.rentpdf.data.Point
-import fi.vladi.rentpdf.data.validInventory
-import fi.vladi.rentpdf.data.inventoryValues
-import fi.vladi.rentpdf.data.DateOnly
-import fi.vladi.rentpdf.data.newId
+import fi.vladi.rentpdf.data.*
 import fi.vladi.rentpdf.media.MarkCodec
 import fi.vladi.rentpdf.media.MarkRenderer
 import fi.vladi.rentpdf.media.PhotoMark
@@ -73,14 +69,88 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
         check(editable);party(id)
         participants.put("participants",arr(parties.filterNot{it.id("id")==id}));advance("REMOVE_PARTICIPANT",id)
     }
+    private fun inspectionJson()=document.getJSONObject("inspection")
+    private fun roomJson(id:String)=inspectionJson().getJSONArray("rooms").objects().single{it.id("id")==id}
+    private fun recordJson(id:String)=inspectionJson().getJSONArray("records").objects().single{it.id("id")==id}
+    private fun blankItem(kind:String,name:String="",logicalId:String=kind)=obj(
+        "id" to newId(),"logicalId" to logicalId,"kind" to kind,"name" to name,"condition" to Condition.UNCHECKED.name,
+        "comment" to "","damageSize" to "","needsRepair" to false,"repairCost" to "","repairDue" to "","repairStatus" to "","photos" to arr(emptyList<Any>()))
+    fun addRoom(kind:RoomKind,name:String){
+        check(editable);require(name.length<=300)
+        val roomId=newId()
+        inspectionJson().getJSONArray("rooms").put(obj("id" to roomId,"sourceId" to newId(),"kind" to kind.name,"name" to name.trim(),
+            "items" to arr(template(kind).map{blankItem(it.name)})))
+        advance("ADD_ROOM",roomId)
+    }
+    fun renameRoom(roomId:String,name:String){
+        check(editable);require(name.length<=300)
+        roomJson(roomId).put("name",name.trim());advance("RENAME_ROOM",roomId)
+    }
+    /** Copy layout only, not observations, original photos or signatures. */
+    fun copyRoom(roomId:String,name:String){
+        check(editable);require(name.length<=300)
+        val source=roomJson(roomId);val id=newId()
+        inspectionJson().getJSONArray("rooms").put(obj("id" to id,"sourceId" to newId(),"kind" to source.text("kind"),"name" to name.trim(),
+            "items" to arr(source.getJSONArray("items").objects().map{blankItem(it.text("kind"),it.text("name"),it.text("logicalId"))})))
+        advance("COPY_ROOM",id)
+    }
+    fun removeRoom(roomId:String){
+        check(editable);roomJson(roomId)
+        inspectionJson().put("rooms",arr(inspectionJson().getJSONArray("rooms").objects().filterNot{it.id("id")==roomId}))
+        pruneEvidence();advance("REMOVE_ROOM",roomId)
+    }
+    fun addItem(roomId:String,kind:ElementKind,name:String){
+        check(editable);require(name.length<=300&&(kind!=ElementKind.OTHER||name.isNotBlank()))
+        val item=blankItem(kind.name,name.trim(),newId())
+        roomJson(roomId).getJSONArray("items").put(item);advance("ADD_ITEM",item.id("id"))
+    }
+    fun removeItem(itemId:String){
+        check(editable)
+        val room=inspectionJson().getJSONArray("rooms").objects().single{r->r.getJSONArray("items").objects().any{it.id("id")==itemId}}
+        room.put("items",arr(room.getJSONArray("items").objects().filterNot{it.id("id")==itemId}))
+        pruneEvidence();advance("REMOVE_ITEM",itemId)
+    }
     fun editItem(itemId:String,condition:String,comment:String,repairDue:String?=null){
-        check(editable);fi.vladi.rentpdf.data.Condition.valueOf(condition);require(comment.length<=100000)
-        val item=Snapshot.item(document.getJSONObject("inspection"),itemId)
-        if(repairDue!=null){
-            require(repairDue==item.optString("repairDue")||repairDue.isEmpty()||DateOnly.valid(repairDue))
-            item.put("repairDue",repairDue)
-        }
-        item.put("condition",condition).put("comment",comment);advance("EDIT_ITEM",itemId)
+        val old=current.rooms.flatMap{it.items}.single{it.item.id==itemId}.item
+        editItem(old.copy(condition=condition,comment=comment,repairDue=repairDue?:old.repairDue))
+    }
+    fun editItem(value:Item){
+        check(editable);Condition.valueOf(value.condition)
+        val prior=current.rooms.flatMap{it.items}.single{it.item.id==value.id}.item
+        require(prior.roomId==value.roomId&&prior.logicalId==value.logicalId&&prior.kind==value.kind)
+        require(value.repairDue==prior.repairDue||value.repairDue.isEmpty()||DateOnly.valid(value.repairDue))
+        require(value.name.length<=300)
+        val fields=listOf("name" to value.name,"condition" to value.condition,"comment" to value.comment,"damageSize" to value.damageSize,
+            "repairCost" to value.repairCost,"repairDue" to value.repairDue,"repairStatus" to value.repairStatus)
+        require(fields.all{it.second.length<=100000})
+        val item=Snapshot.item(inspectionJson(),value.id)
+        fields.forEach{(k,v)->item.put(k,v)};item.put("needsRepair",value.needsRepair)
+        advance("EDIT_ITEM",value.id)
+    }
+    fun removePhoto(targetId:String,photoId:String,record:Boolean=false){
+        check(editable)
+        val target=if(record)recordJson(targetId)else Snapshot.item(inspectionJson(),targetId)
+        val photos=target.getJSONArray("photos").objects()
+        require(photos.any{it.id("id")==photoId})
+        target.put("photos",arr(photos.filterNot{it.id("id")==photoId}))
+        pruneEvidence();advance("REMOVE_PHOTO",photoId)
+    }
+    fun removeAttachment(index:Int){
+        check(editable)
+        val attachments=document.getJSONArray("attachments").objects()
+        require(index in attachments.indices)
+        document.put("attachments",arr(attachments.filterIndexed{i,_->i!=index}))
+        pruneEvidence();advance("REMOVE_ATTACHMENT",attachments[index].optString("id").ifBlank{null})
+    }
+    /** Only discard unreferenced assets from the private draft, including shared baseline assets. */
+    private fun pruneEvidence(){
+        val details=listOfNotNull(Snapshot.decode(inspectionJson()),document.optJSONObject("baseline")?.let{Snapshot.decode(it)})
+        val photos=details.flatMap{it.allPhotos()}
+        val ids=photos.map{it.id}.toSet()
+        val kept=annotations.filter{!it.has("photoId")||it.id("photoId") in ids}
+        document.put("annotations",arr(kept))
+        val paths=(photos.map{it.original}+kept.map{it.text("path")}+document.getJSONArray("attachments").objects().map{it.text("path")}).toSet()
+        for(dir in listOf("photos","annotations","attachments"))stage.resolve(dir).listFiles()?.filter{it.isFile&&"$dir/${it.name}" !in paths}?.forEach{check(it.delete())}
     }
     fun setInspectionDate(date:String){
         check(editable);require(DateOnly.valid(date))
@@ -97,20 +167,31 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
         val item=Snapshot.item(document.getJSONObject("inspection"),itemId)
         addEvidencePhoto(itemId,item,input,false)
     }
-    fun editRecord(value:fi.vladi.rentpdf.data.HandoverRecord){
+    fun putRecord(value:HandoverRecord){
         check(editable);require(value.label.isNotBlank()&&value.validInventory()&&(value.recordDate.isEmpty()||DateOnly.valid(value.recordDate)))
-        val prior=current.records.single{it.id==value.id}
-        require(prior.inspectionId==value.inspectionId&&prior.logicalId==value.logicalId&&prior.category==value.category)
-        val record=document.getJSONObject("inspection").getJSONArray("records").objects().single{it.id("id")==value.id}
-        listOf("label" to value.label,"identifier" to value.identifier,"issued" to value.issued,"returned" to value.returned,
-            "reading" to value.reading,"unit" to value.unit,"quantity" to value.quantity,"condition" to value.condition,"note" to value.note).forEach{(k,v)->require(v.length<=100000);record.put(k,v)}
-        fi.vladi.rentpdf.data.Condition.valueOf(value.condition)
+        require(value.inspectionId==current.inspection.id)
+        RecordKind.valueOf(value.category);Condition.valueOf(value.condition)
+        val prior=current.records.firstOrNull{it.id==value.id}
+        if(prior!=null)require(prior.logicalId==value.logicalId&&prior.category==value.category)
+        else require(current.records.none{it.logicalId==value.logicalId})
+        val fields=listOf("label" to value.label,"identifier" to value.identifier,"issued" to value.issued,"returned" to value.returned,
+            "reading" to value.reading,"unit" to value.unit,"quantity" to value.quantity,"condition" to value.condition,"note" to value.note)
+        require(fields.all{it.second.length<=100000})
+        val record=if(prior!=null)recordJson(value.id)else obj("id" to value.id,"logicalId" to value.logicalId,"category" to value.category)
+        fields.forEach{(k,v)->record.put(k,v)}
         if(value.recordDate.isBlank())record.remove("recordDate")else record.put("recordDate",value.recordDate)
         if(value.inventoryValues().any(String::isNotBlank)){
-            record.put("inventory",obj(*fi.vladi.rentpdf.data.inventoryFields.zip(value.inventoryValues()).map{(k,v)->k to v}.toTypedArray()))
+            record.put("inventory",obj(*inventoryFields.zip(value.inventoryValues()).map{(k,v)->k to v}.toTypedArray()))
             manifest.put("formatVersion",2)
         }else record.remove("inventory")
-        advance("EDIT_RECORD",value.id)
+        if(prior==null)inspectionJson().getJSONArray("records").put(record)
+        advance(if(prior==null)"ADD_RECORD"else "EDIT_RECORD",value.id)
+    }
+    fun editRecord(value:HandoverRecord){check(editable);recordJson(value.id);putRecord(value)}
+    fun removeRecord(id:String){
+        check(editable);recordJson(id)
+        inspectionJson().put("records",arr(inspectionJson().getJSONArray("records").objects().filterNot{it.id("id")==id}))
+        pruneEvidence();advance("REMOVE_RECORD",id)
     }
     fun addRecordPhoto(recordId:String,input:InputStream){
         check(editable)

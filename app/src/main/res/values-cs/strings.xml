@@ -335,4 +335,6 @@
     <string name="template_elements_count">Prvky: %1$d</string>
     <string name="exchange_open_received">Otevřít přijatý dokument? Neuložené změny na této obrazovce mohou být ztraceny.</string>
     <string name="exchange_enclosed_pdf">Přiložené PDF — není součástí podepsaného obsahu.</string>
+    <string name="delete_draft_room">Odstranit tuto místnost a její položky z konceptu?</string>
+    <string name="copy_room_layout">Kopíruje se pouze struktura místnosti, bez hodnocení a fotografií.</string>
 </resources>

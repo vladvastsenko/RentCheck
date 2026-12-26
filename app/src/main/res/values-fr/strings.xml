@@ -335,4 +335,6 @@
     <string name="template_elements_count">Éléments : %1$d</string>
     <string name="exchange_open_received">Ouvrir le document reçu ? Les modifications non enregistrées sur cet écran peuvent être perdues.</string>
     <string name="exchange_enclosed_pdf">PDF joint — ne fait pas partie du contenu signé.</string>
+    <string name="delete_draft_room">Supprimer cette pièce et ses éléments du brouillon ?</string>
+    <string name="copy_room_layout">Seule la structure de la pièce est copiée, sans évaluations ni photos.</string>
 </resources>

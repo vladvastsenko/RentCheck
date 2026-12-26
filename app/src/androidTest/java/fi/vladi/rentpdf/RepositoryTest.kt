@@ -10,6 +10,27 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class RepositoryTest {
+    @Test fun roomEditsStayInDraftAndCopyOnlyLayout()=runBlocking{
+        val db=Room.inMemoryDatabaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext,RentDatabase::class.java).build()
+        try{
+            val repo=Repository(db);val property=Property(name="Apartment")
+            repo.dao.saveProperty(property)
+            val check=repo.start(property.id,CheckKind.MOVE_IN,null)
+            val room=repo.addInspectionRoom(check,RoomKind.ENTRY,"Hall")
+            repo.update(repo.dao.load(check)!!.rooms.single().items.first().item.copy(condition="DAMAGED",comment="Evidence"))
+            repo.renameInspectionRoom(room,"Entrance")
+            val copy=repo.copyInspectionRoom(room,"Second hall")
+            val duplicated=repo.dao.load(check)!!.rooms.single{it.room.id==copy}
+            assertEquals("Second hall",duplicated.room.name)
+            assertTrue(duplicated.items.all{it.item.condition=="UNCHECKED"&&it.item.comment.isEmpty()&&it.photos.isEmpty()})
+            repo.removeInspectionRoom(copy);assertEquals(1,repo.dao.load(check)!!.rooms.size)
+            repo.finish(check)
+            assertTrue(runCatching{repo.removeInspectionRoom(room)}.isFailure)
+            assertTrue(runCatching{repo.renameInspectionRoom(room,"Wrong")}.isFailure)
+            assertEquals("Hall",repo.dao.roomList(property.id).single().name)
+            assertEquals("Entrance",repo.dao.load(check)!!.rooms.single().room.name)
+        }finally{db.close()}
+    }
     @Test fun baselineIsLockedAndMoveOutStartsUnchecked()=runBlocking {
         val db=Room.inMemoryDatabaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext,RentDatabase::class.java).build()
         try {

@@ -35,6 +35,8 @@ interface RentDao {
     @Transaction @Query("SELECT * FROM inspections WHERE id=:id") suspend fun load(id:String):InspectionDetails?
     @Insert suspend fun insertInspection(value:Inspection)
     @Insert suspend fun insertRoom(value:InspectionRoom)
+    @Update suspend fun updateInspectionRoom(value:InspectionRoom)
+    @Delete suspend fun deleteInspectionRoom(value:InspectionRoom)
     @Insert suspend fun insertItems(values:List<Item>)
     @Query("SELECT * FROM items WHERE id=:id") suspend fun item(id:String):Item?
     @Query("SELECT * FROM inspection_rooms WHERE id=:id") suspend fun inspectionRoom(id:String):InspectionRoom?
@@ -183,6 +185,29 @@ class Repository(private val db:RentDatabase) {
         dao.insertRoom(room)
         dao.insertItems(template(kind).map{Item(roomId=room.id,logicalId=it.name,kind=it.name)})
         room.id
+    }
+    suspend fun renameInspectionRoom(roomId:String,name:String)=db.withTransaction{
+        requireDraft(roomId);require(name.length<=300)
+        val room=requireNotNull(dao.inspectionRoom(roomId))
+        dao.updateInspectionRoom(room.copy(name=name.trim()))
+    }
+    suspend fun copyInspectionRoom(roomId:String,name:String):String=db.withTransaction{
+        requireDraft(roomId);require(name.length<=300)
+        val source=requireNotNull(dao.inspectionRoom(roomId))
+        val inspection=requireNotNull(dao.load(source.inspectionId))
+        val layout=inspection.rooms.single{it.room.id==roomId}
+        // New identity, same layout: never copy evidence into a different room.
+        val room=source.copy(id=newId(),sourceId=newId(),name=name.trim())
+        dao.insertRoom(room)
+        dao.insertItems(layout.items.map{entry->Item(roomId=room.id,logicalId=entry.item.logicalId,kind=entry.item.kind,name=entry.item.name)})
+        room.id
+    }
+    suspend fun removeInspectionRoom(roomId:String)=db.withTransaction{
+        requireDraft(roomId)
+        val room=requireNotNull(dao.inspectionRoom(roomId))
+        val photos=requireNotNull(dao.load(room.inspectionId)).rooms.single{it.room.id==roomId}.items.flatMap{it.photos}
+        dao.deleteInspectionRoom(room)
+        photos.filter{dao.photoReferences(it.original)==0} to photos.mapNotNull{it.annotation}.distinct().filter{dao.annotationReferences(it)==0}
     }
     suspend fun revise(id:String):String=db.withTransaction {
         val old=requireNotNull(dao.load(id));check(old.inspection.completedAt!=null)

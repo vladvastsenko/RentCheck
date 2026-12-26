@@ -335,4 +335,6 @@
     <string name="template_elements_count">Elementų: %1$d</string>
     <string name="exchange_open_received">Atidaryti gautą dokumentą? Neišsaugoti šio ekrano pakeitimai gali būti prarasti.</string>
     <string name="exchange_enclosed_pdf">Pridėtas PDF — nėra pasirašyto turinio dalis.</string>
+    <string name="delete_draft_room">Pašalinti šią patalpą ir jos elementus iš juodraščio?</string>
+    <string name="copy_room_layout">Kopijuojama tik patalpos struktūra, be įvertinimų ir nuotraukų.</string>
 </resources>
