@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">Enclosed PDF — not part of the signed content.</string>
     <string name="delete_draft_room">Delete this room and its items from the draft?</string>
     <string name="copy_room_layout">Only the room layout is copied. Assessments and photos are not copied.</string>
+    <string name="property_photos_empty">No property photos yet.</string>
+    <string name="property_photo_delete">Delete this photo from the property and its documents?</string>
+    <string name="backup_folder">Backup folder</string>
+    <string name="backup_choose_folder">Choose folder</string>
+    <string name="backup_save_folder">Save backup to folder</string>
+    <string name="backup_forget_folder">Forget folder</string>
+    <string name="backup_folder_note">Folder access depends on the provider. If Google Drive does not offer a folder, use the file picker or Share.</string>
 </resources>

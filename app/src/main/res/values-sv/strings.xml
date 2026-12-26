@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">Bifogad PDF — ingår inte i det signerade innehållet.</string>
     <string name="delete_draft_room">Ta bort detta rum och dess kontrollpunkter från utkastet?</string>
     <string name="copy_room_layout">Endast rummets struktur kopieras, utan bedömningar och foton.</string>
+    <string name="property_photos_empty">Inga foton av objektet ännu.</string>
+    <string name="property_photo_delete">Ta bort det här fotot från objektet och dess dokument?</string>
+    <string name="backup_folder">Mapp för säkerhetskopior</string>
+    <string name="backup_choose_folder">Välj mapp</string>
+    <string name="backup_save_folder">Spara säkerhetskopia i mappen</string>
+    <string name="backup_forget_folder">Glöm mapp</string>
+    <string name="backup_folder_note">Mappåtkomst beror på leverantören. Om Google Drive inte erbjuder en mapp, använd filväljaren eller Dela.</string>
 </resources>

@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">Συνημμένο PDF — δεν αποτελεί μέρος του υπογεγραμμένου περιεχομένου.</string>
     <string name="delete_draft_room">Να διαγραφεί αυτός ο χώρος και τα στοιχεία του από το προσχέδιο;</string>
     <string name="copy_room_layout">Αντιγράφεται μόνο η δομή του χώρου, χωρίς αξιολογήσεις και φωτογραφίες.</string>
+    <string name="property_photos_empty">Δεν υπάρχουν ακόμη φωτογραφίες του ακινήτου.</string>
+    <string name="property_photo_delete">Να διαγραφεί αυτή η φωτογραφία από το ακίνητο και τα έγγραφά του;</string>
+    <string name="backup_folder">Φάκελος αντιγράφων ασφαλείας</string>
+    <string name="backup_choose_folder">Επιλογή φακέλου</string>
+    <string name="backup_save_folder">Αποθήκευση αντιγράφου στον φάκελο</string>
+    <string name="backup_forget_folder">Κατάργηση φακέλου</string>
+    <string name="backup_folder_note">Η πρόσβαση σε φακέλους εξαρτάται από τον πάροχο. Αν το Google Drive δεν προσφέρει φάκελο, χρησιμοποιήστε την επιλογή αρχείου ή την κοινή χρήση.</string>
 </resources>

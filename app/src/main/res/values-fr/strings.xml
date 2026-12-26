@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">PDF joint — ne fait pas partie du contenu signé.</string>
     <string name="delete_draft_room">Supprimer cette pièce et ses éléments du brouillon ?</string>
     <string name="copy_room_layout">Seule la structure de la pièce est copiée, sans évaluations ni photos.</string>
+    <string name="property_photos_empty">Aucune photo du bien pour le moment.</string>
+    <string name="property_photo_delete">Supprimer cette photo du bien et de ses documents ?</string>
+    <string name="backup_folder">Dossier de sauvegarde</string>
+    <string name="backup_choose_folder">Choisir le dossier</string>
+    <string name="backup_save_folder">Enregistrer la sauvegarde dans le dossier</string>
+    <string name="backup_forget_folder">Oublier le dossier</string>
+    <string name="backup_folder_note">L’accès aux dossiers dépend du fournisseur. Si Google Drive ne propose pas de dossier, utilisez le sélecteur de fichiers ou le partage.</string>
 </resources>

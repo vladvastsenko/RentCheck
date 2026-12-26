@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">Vedlagt PDF — ikke en del af det underskrevne indhold.</string>
     <string name="delete_draft_room">Slet dette rum og dets elementer fra kladden?</string>
     <string name="copy_room_layout">Kun rummets struktur kopieres, uden vurderinger og fotos.</string>
+    <string name="property_photos_empty">Ingen billeder af ejendommen endnu.</string>
+    <string name="property_photo_delete">Slet dette billede fra ejendommen og dens dokumenter?</string>
+    <string name="backup_folder">Mappe til sikkerhedskopier</string>
+    <string name="backup_choose_folder">Vælg mappe</string>
+    <string name="backup_save_folder">Gem sikkerhedskopi i mappe</string>
+    <string name="backup_forget_folder">Glem mappe</string>
+    <string name="backup_folder_note">Mappeadgang afhænger af udbyderen. Hvis Google Drive ikke tilbyder en mappe, skal du bruge filvælgeren eller Del.</string>
 </resources>

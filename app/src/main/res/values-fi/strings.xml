@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">Liitetty PDF — ei ole osa allekirjoitettua sisältöä.</string>
     <string name="delete_draft_room">Poistetaanko tämä huone ja sen tarkastuskohteet luonnoksesta?</string>
     <string name="copy_room_layout">Vain huoneen rakenne kopioidaan, ei arvioita tai kuvia.</string>
+    <string name="property_photos_empty">Kohteesta ei vielä ole kuvia.</string>
+    <string name="property_photo_delete">Poistetaanko tämä kuva kohteesta ja sen asiakirjoista?</string>
+    <string name="backup_folder">Varmuuskopiokansio</string>
+    <string name="backup_choose_folder">Valitse kansio</string>
+    <string name="backup_save_folder">Tallenna varmuuskopio kansioon</string>
+    <string name="backup_forget_folder">Unohda kansio</string>
+    <string name="backup_folder_note">Kansiokäyttö riippuu palveluntarjoajasta. Jos Google Drive ei tarjoa kansiota, käytä tiedostonvalitsinta tai jakamista.</string>
 </resources>

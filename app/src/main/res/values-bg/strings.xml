@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">Приложен PDF — не е част от подписаното съдържание.</string>
     <string name="delete_draft_room">Да се изтрие ли това помещение и елементите му от черновата?</string>
     <string name="copy_room_layout">Копира се само структурата на помещението, без оценки и снимки.</string>
+    <string name="property_photos_empty">Все още няма снимки на имота.</string>
+    <string name="property_photo_delete">Да се изтрие ли тази снимка от имота и документите му?</string>
+    <string name="backup_folder">Папка за резервни копия</string>
+    <string name="backup_choose_folder">Избор на папка</string>
+    <string name="backup_save_folder">Запазване на копие в папката</string>
+    <string name="backup_forget_folder">Забравяне на папката</string>
+    <string name="backup_folder_note">Достъпът до папки зависи от доставчика. Ако Google Drive не предлага папка, използвайте избора на файл или Споделяне.</string>
 </resources>

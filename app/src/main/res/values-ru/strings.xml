@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">Вложенный PDF — не является частью подписанного содержания.</string>
     <string name="delete_draft_room">Удалить это помещение и его элементы из черновика?</string>
     <string name="copy_room_layout">Копируется только структура помещения, без оценок и фотографий.</string>
+    <string name="property_photos_empty">Фотографий объекта пока нет.</string>
+    <string name="property_photo_delete">Удалить эту фотографию из объекта и его документов?</string>
+    <string name="backup_folder">Папка резервных копий</string>
+    <string name="backup_choose_folder">Выбрать папку</string>
+    <string name="backup_save_folder">Сохранить копию в папку</string>
+    <string name="backup_forget_folder">Забыть папку</string>
+    <string name="backup_folder_note">Доступ к папкам зависит от поставщика хранилища. Если Google Drive не предлагает выбор папки, используйте выбор файла или меню «Поделиться».</string>
 </resources>

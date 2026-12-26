@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">PDF anexado — não faz parte do conteúdo assinado.</string>
     <string name="delete_draft_room">Eliminar esta divisão e os seus elementos do rascunho?</string>
     <string name="copy_room_layout">Apenas a estrutura da divisão é copiada, sem avaliações e fotografias.</string>
+    <string name="property_photos_empty">Ainda não existem fotografias do imóvel.</string>
+    <string name="property_photo_delete">Eliminar esta fotografia do imóvel e dos seus documentos?</string>
+    <string name="backup_folder">Pasta de cópias de segurança</string>
+    <string name="backup_choose_folder">Escolher pasta</string>
+    <string name="backup_save_folder">Guardar cópia na pasta</string>
+    <string name="backup_forget_folder">Esquecer pasta</string>
+    <string name="backup_folder_note">O acesso a pastas depende do fornecedor. Se o Google Drive não disponibilizar uma pasta, utilize o seletor de ficheiros ou a partilha.</string>
 </resources>

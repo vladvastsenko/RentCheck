@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">Pievienotais PDF — nav parakstītā satura daļa.</string>
     <string name="delete_draft_room">Dzēst šo telpu un tās elementus no melnraksta?</string>
     <string name="copy_room_layout">Tiek kopēta tikai telpas struktūra, bez vērtējumiem un fotoattēliem.</string>
+    <string name="property_photos_empty">Īpašumam vēl nav fotoattēlu.</string>
+    <string name="property_photo_delete">Dzēst šo fotoattēlu no īpašuma un tā dokumentiem?</string>
+    <string name="backup_folder">Dublējumu mape</string>
+    <string name="backup_choose_folder">Izvēlēties mapi</string>
+    <string name="backup_save_folder">Saglabāt dublējumu mapē</string>
+    <string name="backup_forget_folder">Aizmirst mapi</string>
+    <string name="backup_folder_note">Piekļuve mapei ir atkarīga no pakalpojuma sniedzēja. Ja Google Drive nepiedāvā mapi, izmantojiet failu izvēli vai kopīgošanu.</string>
 </resources>

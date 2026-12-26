@@ -237,5 +237,17 @@ class InspectionNavigationTest {
         waitFor("inspection-screen")
         val templated=runBlocking{dao.inspections().first().single{it.layoutTemplateId==tpl.id}}
         assertTrue(runBlocking{dao.load(templated.id)!!.rooms.single().items.any{it.item.name=="Window seal"}})
+        tap("navigate-back");tap("navigate-back")
+        ui.onNodeWithTag("home-screen").performScrollToNode(hasTestTag("home-properties"))
+        tap("home-properties")
+        ui.waitUntil(timeoutMillis=10000){runCatching{ui.onAllNodesWithText(name).fetchSemanticsNodes().isNotEmpty()}.getOrDefault(false)}
+        ui.onNodeWithText(name).performClick()
+        tap("property-photos")
+        waitFor("property-photo-gallery")
+        ui.onNodeWithTag("property-photo-camera").assertIsEnabled()
+        ui.onNodeWithTag("property-photo-import").assertIsEnabled()
+        tap("navigate-back")
+        waitFor("property-photos")
+
     }
 }

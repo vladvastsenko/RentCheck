@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">Mellékelt PDF — nem része az aláírt tartalomnak.</string>
     <string name="delete_draft_room">Törli ezt a helyiséget és elemeit a piszkozatból?</string>
     <string name="copy_room_layout">Csak a helyiség szerkezete másolódik, értékelések és fényképek nélkül.</string>
+    <string name="property_photos_empty">Még nincsenek fényképek az ingatlanról.</string>
+    <string name="property_photo_delete">Törli ezt a fényképet az ingatlanból és dokumentumaiból?</string>
+    <string name="backup_folder">Biztonsági mentések mappája</string>
+    <string name="backup_choose_folder">Mappa kiválasztása</string>
+    <string name="backup_save_folder">Mentés a mappába</string>
+    <string name="backup_forget_folder">Mappa elfelejtése</string>
+    <string name="backup_folder_note">A mappahozzáférés a szolgáltatótól függ. Ha a Google Drive nem kínál mappát, használja a fájlválasztót vagy a megosztást.</string>
 </resources>

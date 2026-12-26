@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">Priložené PDF — nie je súčasťou podpísaného obsahu.</string>
     <string name="delete_draft_room">Odstrániť túto miestnosť a jej položky z konceptu?</string>
     <string name="copy_room_layout">Kopíruje sa iba štruktúra miestnosti, bez hodnotení a fotografií.</string>
+    <string name="property_photos_empty">Zatiaľ žiadne fotografie nehnuteľnosti.</string>
+    <string name="property_photo_delete">Odstrániť túto fotografiu z nehnuteľnosti a jej dokumentov?</string>
+    <string name="backup_folder">Priečinok záloh</string>
+    <string name="backup_choose_folder">Vybrať priečinok</string>
+    <string name="backup_save_folder">Uložiť zálohu do priečinka</string>
+    <string name="backup_forget_folder">Zabudnúť priečinok</string>
+    <string name="backup_folder_note">Prístup k priečinkom závisí od poskytovateľa. Ak Google Drive neponúka priečinok, použite výber súboru alebo zdieľanie.</string>
 </resources>

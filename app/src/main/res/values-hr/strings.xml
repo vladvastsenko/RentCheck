@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">Priloženi PDF — nije dio potpisanog sadržaja.</string>
     <string name="delete_draft_room">Izbrisati ovu prostoriju i njezine stavke iz skice?</string>
     <string name="copy_room_layout">Kopira se samo struktura prostorije, bez ocjena i fotografija.</string>
+    <string name="property_photos_empty">Još nema fotografija nekretnine.</string>
+    <string name="property_photo_delete">Izbrisati ovu fotografiju iz nekretnine i njezinih dokumenata?</string>
+    <string name="backup_folder">Mapa sigurnosnih kopija</string>
+    <string name="backup_choose_folder">Odaberi mapu</string>
+    <string name="backup_save_folder">Spremi kopiju u mapu</string>
+    <string name="backup_forget_folder">Zaboravi mapu</string>
+    <string name="backup_folder_note">Pristup mapi ovisi o pružatelju usluge. Ako Google Drive ne nudi mapu, upotrijebite odabir datoteka ili dijeljenje.</string>
 </resources>

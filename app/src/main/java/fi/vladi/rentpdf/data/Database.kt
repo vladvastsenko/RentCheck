@@ -16,6 +16,7 @@ interface RentDao {
     @Upsert suspend fun saveEvent(value:CalendarEvent)
     @Delete suspend fun deleteEvent(value:CalendarEvent)
     @Query("SELECT * FROM imported_documents ORDER BY addedAt DESC") fun documents():Flow<List<ImportedDocument>>
+    @Query("SELECT * FROM imported_documents WHERE propertyId=:id AND mime LIKE 'image/%' ORDER BY addedAt DESC") fun propertyPhotos(id:String):Flow<List<ImportedDocument>>
     @Insert suspend fun insertDocument(value:ImportedDocument)
     @Delete suspend fun deleteDocument(value:ImportedDocument)
     @Query("SELECT items.id, inspections.id AS inspectionId, inspections.propertyId, inspections.propertyName, items.repairDue AS date, items.name AS itemName, items.kind AS itemKind FROM items JOIN inspection_rooms ON items.roomId=inspection_rooms.id JOIN inspections ON inspection_rooms.inspectionId=inspections.id WHERE items.repairDue != ''") fun repairDates():Flow<List<RepairDate>>

@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">PDF adjunto — no forma parte del contenido firmado.</string>
     <string name="delete_draft_room">¿Eliminar esta habitación y sus elementos del borrador?</string>
     <string name="copy_room_layout">Solo se copia la estructura de la habitación, sin valoraciones ni fotos.</string>
+    <string name="property_photos_empty">Aún no hay fotos de la propiedad.</string>
+    <string name="property_photo_delete">¿Eliminar esta foto de la propiedad y de sus documentos?</string>
+    <string name="backup_folder">Carpeta de copias de seguridad</string>
+    <string name="backup_choose_folder">Elegir carpeta</string>
+    <string name="backup_save_folder">Guardar copia en la carpeta</string>
+    <string name="backup_forget_folder">Olvidar carpeta</string>
+    <string name="backup_folder_note">El acceso a carpetas depende del proveedor. Si Google Drive no ofrece una carpeta, utiliza el selector de archivos o Compartir.</string>
 </resources>

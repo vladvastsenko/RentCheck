@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">PDF allegato — non fa parte del contenuto firmato.</string>
     <string name="delete_draft_room">Eliminare questo locale e i suoi elementi dalla bozza?</string>
     <string name="copy_room_layout">Viene copiata solo la struttura del locale, senza valutazioni e foto.</string>
+    <string name="property_photos_empty">Non ci sono ancora foto dell’immobile.</string>
+    <string name="property_photo_delete">Eliminare questa foto dall’immobile e dai suoi documenti?</string>
+    <string name="backup_folder">Cartella dei backup</string>
+    <string name="backup_choose_folder">Scegli cartella</string>
+    <string name="backup_save_folder">Salva backup nella cartella</string>
+    <string name="backup_forget_folder">Dimentica cartella</string>
+    <string name="backup_folder_note">L’accesso alle cartelle dipende dal fornitore. Se Google Drive non offre una cartella, usa il selettore di file o Condividi.</string>
 </resources>

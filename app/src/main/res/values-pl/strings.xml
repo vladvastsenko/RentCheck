@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">Załączony PDF — nie stanowi części podpisanej treści.</string>
     <string name="delete_draft_room">Usunąć to pomieszczenie i jego elementy ze szkicu?</string>
     <string name="copy_room_layout">Kopiowana jest tylko struktura pomieszczenia, bez ocen i zdjęć.</string>
+    <string name="property_photos_empty">Brak zdjęć nieruchomości.</string>
+    <string name="property_photo_delete">Usunąć to zdjęcie z nieruchomości i jej dokumentów?</string>
+    <string name="backup_folder">Folder kopii zapasowych</string>
+    <string name="backup_choose_folder">Wybierz folder</string>
+    <string name="backup_save_folder">Zapisz kopię w folderze</string>
+    <string name="backup_forget_folder">Zapomnij folder</string>
+    <string name="backup_folder_note">Dostęp do folderu zależy od dostawcy. Jeśli Google Drive nie oferuje folderu, użyj wyboru pliku lub udostępniania.</string>
 </resources>

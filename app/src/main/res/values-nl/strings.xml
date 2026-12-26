@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">Bijgevoegde PDF — geen onderdeel van de ondertekende inhoud.</string>
     <string name="delete_draft_room">Deze ruimte en de bijbehorende items uit het concept verwijderen?</string>
     <string name="copy_room_layout">Alleen de indeling wordt gekopieerd, zonder beoordelingen en foto’s.</string>
+    <string name="property_photos_empty">Nog geen foto’s van het pand.</string>
+    <string name="property_photo_delete">Deze foto uit het pand en de bijbehorende documenten verwijderen?</string>
+    <string name="backup_folder">Back-upmap</string>
+    <string name="backup_choose_folder">Map kiezen</string>
+    <string name="backup_save_folder">Back-up opslaan in map</string>
+    <string name="backup_forget_folder">Map vergeten</string>
+    <string name="backup_folder_note">Maptoegang hangt af van de aanbieder. Als Google Drive geen map aanbiedt, gebruik dan de bestandskiezer of Delen.</string>
 </resources>

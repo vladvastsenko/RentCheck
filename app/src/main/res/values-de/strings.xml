@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">Beigefügte PDF-Datei — nicht Teil des unterzeichneten Inhalts.</string>
     <string name="delete_draft_room">Diesen Raum und seine Prüfpunkte aus dem Entwurf löschen?</string>
     <string name="copy_room_layout">Nur die Raumstruktur wird kopiert, ohne Bewertungen und Fotos.</string>
+    <string name="property_photos_empty">Noch keine Objektfotos.</string>
+    <string name="property_photo_delete">Dieses Foto aus dem Objekt und seinen Dokumenten löschen?</string>
+    <string name="backup_folder">Sicherungsordner</string>
+    <string name="backup_choose_folder">Ordner auswählen</string>
+    <string name="backup_save_folder">Sicherung im Ordner speichern</string>
+    <string name="backup_forget_folder">Ordner vergessen</string>
+    <string name="backup_folder_note">Der Ordnerzugriff hängt vom Anbieter ab. Falls Google Drive keinen Ordner anbietet, verwenden Sie die Dateiauswahl oder Teilen.</string>
 </resources>

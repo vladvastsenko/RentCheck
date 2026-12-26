@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.rentpdf.R
 import fi.vladi.rentpdf.backup.*
 import fi.vladi.rentpdf.data.*
@@ -30,7 +31,13 @@ import kotlinx.coroutines.*
     var message by remember{mutableStateOf("")}
     var failed by remember{mutableStateOf(false)}
     var exporting by remember{mutableStateOf(false)}
-    var shareExport by remember{mutableStateOf(false)}
+    var exportMode by remember{mutableStateOf("picker")}
+    val folderStore=remember{BackupFolder(ctx.contentResolver)}
+    val folderUri by settingsRepo.backupFolder.collectAsStateWithLifecycle(initialValue=null)
+    // Only the URI is persisted; the Android provider controls its actual permission.
+    val folder=folderUri?.let(Uri::parse)
+    val folderLabel by produceState<String?>(null,folder){value=withContext(Dispatchers.IO){folder?.takeIf{folderStore.hasWriteAccess(it)}?.let(folderStore::displayName)}}
+    val folderAvailable=folder?.let(folderStore::hasWriteAccess)==true
     var restoreUri by remember{mutableStateOf<Uri?>(null)}
     var pendingPresentation by remember{mutableStateOf<BackupPresentation?>(null)}
     // Passwords remain only in memory and never enter saved state or settings.
@@ -45,6 +52,20 @@ import kotlinx.coroutines.*
             finally{busy=false;onBusyChange(false)}
         }
     }
+    val chooseFolder=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()){uri->
+        if(uri!=null&&entitlement.permits(Feature.DRIVE))runWork{
+            val previous=settingsRepo.backupFolder.first()?.let(Uri::parse)
+            val alreadyHeld=withContext(Dispatchers.IO){folderStore.hasWriteAccess(uri)}
+            try{
+                withContext(Dispatchers.IO){folderStore.retain(uri)}
+                settingsRepo.setBackupFolder(uri.toString())
+            }catch(t:Throwable){
+                if(!alreadyHeld)withContext(NonCancellable+Dispatchers.IO){folderStore.release(uri)}
+                throw t
+            }
+            if(previous!=null&&previous!=uri)withContext(Dispatchers.IO){folderStore.release(previous)}
+        }
+    }
     val create=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")){uri->
         val password=exportPassword;exportPassword=""
         if(uri!=null&&password.isNotEmpty())runWork{
@@ -57,8 +78,21 @@ import kotlinx.coroutines.*
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical=12.dp).testTag("backup-screen"),verticalArrangement=Arrangement.spacedBy(12.dp)){
         Text(l.s(R.string.backup_intro))
         Text(l.s(R.string.backup_cloud_note),style=MaterialTheme.typography.bodyMedium)
-        Button(enabled=!busy&&entitlement.permits(Feature.BACKUPS),onClick={shareExport=false;exporting=true},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.backup_create))}
-        if(entitlement.permits(Feature.DRIVE))OutlinedButton(enabled=!busy,onClick={shareExport=true;exporting=true},modifier=Modifier.fillMaxWidth().testTag("backup-share")){Text(l.s(R.string.share)+" / Google Drive")}
+        Button(enabled=!busy&&entitlement.permits(Feature.BACKUPS),onClick={exportMode="picker";exporting=true},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.backup_create))}
+        if(entitlement.permits(Feature.DRIVE))OutlinedButton(enabled=!busy,onClick={exportMode="share";exporting=true},modifier=Modifier.fillMaxWidth().testTag("backup-share")){Text(l.s(R.string.share)+" / Google Drive")}
+        if(entitlement.permits(Feature.DRIVE)){
+            Text(l.s(R.string.backup_folder),style=MaterialTheme.typography.titleMedium)
+            if(folderAvailable)Text(folderLabel?:l.s(R.string.backup_folder),style=MaterialTheme.typography.bodyMedium)
+            OutlinedButton(enabled=!busy,onClick={
+                try{chooseFolder.launch(folder)}catch(_:Exception){failed=true;message=l.s(R.string.backup_error)}
+            },modifier=Modifier.fillMaxWidth().testTag("backup-choose-folder")){Text(l.s(R.string.backup_choose_folder))}
+            if(folderAvailable)Button(enabled=!busy,onClick={exportMode="folder";exporting=true},modifier=Modifier.fillMaxWidth().testTag("backup-save-folder")){Text(l.s(R.string.backup_save_folder))}
+            if(folderUri!=null)TextButton(enabled=!busy,onClick={runWork{
+                settingsRepo.setBackupFolder(null)
+                folder?.let{withContext(Dispatchers.IO){folderStore.release(it)}}
+            }}){Text(l.s(R.string.backup_forget_folder))}
+            Text(l.s(R.string.backup_folder_note),style=MaterialTheme.typography.bodySmall)
+        }
         if(!entitlement.permits(Feature.BACKUPS))Text(l.s(R.string.premium),color=MaterialTheme.colorScheme.primary)
         OutlinedButton(enabled=!busy,onClick={open.launch(arrayOf("*/*"))},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.backup_restore))}
         Text(l.s(R.string.backup_merge_note),style=MaterialTheme.typography.bodyMedium)
@@ -67,7 +101,18 @@ import kotlinx.coroutines.*
     }
     if(exporting)BackupPasswordDialog(l,true,{exporting=false}){password->
         exporting=false
-        if(shareExport)runWork{
+        if(exportMode=="folder")runWork{
+            val target=requireNotNull(folder)
+            val presentation=BackupPresentation.from(settingsRepo.values.first())
+            withContext(Dispatchers.IO){
+                val temp=File.createTempFile("rentpdf-folder-export-",".rentbackup",ctx.cacheDir)
+                try{
+                    temp.outputStream().use{store.export(it,password,presentation)}
+                    folderStore.save(target,temp)
+                }finally{temp.delete()}
+            }
+            message=l.s(R.string.backup_saved)
+        }else if(exportMode=="share")runWork{
             val presentation=BackupPresentation.from(settingsRepo.values.first())
             val file=withContext(Dispatchers.IO){
                 val dir=File(ctx.cacheDir,"backup-share/"+newId()).apply{check(mkdirs())}

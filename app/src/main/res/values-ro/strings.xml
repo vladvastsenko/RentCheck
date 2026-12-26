@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">PDF atașat — nu face parte din conținutul semnat.</string>
     <string name="delete_draft_room">Ștergeți această încăpere și elementele sale din ciornă?</string>
     <string name="copy_room_layout">Se copiază doar structura încăperii, fără evaluări și fotografii.</string>
+    <string name="property_photos_empty">Nu există încă fotografii ale proprietății.</string>
+    <string name="property_photo_delete">Ștergeți această fotografie din proprietate și din documentele sale?</string>
+    <string name="backup_folder">Dosar pentru copii de rezervă</string>
+    <string name="backup_choose_folder">Alegeți dosarul</string>
+    <string name="backup_save_folder">Salvați copia în dosar</string>
+    <string name="backup_forget_folder">Uitați dosarul</string>
+    <string name="backup_folder_note">Accesul la dosare depinde de furnizor. Dacă Google Drive nu oferă un dosar, folosiți selectorul de fișiere sau partajarea.</string>
 </resources>

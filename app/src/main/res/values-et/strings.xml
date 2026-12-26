@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">Lisatud PDF — ei kuulu allkirjastatud sisu hulka.</string>
     <string name="delete_draft_room">Kas kustutada see ruum ja selle elemendid mustandist?</string>
     <string name="copy_room_layout">Kopeeritakse ainult ruumi struktuur, ilma hinnangute ja fotodeta.</string>
+    <string name="property_photos_empty">Objektil pole veel fotosid.</string>
+    <string name="property_photo_delete">Kas kustutada see foto objektilt ja selle dokumentidest?</string>
+    <string name="backup_folder">Varukoopiate kaust</string>
+    <string name="backup_choose_folder">Vali kaust</string>
+    <string name="backup_save_folder">Salvesta varukoopia kausta</string>
+    <string name="backup_forget_folder">Unusta kaust</string>
+    <string name="backup_folder_note">Juurdepääs kaustale sõltub teenusepakkujast. Kui Google Drive ei paku kausta, kasuta failivalijat või jagamist.</string>
 </resources>

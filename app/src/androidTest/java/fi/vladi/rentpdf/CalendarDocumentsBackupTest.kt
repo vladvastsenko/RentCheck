@@ -109,6 +109,54 @@ class CalendarDocumentsBackupTest {
             assertTrue(runCatching{TemplateCodec.validate(invalid)}.isFailure)
         }finally{source.close();dest.close();a.deleteRecursively();b.deleteRecursively()}
     }
+    @Test fun propertyPhotoOriginalIsValidatedAndSurvivesEncryptedBackup()=runBlocking{
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        val source=Room.inMemoryDatabaseBuilder(ctx,RentDatabase::class.java).build()
+        val dest=Room.inMemoryDatabaseBuilder(ctx,RentDatabase::class.java).build()
+        val a=File(ctx.cacheDir,"test-property-photo-"+newId()).apply{mkdirs()}
+        val b=File(ctx.cacheDir,"test-property-photo-"+newId()).apply{mkdirs()}
+        val store=DocumentStore(ctx)
+        var imported:ImportedDocument?=null
+        try{
+            val p=Property(name="Apartment");val other=Property(name="Other")
+            source.dao().saveProperty(p);source.dao().saveProperty(other)
+            val bitmap=android.graphics.Bitmap.createBitmap(64,48,android.graphics.Bitmap.Config.ARGB_8888)
+            val output=ByteArrayOutputStream()
+            try{assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,output))}finally{bitmap.recycle()}
+            val bytes=output.toByteArray()
+            val photo=store.importPropertyPhoto(bytes.inputStream(),"Interior.png",p.id);imported=photo
+            assertEquals("image/png",photo.mime)
+            assertArrayEquals(bytes,store.file(photo).readBytes())
+            assertTrue(store.verify(photo))
+            assertTrue(runCatching{store.importPropertyPhoto("not an image".byteInputStream(),"Fake.jpg",p.id)}.isFailure)
+            source.dao().insertDocument(photo)
+            assertEquals(photo,source.dao().propertyPhotos(p.id).first().single())
+            assertTrue(source.dao().propertyPhotos(other.id).first().isEmpty())
+            val asset=File(a,"documents/${photo.id}/${photo.name}")
+            asset.parentFile!!.mkdirs();store.file(photo).copyTo(asset)
+            val encrypted=ByteArrayOutputStream();BackupStore(ctx,source,a).export(encrypted,"backup-password")
+            BackupStore(ctx,dest,b).restore(encrypted.toByteArray().inputStream(),"backup-password")
+            val restored=dest.dao().propertyPhotos(p.id).first().single()
+            assertEquals(photo,restored)
+            assertArrayEquals(bytes,File(b,"documents/${photo.id}/${photo.name}").readBytes())
+            store.file(photo).appendText("changed")
+            assertFalse(store.verify(photo))
+        }finally{imported?.let(store::discard);source.close();dest.close();a.deleteRecursively();b.deleteRecursively()}
+    }
+    @Test fun folderBackupRequiresPersistedWritePermission(){
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        val folder=BackupFolder(ctx.contentResolver)
+        val local=android.net.Uri.parse("file:///data")
+        val missing=android.net.Uri.parse("content://fi.vladi.nonexistent/tree/folder")
+        val file=File.createTempFile("test-folder-", ".rentbackup",ctx.cacheDir)
+        try{
+            file.writeText("encrypted backup fixture")
+            assertFalse(folder.hasWriteAccess(local))
+            assertFalse(folder.hasWriteAccess(missing))
+            assertTrue(runCatching{folder.save(missing,file)}.isFailure)
+            assertTrue(runCatching{folder.save(local,file)}.isFailure)
+        }finally{file.delete()}
+    }
     @Test fun documentImportCopiesAndHashesWithoutOverwriting(){
         val ctx=InstrumentationRegistry.getInstrumentation().targetContext
         val store=DocumentStore(ctx)

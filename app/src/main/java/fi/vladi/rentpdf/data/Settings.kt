@@ -22,6 +22,11 @@ class SettingsRepository(private val context:Context) {
     private val pdfLogoAll=booleanPreferencesKey("pdf_logo_all")
     private val pdfPaper=stringPreferencesKey("pdf_paper")
     private val pdfPhotos=intPreferencesKey("pdf_photos")
+    // A SAF grant belongs to this Android installation; never put the URI in portable backups.
+    private val backupFolderKey=stringPreferencesKey("backup_folder_uri")
+    val backupFolder=context.settingsStore.data.map{it[backupFolderKey]}
+    suspend fun setBackupFolder(uri:String?){context.settingsStore.edit{if(uri==null)it.remove(backupFolderKey)else it[backupFolderKey]=uri}}
+
     val values=context.settingsStore.data.map { Settings(it[name].orEmpty(),it[theme]?:"system",it[language]?:"system",it[pdfLanguage]?:"system",it[pdfSecond].orEmpty(),it[activeProperty],it[reminders]?:false,PdfProfile(it[pdfPreparedBy].orEmpty(),it[pdfContact].orEmpty(),it[pdfHeader].orEmpty(),it[pdfFooter].orEmpty(),it[pdfLogo].orEmpty(),it[pdfLogoAll]?:false,it[pdfPaper]?:"A4",it[pdfPhotos]?:4).sanitized()) }
     suspend fun savePdfProfile(value:PdfProfile){
         val v=value.sanitized()

@@ -337,4 +337,11 @@
     <string name="exchange_enclosed_pdf">Pridėtas PDF — nėra pasirašyto turinio dalis.</string>
     <string name="delete_draft_room">Pašalinti šią patalpą ir jos elementus iš juodraščio?</string>
     <string name="copy_room_layout">Kopijuojama tik patalpos struktūra, be įvertinimų ir nuotraukų.</string>
+    <string name="property_photos_empty">Dar nėra nekilnojamojo turto nuotraukų.</string>
+    <string name="property_photo_delete">Pašalinti šią nuotrauką iš objekto ir jo dokumentų?</string>
+    <string name="backup_folder">Atsarginių kopijų aplankas</string>
+    <string name="backup_choose_folder">Pasirinkti aplanką</string>
+    <string name="backup_save_folder">Išsaugoti kopiją aplanke</string>
+    <string name="backup_forget_folder">Pamiršti aplanką</string>
+    <string name="backup_folder_note">Prieiga prie aplankų priklauso nuo teikėjo. Jei Google Drive nesiūlo aplanko, naudokite failų parinkiklį arba bendrinimą.</string>
 </resources>
