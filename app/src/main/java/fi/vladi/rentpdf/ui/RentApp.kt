@@ -31,7 +31,10 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import android.widget.Toast
 import android.util.Log
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
@@ -446,7 +449,7 @@ private val ItemSaver=androidx.compose.runtime.saveable.listSaver<Item,String>(s
     if(photo.annotation!=null)Text(l.s(R.string.mark_annotated),style=MaterialTheme.typography.labelSmall)
     if(zoom)PhotoZoom(l,store.file(photo.original),photo.annotation?.let(store::file)){zoom=false}
 }
-@Composable private fun SettingsScreen(l:Labels,settings:Settings,entitlement:Entitlement,appLock:fi.vladi.rentpdf.security.AppLock?,backup:()->Unit,pdfProfile:()->Unit,save:(Settings)->Unit){
+@Composable internal fun SettingsScreen(l:Labels,settings:Settings,entitlement:Entitlement,appLock:fi.vladi.rentpdf.security.AppLock?,backup:()->Unit,pdfProfile:()->Unit,save:(Settings)->Unit){
     var value by remember(settings){mutableStateOf(settings)}
     Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical=16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
         Field(l.s(R.string.name),value.name){value=value.copy(name=it)}
@@ -459,7 +462,19 @@ private val ItemSaver=androidx.compose.runtime.saveable.listSaver<Item,String>(s
         OutlinedButton(onClick=backup,modifier=Modifier.fillMaxWidth().testTag("open-backup")){Text(l.s(R.string.backup_title))}
         appLock?.let{ProtectionSettings(l,it)}
         if(BuildConfig.DEVELOPER_PREMIUM)Text(l.s(R.string.dev_mode),color=MaterialTheme.colorScheme.primary)
-        Text("RentPDF ${BuildConfig.VERSION_NAME}");Text("VLADI Mobile Tools & Vision · vladi.fi")
+        Text("RentPDF ${BuildConfig.VERSION_NAME}")
+        val uriHandler=LocalUriHandler.current
+        val context=LocalContext.current
+        TextButton(
+            onClick={
+                try{uriHandler.openUri("https://vladi.fi/")}
+                catch(e:IllegalArgumentException){Toast.makeText(context,l.s(R.string.failed),Toast.LENGTH_SHORT).show()}
+                catch(e:ActivityNotFoundException){Toast.makeText(context,l.s(R.string.failed),Toast.LENGTH_SHORT).show()}
+            },
+            modifier=Modifier.fillMaxWidth().testTag("settings-developer-website")
+        ){
+            Text("VLADI Mobile Tools & Vision · vladi.fi",style=MaterialTheme.typography.labelLarge)
+        }
     }
 }
 
