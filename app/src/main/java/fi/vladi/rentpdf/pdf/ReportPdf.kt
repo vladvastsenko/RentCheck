@@ -108,7 +108,7 @@ object ReportPdf {
                     if(r.room.id!=lastRoom){writer.section(both{it.room(r.room.kind,r.room.name)});lastRoom=r.room.id}
                     val element=both{it.element((r.after?:r.before)!!.item)}
                     writer.heading(element,13f)
-                    writer.status(both{it.change(r.change)},when(r.change){Change.NEW_DAMAGE->Color.rgb(168,55,47);Change.RESOLVED->Color.rgb(36,114,82);else->Color.rgb(8,127,131)})
+                    writer.status(both{it.change(r.change)},when(r.change){Change.NEW_DAMAGE->Color.rgb(168,55,47);Change.RESOLVED->Color.rgb(36,114,82);else->Color.rgb(181,31,64)})
                     val left=r.before?.photos.orEmpty();val right=r.after?.photos.orEmpty()
                     val photoPairs=(0 until maxOf(left.size,right.size)).map{i->Triple(nextPhoto++,left.getOrNull(i),right.getOrNull(i))}
                     fun sideText(item:ItemPhotos?,side:Int)=itemText(item)+photoPairs.mapNotNull{(n,l,r)->(if(side==0)l else r)?.let{"\n"+label(R.string.photos)+" $n: "+caption(it)}}.joinToString("")
@@ -124,7 +124,7 @@ object ReportPdf {
                 recordPairs.forEach{pair->
                     val r=pair.after?:pair.before?:return@forEach
                     writer.heading(both{it.recordKind(r.category)}+" · "+r.label,12f)
-                    if(r.category==RecordKind.INVENTORY.name)writer.status(both{it.change(recordChange(pair.before,pair.after))},Color.rgb(8,127,131))
+                    if(r.category==RecordKind.INVENTORY.name)writer.status(both{it.change(recordChange(pair.before,pair.after))},Color.rgb(181,31,64))
                     val leftPhotos=pair.before?.let{old.photosFor(it.id)}.orEmpty();val rightPhotos=pair.after?.let{after.photosFor(it.id)}.orEmpty()
                     val photoPairs=(0 until maxOf(leftPhotos.size,rightPhotos.size)).map{i->Triple(nextPhoto++,leftPhotos.getOrNull(i),rightPhotos.getOrNull(i))}
                     fun recordSide(entry:HandoverRecord?,side:Int)= (entry?.let{recordText(a,b,it)}?:"—")+photoPairs.mapNotNull{(n,l,r)->(if(side==0)l else r)?.let{"\n"+label(R.string.photos)+" $n: "+caption(it)}}.joinToString("")
@@ -229,10 +229,10 @@ object ReportPdf {
     private class Writer(val doc:PdfDocument,val width:Int,val height:Int,val profile:PdfProfile,val logo:Bitmap?){
         private val margin=34f
         private val content=(width-2*margin).toInt()
-        private val teal=Color.rgb(8,127,131)
+        private val ruby=Color.rgb(181,31,64)
         private val ink=Color.rgb(38,52,61)
-        private val soft=Color.rgb(234,245,242)
-        private val rule=Color.rgb(209,220,220)
+        private val soft=Color.rgb(255,241,233)
+        private val rule=Color.rgb(224,204,209)
         private val footerLayout=profile.footer.takeIf{it.isNotBlank()}?.let{layout(it,9f,false,content,ink)}
         private val bottom=height-44f-(footerLayout?.height?.plus(5)?:0)
         private var page:PdfDocument.Page?=null
@@ -243,10 +243,10 @@ object ReportPdf {
         private fun newPage(){
             if(page!=null)close()
             page=doc.startPage(PdfDocument.PageInfo.Builder(width,height,++number).create())
-            paint.color=teal;canvas.drawRect(0f,0f,width.toFloat(),7f,paint)
+            paint.color=ruby;canvas.drawRect(0f,0f,width.toFloat(),7f,paint)
             val showLogo=logo!=null&&(number==1||profile.logoAllPages)
             val textWidth=content-(if(showLogo)112 else 0)
-            val brand=layout("RentPDF",14f,true,textWidth,teal)
+            val brand=layout("RentPDF",14f,true,textWidth,ruby)
             draw(brand,margin,20f)
             var top=20f+brand.height
             if(profile.header.isNotBlank()){
@@ -283,9 +283,9 @@ object ReportPdf {
         }
         private fun draw(value:StaticLayout,x:Float,top:Float){canvas.save();canvas.translate(x,top);value.draw(canvas);canvas.restore()}
         fun divider(){ensure(10f);line(y);y+=10}
-        fun title(value:String){paragraph(value,23f,true,teal);y+=4}
+        fun title(value:String){paragraph(value,23f,true,ruby);y+=4}
         fun section(value:String){
-            val l=layout(value,13f,true,content-16,teal)
+            val l=layout(value,13f,true,content-16,ruby)
             if(l.height>220){heading(value,13f);return}
             ensure(l.height+37f)
             paint.color=soft;canvas.drawRect(margin,y,width-margin,y+l.height+12,paint)
@@ -311,8 +311,8 @@ object ReportPdf {
         /** Both sides are laid out in aligned columns, with overflow continued on later pages. */
         fun pair(leftTitle:String,left:String,rightTitle:String,right:String){
             val gap=10f;val cellW=(content-gap)/2;val inner=(cellW-14).toInt()
-            val leftHead=layout(leftTitle,10f,true,inner,teal)
-            val rightHead=layout(rightTitle,10f,true,inner,teal)
+            val leftHead=layout(leftTitle,10f,true,inner,ruby)
+            val rightHead=layout(rightTitle,10f,true,inner,ruby)
             val header=maxOf(leftHead.height,rightHead.height)+10f
             var l=left.ifBlank{"—"};var r=right.ifBlank{"—"}
             while(l.isNotEmpty()||r.isNotEmpty()){

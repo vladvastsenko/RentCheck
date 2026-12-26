@@ -27,6 +27,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -122,15 +128,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     }
     LaunchedEffect(Unit){if(splash){delay(2000);splash=false}}
     BackHandler(enabled=!splash&&page!="home"){if(!busy)back()}
-    if(splash){Surface(color=MaterialTheme.colorScheme.primary,modifier=Modifier.fillMaxSize()){
-        Column(verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){
-            Icon(Icons.Default.Home,null,Modifier.size(76.dp),tint=MaterialTheme.colorScheme.onPrimary)
-            Text(l.s(R.string.app_name),style=MaterialTheme.typography.headlineLarge,color=MaterialTheme.colorScheme.onPrimary)
-            Text(l.s(R.string.home_intro),color=MaterialTheme.colorScheme.onPrimary)
-            Text(if(settings.name.isBlank())l.s(R.string.welcome)else l.s(R.string.welcome_name,settings.name),color=MaterialTheme.colorScheme.onPrimary)
-            Spacer(Modifier.height(20.dp));Text("VLADI Mobile Tools & Vision",color=MaterialTheme.colorScheme.onPrimary)
-        }
-    };return}
+    if(splash){BrandWelcome(l,settings.name);return}
     if(incoming!=null&&!busy&&page!="home"&&page!="exchange")AlertDialog(
         onDismissRequest=consumed,title={Text(l.s(R.string.exchange_import))},
         text={Text(l.s(R.string.exchange_open_received))},
@@ -143,14 +141,19 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     val details=loaded?.takeIf{it.id==inspectionId}?.details
     val title=when(page){"properties"->l.s(R.string.properties);"new"->l.s(R.string.new_check);"property"->property?.name.orEmpty();"history"->l.s(R.string.history);"inspection"->current?.let{l.kind(it.kind)}.orEmpty();"room"->details?.rooms?.find{it.room.id==roomId}?.room?.let{l.room(it.kind,it.name)}.orEmpty();"item"->details?.rooms?.find{it.room.id==roomId}?.items?.find{it.item.id==itemId}?.item?.let(l::element)?:l.s(R.string.element);"compare","compare_detail"->l.s(R.string.comparison);"handover"->l.s(R.string.handover);"pdf","compare_pdf"->l.s(R.string.pdf_report);"exchange"->l.s(R.string.exchange_title);"settings"->l.s(R.string.settings);"templates","template_edit"->l.s(R.string.templates_title);"plans"->l.s(R.string.plan_title);"documents"->l.s(R.string.documents);"calendar"->l.s(R.string.calendar);"backup"->l.s(R.string.backup_title);"pdf_profile"->l.s(R.string.pdf_profile);else->"RentPDF"}
     Scaffold(containerColor=MaterialTheme.colorScheme.background,topBar={
-        TopAppBar(title={Text(title)},navigationIcon={if(page!="home")IconButton(onClick={if(!busy)back()},modifier=Modifier.testTag("navigate-back")){Icon(Icons.AutoMirrored.Filled.ArrowBack,l.s(R.string.back))}},actions={
+        TopAppBar(title={
+            Row(verticalAlignment=Alignment.CenterVertically){
+                if(page=="home"){Image(painterResource(R.drawable.rentpdf_icon),contentDescription=null,modifier=Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)));Spacer(Modifier.width(10.dp))}
+                Text(title)
+            }
+        },colors=TopAppBarDefaults.topAppBarColors(containerColor=MaterialTheme.colorScheme.surface),navigationIcon={if(page!="home")IconButton(onClick={if(!busy)back()},modifier=Modifier.testTag("navigate-back")){Icon(Icons.AutoMirrored.Filled.ArrowBack,l.s(R.string.back))}},actions={
             // The profile/plan control never replaces the working screen, particularly signing.
             if(page in setOf("home","properties","settings","plans")){
                 TextButton(enabled=!busy&&page!="plans",onClick=::showPlans,modifier=Modifier.testTag("open-plans")){
                     if(entitlement.premium)PremiumCrown()
-                    Text(l.s(when(entitlement.plan){Plan.FREE->R.string.plan_free;Plan.PERSONAL->R.string.plan_personal;Plan.PREMIUM->R.string.premium}),color=if(entitlement.premium)Color(0xFFBD8B25)else MaterialTheme.colorScheme.primary)
+                    Text(l.s(when(entitlement.plan){Plan.FREE->R.string.plan_free;Plan.PERSONAL->R.string.plan_personal;Plan.PREMIUM->R.string.premium}),color=if(entitlement.premium)premiumGold()else MaterialTheme.colorScheme.primary)
                 }
-            }else if(entitlement.premium)Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.padding(end=16.dp)){PremiumCrown();Text(l.s(R.string.premium),color=Color(0xFFBD8B25))}
+            }else if(entitlement.premium)Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.padding(end=16.dp)){PremiumCrown();Text(l.s(R.string.premium),color=premiumGold())}
         })
     },snackbarHost={SnackbarHost(snackbar)}){padding->
         Box(Modifier.fillMaxSize().padding(padding),contentAlignment=Alignment.TopCenter){
@@ -221,6 +224,32 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
         }
     }
 }
+/** Preserve the uploaded artwork without cropping, including on an unfolded or landscape display. */
+@Composable private fun BrandWelcome(l:Labels,name:String){
+    Surface(color=MaterialTheme.colorScheme.background,modifier=Modifier.fillMaxSize().testTag("brand-welcome")){
+        BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)){
+            val greeting:@Composable ()->Unit={
+                Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)){
+                    Text(if(name.isBlank())l.s(R.string.welcome)else l.s(R.string.welcome_name,name),style=MaterialTheme.typography.headlineSmall,textAlign=TextAlign.Center,color=MaterialTheme.colorScheme.primary)
+                    Text(l.s(R.string.home_intro),style=MaterialTheme.typography.bodyMedium,textAlign=TextAlign.Center)
+                    Text("VLADI Mobile Tools & Vision",style=MaterialTheme.typography.labelSmall,textAlign=TextAlign.Center)
+                }
+            }
+            if(maxWidth>maxHeight){
+                Row(Modifier.fillMaxSize(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(18.dp)){
+                    Image(painterResource(R.drawable.rentpdf_welcome),contentDescription=l.s(R.string.app_name),modifier=Modifier.weight(1f).fillMaxHeight().testTag("welcome-art"),contentScale=ContentScale.Fit)
+                    Box(Modifier.weight(1f),contentAlignment=Alignment.Center){greeting()}
+                }
+            }else{
+                Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)){
+                    Image(painterResource(R.drawable.rentpdf_welcome),contentDescription=l.s(R.string.app_name),modifier=Modifier.weight(1f).widthIn(max=480.dp).fillMaxWidth().testTag("welcome-art"),contentScale=ContentScale.Fit)
+                    greeting()
+                }
+            }
+        }
+    }
+}
+
 private data class InspectionLoad(val id:String,val details:InspectionDetails?)
 @Composable private fun Home(l:Labels,settings:Settings,propertyCount:Int,checkCount:Int,open:(String)->Unit){
     LazyColumn(Modifier.testTag("home-screen"),verticalArrangement=Arrangement.spacedBy(12.dp),contentPadding=PaddingValues(vertical=12.dp)){
@@ -229,11 +258,11 @@ private data class InspectionLoad(val id:String,val details:InspectionDetails?)
             Text(l.s(R.string.summary_counts,propertyCount,checkCount),color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
         item { Button(onClick={open("new")},modifier=Modifier.fillMaxWidth().height(56.dp).testTag("new-check")){Icon(Icons.Default.Add,null);Spacer(Modifier.width(8.dp));Text(l.s(R.string.new_check))} }
-        item{HomeCard(l.s(R.string.properties),Icons.Default.Home,Color(0xFF087F80)){open("properties")}}
-        item{HomeCard(l.s(R.string.templates_title),Icons.Default.Checklist,Color(0xFF087F83),"home-templates"){open("templates")}}
+        item{HomeCard(l.s(R.string.properties),Icons.Default.Home,MaterialTheme.colorScheme.secondary){open("properties")}}
+        item{HomeCard(l.s(R.string.templates_title),Icons.Default.Checklist,MaterialTheme.colorScheme.primary,"home-templates"){open("templates")}}
         item{HomeCard(l.s(R.string.history),Icons.AutoMirrored.Filled.List,Color(0xFF4168A3)){open("history")}}
         item{HomeCard(l.s(R.string.comparison),Icons.AutoMirrored.Filled.CompareArrows,Color(0xFF8A5EAE),"home-compare"){open("compare")}}
-        item{HomeCard(l.s(R.string.exchange_title),Icons.Default.Edit,Color(0xFF087F83)){open("exchange")}}
+        item{HomeCard(l.s(R.string.exchange_title),Icons.Default.Edit,MaterialTheme.colorScheme.primary){open("exchange")}}
         item{HomeCard(l.s(R.string.documents),Icons.Default.Description,Color(0xFFB36B25),"home-documents"){open("documents")}}
         item{HomeCard(l.s(R.string.calendar),Icons.Default.DateRange,Color(0xFF668347),"home-calendar"){open("calendar")}}
         item{HomeCard(l.s(R.string.settings),Icons.Default.Settings,Color(0xFF52686C),"home-settings"){open("settings")}}
@@ -242,7 +271,7 @@ private data class InspectionLoad(val id:String,val details:InspectionDetails?)
 }
 @Composable private fun HomeCard(title:String,icon:ImageVector,color:Color,tag:String="",onClick:()->Unit){
     Card(onClick=onClick,modifier=Modifier.fillMaxWidth().then(if(tag.isNotBlank())Modifier.testTag(tag) else Modifier),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
-        Row(Modifier.padding(18.dp),verticalAlignment=Alignment.CenterVertically){Icon(icon,null,tint=color,modifier=Modifier.size(30.dp));Spacer(Modifier.width(16.dp));Text(title,style=MaterialTheme.typography.titleMedium,modifier=Modifier.weight(1f));Icon(Icons.Default.ChevronRight,null)}
+        Row(Modifier.padding(18.dp),verticalAlignment=Alignment.CenterVertically){Icon(icon,null,tint=if(MaterialTheme.colorScheme.background.luminance()<.5f&&color.luminance()<.35f)lerp(color,Color.White,.35f)else color,modifier=Modifier.size(30.dp));Spacer(Modifier.width(16.dp));Text(title,style=MaterialTheme.typography.titleMedium,modifier=Modifier.weight(1f));Icon(Icons.Default.ChevronRight,null)}
     }
 }
 @Composable private fun Properties(l:Labels,properties:List<Property>,entitlement:Entitlement,activeIds:Set<String>,canCreate:Boolean,busy:Boolean,save:(Property)->Unit,open:(String)->Unit,selectActive:(String)->Unit,plans:()->Unit){
@@ -507,9 +536,11 @@ private val ItemSaver=androidx.compose.runtime.saveable.listSaver<Item,String>(s
     }
 }
 
+@Composable private fun premiumGold()=if(MaterialTheme.colorScheme.background.luminance()>.5f)Color(0xFF946817)else Color(0xFFFFCB65)
+
 @Composable private fun PremiumCrown(){
+    val gold=premiumGold()
     Canvas(Modifier.size(24.dp).padding(2.dp)){
-        val gold=Color(0xFFBD8B25)
         val w=size.width;val h=size.height
         drawPath(Path().apply{
             moveTo(w*.08f,h*.23f);lineTo(w*.29f,h*.43f);lineTo(w*.5f,h*.13f)
