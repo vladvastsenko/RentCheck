@@ -263,7 +263,7 @@
     <string name="backup_title">Αντίγραφα ασφαλείας</string>
     <string name="backup_create">Δημιουργία κρυπτογραφημένου αντιγράφου</string>
     <string name="backup_restore">Επαναφορά αντιγράφου</string>
-    <string name="backup_intro">Κρυπτογραφημένο αντίγραφο ελέγχων, εγγράφων, φωτογραφιών και ημερολογίου. Χωρίς ρυθμίσεις.</string>
+    <string name="backup_intro">Κρυπτογραφημένο αντίγραφο επιθεωρήσεων, εγγράφων, φωτογραφιών, ημερολογίου και ρυθμίσεων PDF.</string>
     <string name="backup_merge_note">Η επαναφορά συγχωνεύει αρχεία και εγγραφές χωρίς αντικατάσταση δεδομένων. Οι διενέξεις ακυρώνουν την εισαγωγή.</string>
     <string name="backup_password_note">Χρησιμοποιήστε τουλάχιστον 8 χαρακτήρες. Φυλάξτε τον κωδικό· δεν ανακτάται.</string>
     <string name="backup_password_repeat">Επανάληψη κωδικού</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Δεν βρέθηκε αναγνώσιμος κώδικας ή κείμενο. Δοκιμάστε πιο καθαρή φωτογραφία.</string>
     <string name="inventory_use_text">Χρήση αναγνωρισμένου κειμένου</string>
     <string name="inventory_value_invalid">Εισαγάγετε έγκυρη μη αρνητική αξία και κωδικό νομίσματος τριών γραμμάτων.</string>
+    <string name="backup_cloud_note">Επιλέξτε φάκελο συσκευής ή Google Drive στον επιλογέα αρχείων Android, αν το Drive είναι εγκατεστημένο και διαθέσιμο. Δεν υπάρχει αυτόματος συγχρονισμός στο cloud.</string>
+    <string name="backup_settings_title">Επαναφορά ρυθμίσεων;</string>
+    <string name="backup_settings_note">Να επαναφερθούν επίσης το αποθηκευμένο όνομα, θέμα, γλώσσες και διάταξη PDF με λογότυπο; Τα δεδομένα επιθεωρήσεων έχουν ήδη επαναφερθεί.</string>
+    <string name="backup_settings_failed">Τα δεδομένα επαναφέρθηκαν, αλλά δεν εφαρμόστηκαν οι ρυθμίσεις.</string>
+    <string name="protection_title">Προστασία εφαρμογής</string>
+    <string name="protection_device">PIN συσκευής ή βιομετρικά στοιχεία</string>
+    <string name="protection_note">Χρησιμοποιεί το κλείδωμα οθόνης Android. Κλειδώνει κατά την εκκίνηση, την απενεργοποίηση της οθόνης ή μετά από ένα λεπτό στο παρασκήνιο. Ρυθμίστε πρώτα το κλείδωμα Android. Η βάση δεδομένων δεν κρυπτογραφείται.</string>
+    <string name="protection_locked">Το RentPDF είναι κλειδωμένο.</string>
+    <string name="protection_unlock">Ξεκλείδωμα</string>
+    <string name="protection_pin">Χρήση PIN συσκευής</string>
+    <string name="protection_unavailable">Ρυθμίστε ή επαναφέρετε το κλείδωμα οθόνης Android για χρήση της προστασίας.</string>
+    <string name="protection_failed">Ο έλεγχος ταυτότητας δεν ολοκληρώθηκε.</string>
 </resources>

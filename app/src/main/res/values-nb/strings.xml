@@ -263,7 +263,7 @@
     <string name="backup_title">Sikkerhetskopier</string>
     <string name="backup_create">Opprett kryptert sikkerhetskopi</string>
     <string name="backup_restore">Gjenopprett sikkerhetskopi</string>
-    <string name="backup_intro">Kryptert kopi av kontroller, dokumenter, bilder og kalender. Innstillinger er ikke inkludert.</string>
+    <string name="backup_intro">Kryptert kopi av inspeksjoner, dokumenter, bilder, kalender og PDF-innstillinger.</string>
     <string name="backup_merge_note">Gjenoppretting slår sammen poster og filer uten å overskrive data. Konflikter avbryter importen.</string>
     <string name="backup_password_note">Bruk minst 8 tegn. Oppbevar passordet trygt; det kan ikke gjenopprettes.</string>
     <string name="backup_password_repeat">Gjenta passord</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Ingen lesbar kode eller tekst funnet. Prøv et tydeligere bilde.</string>
     <string name="inventory_use_text">Bruk gjenkjent tekst</string>
     <string name="inventory_value_invalid">Angi en gyldig ikke-negativ verdi og en valutakode på tre bokstaver.</string>
+    <string name="backup_cloud_note">Velg en mappe på enheten eller Google Drive i Androids filvelger hvis Drive er installert og tilgjengelig. Ingen automatisk skysynkronisering.</string>
+    <string name="backup_settings_title">Gjenopprette innstillinger?</string>
+    <string name="backup_settings_note">Gjenopprett også lagret navn, tema, språk og PDF-oppsett med logo? Inspeksjonsdata er allerede gjenopprettet.</string>
+    <string name="backup_settings_failed">Data ble gjenopprettet, men innstillingene kunne ikke brukes.</string>
+    <string name="protection_title">Appbeskyttelse</string>
+    <string name="protection_device">Enhetens PIN eller biometri</string>
+    <string name="protection_note">Bruker Androids skjermlås. Låses ved oppstart, når skjermen slås av, eller etter ett minutt i bakgrunnen. Sett opp skjermlås i Android først. Databasen krypteres ikke.</string>
+    <string name="protection_locked">RentPDF er låst.</string>
+    <string name="protection_unlock">Lås opp</string>
+    <string name="protection_pin">Bruk enhetens PIN</string>
+    <string name="protection_unavailable">Konfigurer eller gjenopprett Androids skjermlås for å bruke beskyttelsen.</string>
+    <string name="protection_failed">Autentisering ble ikke fullført.</string>
 </resources>

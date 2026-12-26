@@ -263,7 +263,7 @@
     <string name="backup_title">Sauvegardes</string>
     <string name="backup_create">Créer une sauvegarde chiffrée</string>
     <string name="backup_restore">Restaurer la sauvegarde</string>
-    <string name="backup_intro">Copie chiffrée des inspections, documents, photos et calendrier. Paramètres exclus.</string>
+    <string name="backup_intro">Copie chiffrée des inspections, documents, photos, calendrier et paramètres PDF.</string>
     <string name="backup_merge_note">La restauration fusionne les données sans écraser les données existantes. Les conflits annulent l\'importation.</string>
     <string name="backup_password_note">Utilisez au moins 8 caractères. Conservez le mot de passe ; il est irrécupérable.</string>
     <string name="backup_password_repeat">Répéter le mot de passe</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Aucun code ni texte lisible. Essayez une photo plus nette.</string>
     <string name="inventory_use_text">Utiliser le texte reconnu</string>
     <string name="inventory_value_invalid">Saisissez une valeur positive ou nulle et un code devise à trois lettres.</string>
+    <string name="backup_cloud_note">Choisissez un dossier de l’appareil ou Google Drive dans le sélecteur de fichiers Android, si Drive est installé et disponible. Pas de synchronisation cloud automatique.</string>
+    <string name="backup_settings_title">Restaurer les paramètres ?</string>
+    <string name="backup_settings_note">Restaurer aussi le nom, le thème, les langues et la mise en page PDF avec logo enregistrés ? Les données des inspections ont déjà été restaurées.</string>
+    <string name="backup_settings_failed">Les données sont restaurées, mais les paramètres n’ont pas pu être appliqués.</string>
+    <string name="protection_title">Protection de l’application</string>
+    <string name="protection_device">Code PIN de l’appareil ou biométrie</string>
+    <string name="protection_note">Utilise le verrouillage Android. Se verrouille au démarrage, à l’extinction de l’écran ou après une minute en arrière-plan. Configurez d’abord le verrouillage Android. La base de données n’est pas chiffrée.</string>
+    <string name="protection_locked">RentPDF est verrouillé.</string>
+    <string name="protection_unlock">Déverrouiller</string>
+    <string name="protection_pin">Utiliser le code PIN de l’appareil</string>
+    <string name="protection_unavailable">Configurez ou rétablissez le verrouillage Android pour utiliser la protection.</string>
+    <string name="protection_failed">Authentification non terminée.</string>
 </resources>

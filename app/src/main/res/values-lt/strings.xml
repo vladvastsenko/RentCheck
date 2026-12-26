@@ -263,7 +263,7 @@
     <string name="backup_title">Atsarginės kopijos</string>
     <string name="backup_create">Sukurti šifruotą kopiją</string>
     <string name="backup_restore">Atkurti kopiją</string>
-    <string name="backup_intro">Šifruota apžiūrų, dokumentų, nuotraukų ir kalendoriaus kopija. Nustatymai neįtraukti.</string>
+    <string name="backup_intro">Šifruota patikrų, dokumentų, nuotraukų, kalendoriaus ir PDF nuostatų kopija.</string>
     <string name="backup_merge_note">Atkūrimas sujungia įrašus ir failus neperrašant duomenų. Konfliktai atšaukia importą.</string>
     <string name="backup_password_note">Naudokite bent 8 simbolius. Saugokite slaptažodį; jo atkurti neįmanoma.</string>
     <string name="backup_password_repeat">Pakartokite slaptažodį</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Nerasta įskaitomo kodo ar teksto. Bandykite aiškesnę nuotrauką.</string>
     <string name="inventory_use_text">Naudoti atpažintą tekstą</string>
     <string name="inventory_value_invalid">Įveskite tinkamą neneigiamą vertę ir trijų raidžių valiutos kodą.</string>
+    <string name="backup_cloud_note">Android failų rinkiklyje pasirinkite įrenginio aplanką arba Google Drive, jei jis įdiegtas ir pasiekiamas. Automatinio debesijos sinchronizavimo nėra.</string>
+    <string name="backup_settings_title">Atkurti nuostatas?</string>
+    <string name="backup_settings_note">Atkurti ir įrašytą vardą, temą, kalbas bei PDF išdėstymą su logotipu? Patikrų duomenys jau atkurti.</string>
+    <string name="backup_settings_failed">Duomenys atkurti, bet nuostatų pritaikyti nepavyko.</string>
+    <string name="protection_title">Programos apsauga</string>
+    <string name="protection_device">Įrenginio PIN arba biometriniai duomenys</string>
+    <string name="protection_note">Naudoja Android ekrano užraktą. Užrakinama paleidus, išjungus ekraną arba po minutės fone. Pirmiausia nustatykite Android ekrano užraktą. Duomenų bazė nešifruojama.</string>
+    <string name="protection_locked">RentPDF užrakinta.</string>
+    <string name="protection_unlock">Atrakinti</string>
+    <string name="protection_pin">Naudoti įrenginio PIN</string>
+    <string name="protection_unavailable">Norėdami naudoti apsaugą, nustatykite arba atkurkite Android ekrano užraktą.</string>
+    <string name="protection_failed">Tapatybės patvirtinimas nebaigtas.</string>
 </resources>

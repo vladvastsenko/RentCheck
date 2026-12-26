@@ -263,7 +263,7 @@
     <string name="backup_title">Kopie zapasowe</string>
     <string name="backup_create">Utwórz zaszyfrowaną kopię</string>
     <string name="backup_restore">Przywróć kopię</string>
-    <string name="backup_intro">Zaszyfrowana kopia kontroli, dokumentów, zdjęć i kalendarza. Bez ustawień.</string>
+    <string name="backup_intro">Zaszyfrowana kopia kontroli, dokumentów, zdjęć, kalendarza i ustawień PDF.</string>
     <string name="backup_merge_note">Przywracanie scala rekordy i pliki bez nadpisywania danych. Konflikty anulują import.</string>
     <string name="backup_password_note">Użyj co najmniej 8 znaków. Zachowaj hasło; nie można go odzyskać.</string>
     <string name="backup_password_repeat">Powtórz hasło</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Nie znaleziono czytelnego kodu ani tekstu. Spróbuj wyraźniejszego zdjęcia.</string>
     <string name="inventory_use_text">Użyj rozpoznanego tekstu</string>
     <string name="inventory_value_invalid">Wprowadź poprawną nieujemną wartość i trzyliterowy kod waluty.</string>
+    <string name="backup_cloud_note">Wybierz folder urządzenia lub Dysk Google w selektorze plików Androida, jeśli Dysk jest zainstalowany i dostępny. Bez automatycznej synchronizacji z chmurą.</string>
+    <string name="backup_settings_title">Przywrócić ustawienia?</string>
+    <string name="backup_settings_note">Przywrócić również zapisaną nazwę, motyw, języki oraz układ PDF z logo? Dane kontroli już przywrócono.</string>
+    <string name="backup_settings_failed">Dane przywrócono, ale nie udało się zastosować ustawień.</string>
+    <string name="protection_title">Ochrona aplikacji</string>
+    <string name="protection_device">PIN urządzenia lub biometria</string>
+    <string name="protection_note">Używa blokady ekranu Androida. Blokuje przy uruchomieniu, wyłączeniu ekranu lub po minucie w tle. Najpierw ustaw blokadę ekranu w Androidzie. Baza danych nie jest szyfrowana.</string>
+    <string name="protection_locked">RentPDF jest zablokowany.</string>
+    <string name="protection_unlock">Odblokuj</string>
+    <string name="protection_pin">Użyj PIN-u urządzenia</string>
+    <string name="protection_unavailable">Skonfiguruj lub przywróć blokadę ekranu Androida, aby używać ochrony.</string>
+    <string name="protection_failed">Uwierzytelnianie nie zostało zakończone.</string>
 </resources>

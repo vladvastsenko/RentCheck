@@ -62,6 +62,31 @@ class CalendarDocumentsBackupTest {
             assertEquals(e,dest.dao().events().first().single())
         }finally{source.close();dest.close();a.deleteRecursively();b.deleteRecursively()}
     }
+    @Test fun versionThreeIncludesOnlyReferencedLogoAndPresentation()=runBlocking{
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        val source=Room.inMemoryDatabaseBuilder(ctx,RentDatabase::class.java).build()
+        val dest=Room.inMemoryDatabaseBuilder(ctx,RentDatabase::class.java).build()
+        val a=File(ctx.cacheDir,"test-profile-"+newId()).apply{mkdirs()}
+        val b=File(ctx.cacheDir,"test-profile-"+newId()).apply{mkdirs()}
+        try{
+            val logo=newId()+".png"
+            val folder=File(a,"pdf-profile").apply{mkdirs()}
+            val bitmap=android.graphics.Bitmap.createBitmap(32,32,android.graphics.Bitmap.Config.ARGB_8888)
+            try{File(folder,logo).outputStream().use{assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it))}}finally{bitmap.recycle()}
+            val unused=newId()+".png";File(folder,unused).writeText("unused")
+            val profile=BackupPresentation.from(Settings("Vlad","dark","ru","fi","en",remindersEnabled=true,pdfProfile=PdfProfile(preparedBy="Inspector",logo=logo,photosPerPage=6)))
+            val out=ByteArrayOutputStream()
+            BackupStore(ctx,source,a).export(out,"backup-password",profile)
+            val result=BackupStore(ctx,dest,b).restore(out.toByteArray().inputStream(),"backup-password")
+            assertEquals(profile,result.presentation);assertEquals(1,result.files)
+            assertEquals(Canonical.hash(File(folder,logo)),Canonical.hash(File(b,"pdf-profile/$logo")))
+            assertFalse(File(b,"pdf-profile/$unused").exists())
+            val badProfile=profile.json().put("device_auth",true)
+            assertTrue(runCatching{BackupPresentation.parse(badProfile)}.isFailure)
+            val unsafe=profile.json().apply{getJSONObject("profile").put("logo","../private.png")}
+            assertTrue(runCatching{BackupPresentation.parse(unsafe)}.isFailure)
+        }finally{source.close();dest.close();a.deleteRecursively();b.deleteRecursively()}
+    }
     @Test fun documentImportCopiesAndHashesWithoutOverwriting(){
         val ctx=InstrumentationRegistry.getInstrumentation().targetContext
         val store=DocumentStore(ctx)

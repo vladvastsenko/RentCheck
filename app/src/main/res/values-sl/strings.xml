@@ -263,7 +263,7 @@
     <string name="backup_title">Varnostne kopije</string>
     <string name="backup_create">Ustvari šifrirano kopijo</string>
     <string name="backup_restore">Obnovi kopijo</string>
-    <string name="backup_intro">Šifrirana kopija pregledov, dokumentov, fotografij in koledarja. Brez nastavitev.</string>
+    <string name="backup_intro">Šifrirana kopija pregledov, dokumentov, fotografij, koledarja in nastavitev PDF.</string>
     <string name="backup_merge_note">Obnova združi zapise in datoteke brez prepisovanja podatkov. Spori prekličejo uvoz.</string>
     <string name="backup_password_note">Uporabite vsaj 8 znakov. Shranite geslo; ni ga mogoče obnoviti.</string>
     <string name="backup_password_repeat">Ponovite geslo</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Ni berljive kode ali besedila. Poskusite z jasnejšo fotografijo.</string>
     <string name="inventory_use_text">Uporabi prepoznano besedilo</string>
     <string name="inventory_value_invalid">Vnesite veljavno nenegativno vrednost in trimestno črkovno kodo valute.</string>
+    <string name="backup_cloud_note">V Androidovem izbirniku datotek izberite mapo naprave ali Google Drive, če je Drive nameščen in na voljo. Brez samodejne sinhronizacije v oblaku.</string>
+    <string name="backup_settings_title">Obnoviti nastavitve?</string>
+    <string name="backup_settings_note">Obnoviti tudi shranjeno ime, temo, jezike in postavitev PDF z logotipom? Podatki pregledov so že obnovljeni.</string>
+    <string name="backup_settings_failed">Podatki so obnovljeni, nastavitev pa ni bilo mogoče uporabiti.</string>
+    <string name="protection_title">Zaščita aplikacije</string>
+    <string name="protection_device">PIN naprave ali biometrija</string>
+    <string name="protection_note">Uporablja zaklep zaslona Android. Zaklene se ob zagonu, izklopu zaslona ali po minuti v ozadju. Najprej nastavite zaklep zaslona Android. Podatkovna zbirka ni šifrirana.</string>
+    <string name="protection_locked">RentPDF je zaklenjen.</string>
+    <string name="protection_unlock">Odkleni</string>
+    <string name="protection_pin">Uporabi PIN naprave</string>
+    <string name="protection_unavailable">Za uporabo zaščite nastavite ali obnovite zaklep zaslona Android.</string>
+    <string name="protection_failed">Preverjanje pristnosti ni bilo dokončano.</string>
 </resources>

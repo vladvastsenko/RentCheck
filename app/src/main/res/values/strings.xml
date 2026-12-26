@@ -263,7 +263,7 @@
     <string name="backup_title">Backups</string>
     <string name="backup_create">Create encrypted backup</string>
     <string name="backup_restore">Restore backup</string>
-    <string name="backup_intro">Encrypted copy of inspections, documents, photos and calendar. Settings are not included.</string>
+    <string name="backup_intro">Encrypted copy of inspections, documents, photos, calendar and PDF settings.</string>
     <string name="backup_merge_note">Restore merges records and files without overwriting existing data. Conflicts cancel the import.</string>
     <string name="backup_password_note">Use at least 8 characters. Keep the password safe; it cannot be recovered.</string>
     <string name="backup_password_repeat">Repeat password</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">No readable code or text found. Try a clearer photo.</string>
     <string name="inventory_use_text">Use recognized text</string>
     <string name="inventory_value_invalid">Enter a valid non-negative value and a three-letter currency code.</string>
+    <string name="backup_cloud_note">Choose a device folder or Google Drive in the Android file picker, if Drive is installed and available. No automatic cloud sync.</string>
+    <string name="backup_settings_title">Restore settings?</string>
+    <string name="backup_settings_note">Also restore the saved name, theme, languages and PDF layout including the logo? Existing inspection data has already been restored.</string>
+    <string name="backup_settings_failed">Data restored, but settings could not be applied.</string>
+    <string name="protection_title">App protection</string>
+    <string name="protection_device">Device PIN or biometrics</string>
+    <string name="protection_note">Uses the Android screen lock. Locks on startup, when the screen turns off, or after one minute in the background. Set up a screen lock in Android first. This does not encrypt the database.</string>
+    <string name="protection_locked">RentPDF is locked.</string>
+    <string name="protection_unlock">Unlock</string>
+    <string name="protection_pin">Use device PIN</string>
+    <string name="protection_unavailable">Set up or restore your Android screen lock to use protection.</string>
+    <string name="protection_failed">Authentication was not completed.</string>
 </resources>

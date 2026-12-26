@@ -263,7 +263,7 @@
     <string name="backup_title">Sicherungen</string>
     <string name="backup_create">Verschlüsselte Sicherung erstellen</string>
     <string name="backup_restore">Sicherung wiederherstellen</string>
-    <string name="backup_intro">Verschlüsselte Kopie von Prüfungen, Dokumenten, Fotos und Kalender. Einstellungen nicht enthalten.</string>
+    <string name="backup_intro">Verschlüsselte Kopie von Prüfungen, Dokumenten, Fotos, Kalender und PDF-Einstellungen.</string>
     <string name="backup_merge_note">Bei der Wiederherstellung werden Daten ohne Überschreiben zusammengeführt. Konflikte brechen den Import ab.</string>
     <string name="backup_password_note">Mindestens 8 Zeichen verwenden. Passwort sicher aufbewahren; es kann nicht wiederhergestellt werden.</string>
     <string name="backup_password_repeat">Passwort wiederholen</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Kein lesbarer Code oder Text gefunden. Versuchen Sie ein schärferes Foto.</string>
     <string name="inventory_use_text">Erkannten Text verwenden</string>
     <string name="inventory_value_invalid">Geben Sie einen gültigen nichtnegativen Wert und einen dreistelligen Währungscode ein.</string>
+    <string name="backup_cloud_note">Wählen Sie in der Android-Dateiauswahl einen Geräteordner oder Google Drive, sofern Drive installiert und verfügbar ist. Keine automatische Cloud-Synchronisierung.</string>
+    <string name="backup_settings_title">Einstellungen wiederherstellen?</string>
+    <string name="backup_settings_note">Auch den gespeicherten Namen, das Design, Sprachen und PDF-Layout mit Logo wiederherstellen? Prüfdaten wurden bereits wiederhergestellt.</string>
+    <string name="backup_settings_failed">Daten wiederhergestellt, Einstellungen konnten nicht angewendet werden.</string>
+    <string name="protection_title">App-Schutz</string>
+    <string name="protection_device">Geräte-PIN oder Biometrie</string>
+    <string name="protection_note">Verwendet die Android-Bildschirmsperre. Sperrt beim Start, Ausschalten des Bildschirms oder nach einer Minute im Hintergrund. Richten Sie zuerst die Android-Bildschirmsperre ein. Die Datenbank wird nicht verschlüsselt.</string>
+    <string name="protection_locked">RentPDF ist gesperrt.</string>
+    <string name="protection_unlock">Entsperren</string>
+    <string name="protection_pin">Geräte-PIN verwenden</string>
+    <string name="protection_unavailable">Richten Sie die Android-Bildschirmsperre ein oder stellen Sie sie wieder her, um den Schutz zu nutzen.</string>
+    <string name="protection_failed">Authentifizierung nicht abgeschlossen.</string>
 </resources>

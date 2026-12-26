@@ -27,6 +27,11 @@ class SettingsRepository(private val context:Context) {
         val v=value.sanitized()
         context.settingsStore.edit{it[pdfPreparedBy]=v.preparedBy;it[pdfContact]=v.contact;it[pdfHeader]=v.header;it[pdfFooter]=v.footer;it[pdfLogo]=v.logo;it[pdfLogoAll]=v.logoAllPages;it[pdfPaper]=v.paper;it[pdfPhotos]=v.photosPerPage}
     }
+    suspend fun restorePresentation(value:fi.vladi.rentpdf.backup.BackupPresentation){
+        val v=value.sanitized();val p=v.profile
+        context.settingsStore.edit{it[name]=v.name;it[theme]=v.theme;it[language]=v.language;it[pdfLanguage]=v.pdfLanguage;it[pdfSecond]=v.pdfSecondLanguage
+            it[pdfPreparedBy]=p.preparedBy;it[pdfContact]=p.contact;it[pdfHeader]=p.header;it[pdfFooter]=p.footer;it[pdfLogo]=p.logo;it[pdfLogoAll]=p.logoAllPages;it[pdfPaper]=p.paper;it[pdfPhotos]=p.photosPerPage}
+    }
     suspend fun setReminders(enabled:Boolean){ context.settingsStore.edit { it[reminders]=enabled } }
     suspend fun initializeActiveProperty(id:String) { context.settingsStore.edit { if(it[activeProperty]==null)it[activeProperty]=id } }
     suspend fun setActiveProperty(id:String) { context.settingsStore.edit { it[activeProperty]=id } }

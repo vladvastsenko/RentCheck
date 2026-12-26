@@ -263,7 +263,7 @@
     <string name="backup_title">Varmuuskopiot</string>
     <string name="backup_create">Luo salattu varmuuskopio</string>
     <string name="backup_restore">Palauta varmuuskopio</string>
-    <string name="backup_intro">Salattu kopio tarkastuksista, asiakirjoista, kuvista ja kalenterista. Asetuksia ei kopioida.</string>
+    <string name="backup_intro">Salattu kopio tarkastuksista, asiakirjoista, kuvista, kalenterista ja PDF-asetuksista.</string>
     <string name="backup_merge_note">Palautus yhdistää tiedot ja tiedostot korvaamatta nykyisiä. Ristiriita peruuttaa tuonnin.</string>
     <string name="backup_password_note">Käytä vähintään 8 merkkiä. Säilytä salasana; sitä ei voi palauttaa.</string>
     <string name="backup_password_repeat">Toista salasana</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Koodia tai tekstiä ei löytynyt. Kokeile tarkempaa kuvaa.</string>
     <string name="inventory_use_text">Käytä tunnistettua tekstiä</string>
     <string name="inventory_value_invalid">Anna kelvollinen ei-negatiivinen arvo ja kolmikirjaiminen valuuttakoodi.</string>
+    <string name="backup_cloud_note">Valitse laitteen kansio tai Google Drive Androidin tiedostonvalitsimessa, jos Drive on asennettu ja käytettävissä. Ei automaattista pilvisynkronointia.</string>
+    <string name="backup_settings_title">Palautetaanko asetukset?</string>
+    <string name="backup_settings_note">Palautetaanko myös tallennettu nimi, teema, kielet ja PDF-asettelu logoineen? Tarkastustiedot on jo palautettu.</string>
+    <string name="backup_settings_failed">Tiedot palautettiin, mutta asetuksia ei voitu ottaa käyttöön.</string>
+    <string name="protection_title">Sovelluksen suojaus</string>
+    <string name="protection_device">Laitteen PIN tai biometrinen tunnistus</string>
+    <string name="protection_note">Käyttää Androidin näytön lukitusta. Lukittuu käynnistettäessä, näytön sammuessa tai minuutin taustalla olon jälkeen. Aseta näytön lukitus ensin Androidissa. Tietokantaa ei salata.</string>
+    <string name="protection_locked">RentPDF on lukittu.</string>
+    <string name="protection_unlock">Avaa lukitus</string>
+    <string name="protection_pin">Käytä laitteen PIN-koodia</string>
+    <string name="protection_unavailable">Määritä tai palauta Androidin näytön lukitus käyttääksesi suojausta.</string>
+    <string name="protection_failed">Tunnistautumista ei suoritettu loppuun.</string>
 </resources>

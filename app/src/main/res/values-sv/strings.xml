@@ -263,7 +263,7 @@
     <string name="backup_title">Säkerhetskopior</string>
     <string name="backup_create">Skapa krypterad säkerhetskopia</string>
     <string name="backup_restore">Återställ säkerhetskopia</string>
-    <string name="backup_intro">Krypterad kopia av kontroller, dokument, foton och kalender. Inställningar ingår inte.</string>
+    <string name="backup_intro">Krypterad kopia av inspektioner, dokument, foton, kalender och PDF-inställningar.</string>
     <string name="backup_merge_note">Återställning sammanfogar poster och filer utan att skriva över befintliga data. Konflikter avbryter importen.</string>
     <string name="backup_password_note">Använd minst 8 tecken. Förvara lösenordet säkert; det kan inte återställas.</string>
     <string name="backup_password_repeat">Upprepa lösenord</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Ingen läsbar kod eller text hittades. Prova ett tydligare foto.</string>
     <string name="inventory_use_text">Använd identifierad text</string>
     <string name="inventory_value_invalid">Ange ett giltigt icke-negativt värde och en valutakod med tre bokstäver.</string>
+    <string name="backup_cloud_note">Välj en mapp på enheten eller Google Drive i Androids filväljare om Drive är installerat och tillgängligt. Ingen automatisk molnsynkronisering.</string>
+    <string name="backup_settings_title">Återställa inställningar?</string>
+    <string name="backup_settings_note">Återställ även sparat namn, tema, språk och PDF-layout med logotyp? Inspektionsdata har redan återställts.</string>
+    <string name="backup_settings_failed">Data återställdes men inställningarna kunde inte tillämpas.</string>
+    <string name="protection_title">Appskydd</string>
+    <string name="protection_device">Enhetens PIN eller biometri</string>
+    <string name="protection_note">Använder Androids skärmlås. Låses vid start, när skärmen stängs av eller efter en minut i bakgrunden. Ställ först in skärmlås i Android. Databasen krypteras inte.</string>
+    <string name="protection_locked">RentPDF är låst.</string>
+    <string name="protection_unlock">Lås upp</string>
+    <string name="protection_pin">Använd enhetens PIN</string>
+    <string name="protection_unavailable">Konfigurera eller återställ Androids skärmlås för att använda skyddet.</string>
+    <string name="protection_failed">Autentiseringen slutfördes inte.</string>
 </resources>

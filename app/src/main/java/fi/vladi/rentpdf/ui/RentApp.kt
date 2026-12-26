@@ -48,7 +48,7 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
-fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:Labels,store:PhotoStore,incoming:Uri?=null,entitlement:Entitlement=PrototypeEntitlements.current(),consumed:()->Unit={}){
+fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:Labels,store:PhotoStore,incoming:Uri?=null,entitlement:Entitlement=PrototypeEntitlements.current(),appLock:fi.vladi.rentpdf.security.AppLock?=null,consumed:()->Unit={}){
     val properties by repo.dao.properties().collectAsStateWithLifecycle(initialValue=emptyList())
     val inspections by repo.dao.inspections().collectAsStateWithLifecycle(initialValue=emptyList())
     val propertyIds=properties.map{it.id}
@@ -171,12 +171,12 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
                         if(page=="compare_pdf")PdfScreen(l,settings,after,repo,store,entitlement,before)
                         else CompareScreen(l,before,after,store,entitlement.permits(Feature.EXTENDED_COMPARISON,after.inspection.propertyId)){page="compare_pdf"}
                     }
-                    "settings"->SettingsScreen(l,settings,entitlement,{page="backup"},{page="pdf_profile"}){value->act{settingsRepo.save(value)}}
+                    "settings"->SettingsScreen(l,settings,entitlement,appLock,{page="backup"},{page="pdf_profile"}){value->act{settingsRepo.save(value)}}
                     "plans"->PlansScreen(l,entitlement)
                     "exchange"->ExchangeScreen(l,repo,store,settings,exchangeSource,incoming,entitlement,consumed)
                     "documents"->DocumentsScreen(l,repo,properties,documentsProperty){busy=it}
                     "calendar"->CalendarScreen(l,repo,settingsRepo,settings,properties,inspections){inspectionId=it;page="inspection"}
-                    "backup"->BackupScreen(l,entitlement) { busy=it }
+                    "backup"->BackupScreen(l,entitlement,settingsRepo) { busy=it }
                     "pdf_profile"->PdfProfileScreen(l,settings.pdfProfile,busy){value->act{
                         settingsRepo.savePdfProfile(value)
                         withContext(Dispatchers.IO){fi.vladi.rentpdf.pdf.LogoStore(l.context.applicationContext).pruneExcept(value.logo)}
@@ -446,7 +446,7 @@ private val ItemSaver=androidx.compose.runtime.saveable.listSaver<Item,String>(s
     if(photo.annotation!=null)Text(l.s(R.string.mark_annotated),style=MaterialTheme.typography.labelSmall)
     if(zoom)PhotoZoom(l,store.file(photo.original),photo.annotation?.let(store::file)){zoom=false}
 }
-@Composable private fun SettingsScreen(l:Labels,settings:Settings,entitlement:Entitlement,backup:()->Unit,pdfProfile:()->Unit,save:(Settings)->Unit){
+@Composable private fun SettingsScreen(l:Labels,settings:Settings,entitlement:Entitlement,appLock:fi.vladi.rentpdf.security.AppLock?,backup:()->Unit,pdfProfile:()->Unit,save:(Settings)->Unit){
     var value by remember(settings){mutableStateOf(settings)}
     Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical=16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
         Field(l.s(R.string.name),value.name){value=value.copy(name=it)}
@@ -457,6 +457,7 @@ private val ItemSaver=androidx.compose.runtime.saveable.listSaver<Item,String>(s
         Button(onClick={save(value)},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.save))}
         OutlinedButton(onClick=pdfProfile,modifier=Modifier.fillMaxWidth().testTag("open-pdf-profile")){Text(l.s(R.string.pdf_profile))}
         OutlinedButton(onClick=backup,modifier=Modifier.fillMaxWidth().testTag("open-backup")){Text(l.s(R.string.backup_title))}
+        appLock?.let{ProtectionSettings(l,it)}
         if(BuildConfig.DEVELOPER_PREMIUM)Text(l.s(R.string.dev_mode),color=MaterialTheme.colorScheme.primary)
         Text("RentPDF ${BuildConfig.VERSION_NAME}");Text("VLADI Mobile Tools & Vision · vladi.fi")
     }

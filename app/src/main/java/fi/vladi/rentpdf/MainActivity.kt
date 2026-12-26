@@ -3,7 +3,12 @@ package fi.vladi.rentpdf
 import android.os.Bundle
 import android.content.Intent
 import android.net.Uri
-import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
+import androidx.core.content.ContextCompat
+import fi.vladi.rentpdf.security.AppLock
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -18,7 +23,12 @@ import fi.vladi.rentpdf.calendar.Reminders
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class MainActivity:ComponentActivity(){
+class MainActivity:AppCompatActivity(){
+    private lateinit var appLock:AppLock
+    private val offReceiver=object:BroadcastReceiver(){override fun onReceive(context:Context,intent:Intent){if(intent.action==Intent.ACTION_SCREEN_OFF)appLock.screenOff()}}
+    override fun onStart(){super.onStart();appLock.onStart()}
+    override fun onStop(){appLock.onStop();super.onStop()}
+    override fun onDestroy(){unregisterReceiver(offReceiver);appLock.cancelAuthentication();super.onDestroy()}
     private var incoming by mutableStateOf<Uri?>(null)
     private fun receive(intent:Intent?){
         val uri=when(intent?.action){Intent.ACTION_VIEW->intent.data;Intent.ACTION_SEND->@Suppress("DEPRECATION") (intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM));else->null}
@@ -28,6 +38,8 @@ class MainActivity:ComponentActivity(){
     override fun onCreate(savedInstanceState:Bundle?){
         super.onCreate(savedInstanceState)
         if(savedInstanceState==null)receive(intent)
+        appLock=AppLock(this)
+        ContextCompat.registerReceiver(this,offReceiver,IntentFilter(Intent.ACTION_SCREEN_OFF),ContextCompat.RECEIVER_NOT_EXPORTED)
         enableEdgeToEdge()
         val repo=Repository(RentDatabase.get(this))
         val settingsRepo=SettingsRepository(applicationContext)
@@ -37,6 +49,8 @@ class MainActivity:ComponentActivity(){
                 withContext(Dispatchers.IO){
                     // Stale plaintext work directories from an interrupted backup are private and removed.
                     cacheDir.listFiles().orEmpty().filter{it.isDirectory&&it.name.startsWith("rentbackup-")&&System.currentTimeMillis()-it.lastModified()>24L*60*60*1000}.forEach{it.deleteRecursively()}
+                    // Shared encrypted copies are temporary; never remove a current share.
+                    java.io.File(cacheDir,"backup-share").listFiles().orEmpty().filter{it.isDirectory&&System.currentTimeMillis()-it.lastModified()>24L*60*60*1000}.forEach{it.deleteRecursively()}
                     repo.dao.unhashedPhotos().forEach{photo->
                     runCatching{val file=store.file(photo.original);repo.dao.fillPhotoMetadata(photo.id,store.hash(file),store.captureDate(file))}
                 }}
@@ -47,7 +61,11 @@ class MainActivity:ComponentActivity(){
             val colors=if(dark)darkColorScheme(primary=Color(0xFF9EF3D8),secondary=Color(0xFFBCC7C8),surface=Color(0xFF182425),background=Color(0xFF101A1B))
                 else lightColorScheme(primary=Color(0xFF087F83),secondary=Color(0xFF26343D),tertiary=Color(0xFF9EF3D8),background=Color(0xFFF2F5F5),surface=Color.White)
             val labels=remember(settings.language){Labels(localizedContext(this,settings.language))}
-            MaterialTheme(colorScheme=colors){RentApp(repo,settingsRepo,settings,labels,store,incoming){incoming=null}}
+            MaterialTheme(colorScheme=colors){
+                ProtectionGate(appLock.locked,labels,appLock.authenticating,appLock.available(),{done->appLock.unlock(labels,done)}){
+                    RentApp(repo,settingsRepo,settings,labels,store,if(appLock.locked)null else incoming,appLock=appLock){incoming=null}
+                }
+            }
         }
     }
 }

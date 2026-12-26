@@ -263,7 +263,7 @@
     <string name="backup_title">Copii de rezervă</string>
     <string name="backup_create">Creează copie criptată</string>
     <string name="backup_restore">Restabilește copia</string>
-    <string name="backup_intro">Copie criptată a inspecțiilor, documentelor, fotografiilor și calendarului. Fără setări.</string>
+    <string name="backup_intro">Copie criptată a inspecțiilor, documentelor, fotografiilor, calendarului și setărilor PDF.</string>
     <string name="backup_merge_note">Restabilirea îmbină datele fără a suprascrie înregistrările. Conflictele anulează importul.</string>
     <string name="backup_password_note">Folosește cel puțin 8 caractere. Păstrează parola; nu poate fi recuperată.</string>
     <string name="backup_password_repeat">Repetă parola</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Nu s-a găsit cod sau text lizibil. Încercați o fotografie mai clară.</string>
     <string name="inventory_use_text">Utilizează textul recunoscut</string>
     <string name="inventory_value_invalid">Introduceți o valoare nenegativă validă și un cod valutar din trei litere.</string>
+    <string name="backup_cloud_note">Alegeți un dosar al dispozitivului sau Google Drive în selectorul de fișiere Android, dacă Drive este instalat și disponibil. Fără sincronizare automată în cloud.</string>
+    <string name="backup_settings_title">Restaurați setările?</string>
+    <string name="backup_settings_note">Restaurați și numele, tema, limbile și aspectul PDF cu sigla salvate? Datele inspecțiilor au fost deja restaurate.</string>
+    <string name="backup_settings_failed">Date restaurate, dar setările nu au putut fi aplicate.</string>
+    <string name="protection_title">Protecția aplicației</string>
+    <string name="protection_device">PIN-ul dispozitivului sau biometrie</string>
+    <string name="protection_note">Folosește blocarea ecranului Android. Se blochează la pornire, la oprirea ecranului sau după un minut în fundal. Configurați mai întâi blocarea Android. Baza de date nu este criptată.</string>
+    <string name="protection_locked">RentPDF este blocat.</string>
+    <string name="protection_unlock">Deblocați</string>
+    <string name="protection_pin">Folosiți PIN-ul dispozitivului</string>
+    <string name="protection_unavailable">Configurați sau restaurați blocarea ecranului Android pentru a utiliza protecția.</string>
+    <string name="protection_failed">Autentificarea nu a fost finalizată.</string>
 </resources>

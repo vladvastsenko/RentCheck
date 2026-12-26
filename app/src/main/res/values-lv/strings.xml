@@ -263,7 +263,7 @@
     <string name="backup_title">Dublējumi</string>
     <string name="backup_create">Izveidot šifrētu dublējumu</string>
     <string name="backup_restore">Atjaunot dublējumu</string>
-    <string name="backup_intro">Šifrēta pārbaužu, dokumentu, fotoattēlu un kalendāra kopija. Bez iestatījumiem.</string>
+    <string name="backup_intro">Šifrēta pārbaužu, dokumentu, fotoattēlu, kalendāra un PDF iestatījumu kopija.</string>
     <string name="backup_merge_note">Atjaunošana apvieno ierakstus un failus, nepārrakstot datus. Konflikti atceļ importu.</string>
     <string name="backup_password_note">Izmantojiet vismaz 8 rakstzīmes. Glabājiet paroli; to nevar atgūt.</string>
     <string name="backup_password_repeat">Atkārtot paroli</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Nav salasāma koda vai teksta. Izmēģiniet skaidrāku fotoattēlu.</string>
     <string name="inventory_use_text">Izmantot atpazīto tekstu</string>
     <string name="inventory_value_invalid">Ievadiet derīgu nenegatīvu vērtību un trīs burtu valūtas kodu.</string>
+    <string name="backup_cloud_note">Android failu atlasītājā izvēlieties ierīces mapi vai Google Drive, ja tas ir instalēts un pieejams. Nav automātiskas mākoņa sinhronizācijas.</string>
+    <string name="backup_settings_title">Atjaunot iestatījumus?</string>
+    <string name="backup_settings_note">Atjaunot arī saglabāto vārdu, motīvu, valodas un PDF izkārtojumu ar logotipu? Pārbaužu dati jau ir atjaunoti.</string>
+    <string name="backup_settings_failed">Dati atjaunoti, taču iestatījumus neizdevās lietot.</string>
+    <string name="protection_title">Lietotnes aizsardzība</string>
+    <string name="protection_device">Ierīces PIN vai biometrija</string>
+    <string name="protection_note">Izmanto Android ekrāna bloķēšanu. Bloķējas palaižot, izslēdzot ekrānu vai pēc minūtes fonā. Vispirms iestatiet Android ekrāna bloķēšanu. Datu bāze netiek šifrēta.</string>
+    <string name="protection_locked">RentPDF ir bloķēts.</string>
+    <string name="protection_unlock">Atbloķēt</string>
+    <string name="protection_pin">Izmantot ierīces PIN</string>
+    <string name="protection_unavailable">Lai izmantotu aizsardzību, iestatiet vai atjaunojiet Android ekrāna bloķēšanu.</string>
+    <string name="protection_failed">Autentifikācija nav pabeigta.</string>
 </resources>

@@ -263,7 +263,7 @@
     <string name="backup_title">Back-ups</string>
     <string name="backup_create">Versleutelde back-up maken</string>
     <string name="backup_restore">Back-up herstellen</string>
-    <string name="backup_intro">Versleutelde kopie van inspecties, documenten, foto\'s en kalender. Instellingen niet inbegrepen.</string>
+    <string name="backup_intro">Versleutelde kopie van inspecties, documenten, fotos, agenda en PDF-instellingen.</string>
     <string name="backup_merge_note">Herstel voegt records en bestanden samen zonder bestaande gegevens te overschrijven. Conflicten annuleren de import.</string>
     <string name="backup_password_note">Gebruik minstens 8 tekens. Bewaar het wachtwoord; het kan niet worden hersteld.</string>
     <string name="backup_password_repeat">Herhaal wachtwoord</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Geen leesbare code of tekst gevonden. Probeer een scherpere foto.</string>
     <string name="inventory_use_text">Gebruik herkende tekst</string>
     <string name="inventory_value_invalid">Voer een geldige niet-negatieve waarde en een valutacode van drie letters in.</string>
+    <string name="backup_cloud_note">Kies een apparaatmap of Google Drive in de Android-bestandskiezer als Drive is geïnstalleerd en beschikbaar. Geen automatische cloudsynchronisatie.</string>
+    <string name="backup_settings_title">Instellingen herstellen?</string>
+    <string name="backup_settings_note">Ook de opgeslagen naam, het thema, de talen en de PDF-indeling met logo herstellen? Inspectiegegevens zijn al hersteld.</string>
+    <string name="backup_settings_failed">Gegevens hersteld, maar de instellingen konden niet worden toegepast.</string>
+    <string name="protection_title">Appbeveiliging</string>
+    <string name="protection_device">Pincode van apparaat of biometrie</string>
+    <string name="protection_note">Gebruikt de Android-schermvergrendeling. Vergrendelt bij starten, uitschakelen van het scherm of na een minuut op de achtergrond. Stel eerst de Android-schermvergrendeling in. De database wordt niet versleuteld.</string>
+    <string name="protection_locked">RentPDF is vergrendeld.</string>
+    <string name="protection_unlock">Ontgrendelen</string>
+    <string name="protection_pin">Pincode van apparaat gebruiken</string>
+    <string name="protection_unavailable">Stel de Android-schermvergrendeling in of herstel deze om beveiliging te gebruiken.</string>
+    <string name="protection_failed">Authenticatie is niet voltooid.</string>
 </resources>

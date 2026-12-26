@@ -1,6 +1,7 @@
 package fi.vladi.rentpdf.backup
 
 import android.content.ContentValues
+import android.graphics.BitmapFactory
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
@@ -23,7 +24,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 class BackupConflict:IllegalStateException("Backup conflicts with existing data")
-data class RestoreResult(val inserted:Int,val reused:Int,val files:Int)
+data class RestoreResult(val inserted:Int,val reused:Int,val files:Int,val presentation:BackupPresentation?=null)
+private data class BackupPayload(val tables:JSONObject,val entries:Map<String,Pair<Long,String>>,val presentation:BackupPresentation?)
 
 /** Portable logical records, not a copy of an Android database or preferences file.
  * All SQL identifiers come solely from these versioned allowlists. */
@@ -50,6 +52,7 @@ object BackupSchema {
         if(p.any{it.isBlank()||it=="."||it==".."})return false
         val uuid="[0-9a-f-]{36}"
         return when(p.firstOrNull()){
+            "pdf-profile"->p.size==2&&p[1].matches(Regex("$uuid\\.png"))
             "photos"->p.size==2&&p[1].matches(Regex("$uuid-(original|preview|annotation)\\.(img|jpg|png)"))
             "exchange"->p.size==2&&p[1].matches(Regex("$uuid\\.rentpdf"))
             "documents"->p.size==3&&p[1].matches(Regex(uuid))&&p[2]==DocumentNames.safe(p[2])
@@ -127,15 +130,29 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
             require(entry.first==d.getLong("size")&&entry.second==d.getString("sha256"))
         }
     }
-    suspend fun export(output:OutputStream,password:String)=withContext(Dispatchers.IO){
+    private fun validatePresentation(presentation:BackupPresentation?,entries:Map<String,Pair<Long,String>>,base:File){
+        val logos=entries.keys.filter{it.startsWith("pdf-profile/")}
+        val expected=presentation?.profile?.logo?.takeIf{it.isNotEmpty()}?.let{"pdf-profile/$it"}
+        require(logos==listOfNotNull(expected))
+        if(expected!=null){
+            require(entries.getValue(expected).first in 1..16L*1024*1024)
+            val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
+            BitmapFactory.decodeFile(path(base,expected).path,bounds)
+            require(bounds.outMimeType=="image/png"&&bounds.outWidth in 1..1200&&bounds.outHeight in 1..1200)
+        }
+    }
+    suspend fun export(output:OutputStream,password:String,presentation:BackupPresentation?=null)=withContext(Dispatchers.IO){
         val stage=workDir()
         try{
             val data=db.withTransaction{snapshot(db.openHelper.writableDatabase)}
+            val profile=presentation?.sanitized()
+            val version=if(profile==null)2 else 3
+            if(profile!=null)data.put("version",version).put("presentation",profile.json())
             val bytes=data.toString().toByteArray(Charsets.UTF_8);require(bytes.size<=maxJson)
             val zip=File(stage,"payload.zip")
             val entries=linkedMapOf<String,Pair<Long,String>>()
             var total=bytes.size.toLong()
-            val files=relatives();require(files.size<=maxEntries)
+            val files=relatives()+listOfNotNull(profile?.profile?.logo?.takeIf{it.isNotEmpty()}?.let{"pdf-profile/$it"});require(files.size<=maxEntries)
             ZipOutputStream(BufferedOutputStream(zip.outputStream())).use{out->
                 out.putNextEntry(ZipEntry("data.json"));out.write(bytes);out.closeEntry()
                 files.forEach{name->
@@ -145,7 +162,8 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
                     entries[name]=result;out.closeEntry()
                 }
                 validateReferences(data.getJSONObject("tables"),entries)
-                val manifest=JSONObject().put("version",2).put("dataSha256",hash(bytes)).put("dataSize",bytes.size)
+                validatePresentation(profile,entries,root)
+                val manifest=JSONObject().put("version",version).put("dataSha256",hash(bytes)).put("dataSize",bytes.size)
                     .put("files",JSONArray(entries.map{(name,v)->record(name,v.first,v.second)})).toString().toByteArray(Charsets.UTF_8)
                 require(manifest.size<=maxJson)
                 out.putNextEntry(ZipEntry("manifest.json"));out.write(manifest);out.closeEntry()
@@ -153,7 +171,7 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
             zip.inputStream().buffered().use{BackupCipher.encrypt(it,output,password)}
         }finally{stage.deleteRecursively()}
     }
-    private fun extract(zip:File,stage:File):Pair<JSONObject,Map<String,Pair<Long,String>>>{
+    private fun extract(zip:File,stage:File):BackupPayload{
         val entries=linkedMapOf<String,Pair<Long,String>>();val seen=mutableSetOf<String>();var total=0L
         var data:File?=null;var manifest:File?=null
         ZipInputStream(BufferedInputStream(zip.inputStream())).use{input->
@@ -166,13 +184,13 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
                     else->{require(e.name.startsWith("files/"));path(File(stage,"files"),e.name.removePrefix("files/"))}
                 }
                 check(target.parentFile!!.isDirectory||target.parentFile!!.mkdirs())
-                val result=target.outputStream().use{copy(input,it,if(e.name.startsWith("files/"))maxEntry else maxJson)}
+                val result=target.outputStream().use{copy(input,it,if(e.name.startsWith("files/pdf-profile/"))16L*1024*1024 else if(e.name.startsWith("files/"))maxEntry else maxJson)}
                 total+=result.first;require(total<=BackupCipher.MAX_BYTES)
                 if(e.name.startsWith("files/"))entries[e.name.removePrefix("files/")]=result
                 input.closeEntry()
             }
         }
-        val dataFile=requireNotNull(data);val m=JSONObject(requireNotNull(manifest).readText(Charsets.UTF_8));val version=m.getInt("version");require(version in 1..2)
+        val dataFile=requireNotNull(data);val m=JSONObject(requireNotNull(manifest).readText(Charsets.UTF_8));val version=m.getInt("version");require(version in 1..3)
         require(m.getLong("dataSize")==dataFile.length()&&m.getString("dataSha256")==Canonical.hash(dataFile))
         val files=m.getJSONArray("files");require(files.length()==entries.size)
         val listed=mutableSetOf<String>()
@@ -194,7 +212,9 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
         }
         require(tables.keys().asSequence().toSet()==BackupSchema.tables.keys)
         validateReferences(tables,entries)
-        return tables to entries
+        val presentation=if(version==3)BackupPresentation.parse(d.getJSONObject("presentation"))else null
+        validatePresentation(presentation,entries,File(stage,"files"))
+        return BackupPayload(tables,entries,presentation)
     }
     private fun values(table:String,columns:List<String>,row:JSONObject):ContentValues{
         require(row.keys().asSequence().toSet()==columns.toSet())
@@ -233,7 +253,7 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
         try{
             val zip=File(stage,"payload.zip")
             zip.outputStream().buffered().use{BackupCipher.decrypt(input,it,password)}
-            val (tables,entries)=extract(zip,stage)
+            val (tables,entries,presentation)=extract(zip,stage)
             // Authenticate and validate the entire archive and existing file conflicts before any DB writes.
             entries.forEach{(name,v)->val dest=path(root,name);if(dest.exists()&&(!dest.isFile||dest.length()!=v.first||Canonical.hash(dest)!=v.second))throw BackupConflict()}
             val result=withContext(NonCancellable){val restored=db.withTransaction{
@@ -264,7 +284,7 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
                         }finally{tmp.delete()}
                     }else if(!dest.isFile||dest.length()!=v.first||Canonical.hash(dest)!=v.second)throw BackupConflict()
                 }
-                RestoreResult(inserted,reused,created.size)
+                RestoreResult(inserted,reused,created.size,presentation)
             }; committed=true;restored}
             result
         }finally{

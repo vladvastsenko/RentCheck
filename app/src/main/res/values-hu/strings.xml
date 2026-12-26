@@ -263,7 +263,7 @@
     <string name="backup_title">Biztonsági mentések</string>
     <string name="backup_create">Titkosított mentés létrehozása</string>
     <string name="backup_restore">Mentés visszaállítása</string>
-    <string name="backup_intro">Ellenőrzések, dokumentumok, fotók és naptár titkosított másolata. Beállítások nélkül.</string>
+    <string name="backup_intro">Az ellenőrzések, dokumentumok, fényképek, naptár és PDF-beállítások titkosított másolata.</string>
     <string name="backup_merge_note">A visszaállítás az adatokat felülírás nélkül egyesíti. Ütközés esetén az import megszakad.</string>
     <string name="backup_password_note">Legalább 8 karaktert használjon. Őrizze meg a jelszót; nem állítható vissza.</string>
     <string name="backup_password_repeat">Jelszó ismétlése</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Nem található olvasható kód vagy szöveg. Próbáljon élesebb fotót.</string>
     <string name="inventory_use_text">Felismert szöveg használata</string>
     <string name="inventory_value_invalid">Adjon meg érvényes nem negatív értéket és hárombetűs pénznemkódot.</string>
+    <string name="backup_cloud_note">Válasszon eszközmappát vagy Google Drive-ot az Android fájlválasztójában, ha a Drive telepítve van és elérhető. Nincs automatikus felhőszinkronizálás.</string>
+    <string name="backup_settings_title">Beállítások visszaállítása?</string>
+    <string name="backup_settings_note">Visszaállítja a mentett nevet, témát, nyelveket és a logós PDF-elrendezést is? Az ellenőrzési adatok már visszaálltak.</string>
+    <string name="backup_settings_failed">Az adatok visszaálltak, de a beállításokat nem sikerült alkalmazni.</string>
+    <string name="protection_title">Alkalmazásvédelem</string>
+    <string name="protection_device">Eszköz PIN-kódja vagy biometria</string>
+    <string name="protection_note">Az Android képernyőzárát használja. Indításkor, a képernyő kikapcsolásakor vagy egy perc háttérben töltött idő után zárol. Először állítsa be az Android képernyőzárát. Az adatbázis nincs titkosítva.</string>
+    <string name="protection_locked">A RentPDF zárolva van.</string>
+    <string name="protection_unlock">Feloldás</string>
+    <string name="protection_pin">Eszköz PIN-kódjának használata</string>
+    <string name="protection_unavailable">A védelem használatához állítsa be vagy állítsa vissza az Android képernyőzárát.</string>
+    <string name="protection_failed">A hitelesítés nem fejeződött be.</string>
 </resources>

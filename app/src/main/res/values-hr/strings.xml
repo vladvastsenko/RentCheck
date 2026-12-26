@@ -263,7 +263,7 @@
     <string name="backup_title">Sigurnosne kopije</string>
     <string name="backup_create">Izradi šifriranu kopiju</string>
     <string name="backup_restore">Vrati sigurnosnu kopiju</string>
-    <string name="backup_intro">Šifrirana kopija pregleda, dokumenata, fotografija i kalendara. Bez postavki.</string>
+    <string name="backup_intro">Šifrirana kopija pregleda, dokumenata, fotografija, kalendara i PDF postavki.</string>
     <string name="backup_merge_note">Vraćanje spaja zapise i datoteke bez prepisivanja podataka. Sukobi poništavaju uvoz.</string>
     <string name="backup_password_note">Koristite najmanje 8 znakova. Sačuvajte lozinku; ne može se obnoviti.</string>
     <string name="backup_password_repeat">Ponovi lozinku</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Nije pronađen čitljiv kod ili tekst. Pokušajte s jasnijom fotografijom.</string>
     <string name="inventory_use_text">Upotrijebi prepoznati tekst</string>
     <string name="inventory_value_invalid">Unesite valjanu nenegativnu vrijednost i troslovnu oznaku valute.</string>
+    <string name="backup_cloud_note">Odaberite mapu uređaja ili Google Drive u Androidovu odabiru datoteka ako je Drive instaliran i dostupan. Nema automatske sinkronizacije u oblaku.</string>
+    <string name="backup_settings_title">Vratiti postavke?</string>
+    <string name="backup_settings_note">Vratiti i spremljeno ime, temu, jezike i izgled PDF-a s logotipom? Podaci pregleda već su vraćeni.</string>
+    <string name="backup_settings_failed">Podaci su vraćeni, ali postavke nije bilo moguće primijeniti.</string>
+    <string name="protection_title">Zaštita aplikacije</string>
+    <string name="protection_device">PIN uređaja ili biometrija</string>
+    <string name="protection_note">Upotrebljava Androidovo zaključavanje zaslona. Zaključava se pri pokretanju, gašenju zaslona ili nakon minute u pozadini. Prvo postavite zaključavanje zaslona Androida. Baza podataka nije šifrirana.</string>
+    <string name="protection_locked">RentPDF je zaključan.</string>
+    <string name="protection_unlock">Otključaj</string>
+    <string name="protection_pin">Upotrijebi PIN uređaja</string>
+    <string name="protection_unavailable">Postavite ili obnovite zaključavanje zaslona Androida za zaštitu aplikacije.</string>
+    <string name="protection_failed">Autentifikacija nije dovršena.</string>
 </resources>

@@ -263,7 +263,7 @@
     <string name="backup_title">Backup</string>
     <string name="backup_create">Crea backup crittografato</string>
     <string name="backup_restore">Ripristina backup</string>
-    <string name="backup_intro">Copia crittografata di ispezioni, documenti, foto e calendario. Impostazioni escluse.</string>
+    <string name="backup_intro">Copia cifrata di ispezioni, documenti, foto, calendario e impostazioni PDF.</string>
     <string name="backup_merge_note">Il ripristino unisce dati e file senza sovrascriverli. I conflitti annullano l\'importazione.</string>
     <string name="backup_password_note">Usa almeno 8 caratteri. Conserva la password: non può essere recuperata.</string>
     <string name="backup_password_repeat">Ripeti password</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Nessun codice o testo leggibile trovato. Prova una foto più nitida.</string>
     <string name="inventory_use_text">Usa il testo riconosciuto</string>
     <string name="inventory_value_invalid">Inserisci un valore non negativo valido e un codice valuta di tre lettere.</string>
+    <string name="backup_cloud_note">Scegli una cartella del dispositivo o Google Drive nel selettore file di Android, se Drive è installato e disponibile. Nessuna sincronizzazione cloud automatica.</string>
+    <string name="backup_settings_title">Ripristinare le impostazioni?</string>
+    <string name="backup_settings_note">Ripristinare anche nome, tema, lingue e layout PDF con logo salvati? I dati delle ispezioni sono già stati ripristinati.</string>
+    <string name="backup_settings_failed">Dati ripristinati, ma non è stato possibile applicare le impostazioni.</string>
+    <string name="protection_title">Protezione app</string>
+    <string name="protection_device">PIN del dispositivo o biometria</string>
+    <string name="protection_note">Utilizza il blocco schermo Android. Si blocca all’avvio, allo spegnimento dello schermo o dopo un minuto in background. Configura prima il blocco schermo Android. Il database non viene cifrato.</string>
+    <string name="protection_locked">RentPDF è bloccato.</string>
+    <string name="protection_unlock">Sblocca</string>
+    <string name="protection_pin">Usa il PIN del dispositivo</string>
+    <string name="protection_unavailable">Configura o ripristina il blocco schermo Android per usare la protezione.</string>
+    <string name="protection_failed">Autenticazione non completata.</string>
 </resources>

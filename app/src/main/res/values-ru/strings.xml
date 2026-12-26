@@ -263,7 +263,7 @@
     <string name="backup_title">Резервные копии</string>
     <string name="backup_create">Создать зашифрованную копию</string>
     <string name="backup_restore">Восстановить копию</string>
-    <string name="backup_intro">Зашифрованная копия проверок, документов, фото и календаря. Настройки не включены.</string>
+    <string name="backup_intro">Зашифрованная копия проверок, документов, фотографий, календаря и настроек PDF.</string>
     <string name="backup_merge_note">Восстановление объединяет записи и файлы без перезаписи текущих данных. При конфликте импорт отменяется.</string>
     <string name="backup_password_note">Используйте не менее 8 символов. Сохраните пароль: восстановить его невозможно.</string>
     <string name="backup_password_repeat">Повторите пароль</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Код или текст не распознан. Попробуйте более чёткое фото.</string>
     <string name="inventory_use_text">Использовать распознанный текст</string>
     <string name="inventory_value_invalid">Введите неотрицательную стоимость и трёхбуквенный код валюты.</string>
+    <string name="backup_cloud_note">Выберите папку устройства или Google Drive в системном проводнике Android, если Drive установлен и доступен. Автоматической синхронизации нет.</string>
+    <string name="backup_settings_title">Восстановить настройки?</string>
+    <string name="backup_settings_note">Восстановить также сохранённые имя, тему, языки и оформление PDF с логотипом? Данные проверок уже восстановлены.</string>
+    <string name="backup_settings_failed">Данные восстановлены, но настройки применить не удалось.</string>
+    <string name="protection_title">Защита приложения</string>
+    <string name="protection_device">PIN-код устройства или биометрия</string>
+    <string name="protection_note">Используется блокировка экрана Android. Приложение блокируется при запуске, выключении экрана или через минуту в фоне. Сначала настройте блокировку экрана Android. База данных при этом не шифруется.</string>
+    <string name="protection_locked">RentPDF заблокирован.</string>
+    <string name="protection_unlock">Разблокировать</string>
+    <string name="protection_pin">Использовать PIN-код устройства</string>
+    <string name="protection_unavailable">Для защиты настройте или восстановите блокировку экрана Android.</string>
+    <string name="protection_failed">Подтверждение личности не завершено.</string>
 </resources>

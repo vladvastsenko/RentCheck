@@ -263,7 +263,7 @@
     <string name="backup_title">Copias de seguridad</string>
     <string name="backup_create">Crear copia cifrada</string>
     <string name="backup_restore">Restaurar copia</string>
-    <string name="backup_intro">Copia cifrada de inspecciones, documentos, fotos y calendario. No incluye ajustes.</string>
+    <string name="backup_intro">Copia cifrada de inspecciones, documentos, fotos, calendario y ajustes de PDF.</string>
     <string name="backup_merge_note">La restauración combina registros y archivos sin sobrescribir datos. Los conflictos cancelan la importación.</string>
     <string name="backup_password_note">Usa al menos 8 caracteres. Guarda la contraseña; no se puede recuperar.</string>
     <string name="backup_password_repeat">Repetir contraseña</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">No se encontró código ni texto legible. Pruebe con una foto más nítida.</string>
     <string name="inventory_use_text">Usar texto reconocido</string>
     <string name="inventory_value_invalid">Introduzca un valor no negativo válido y un código de moneda de tres letras.</string>
+    <string name="backup_cloud_note">Elige una carpeta del dispositivo o Google Drive en el selector de archivos de Android si Drive está instalado y disponible. Sin sincronización automática en la nube.</string>
+    <string name="backup_settings_title">¿Restaurar ajustes?</string>
+    <string name="backup_settings_note">¿Restaurar también el nombre, tema, idiomas y diseño PDF con logotipo guardados? Los datos de inspección ya se han restaurado.</string>
+    <string name="backup_settings_failed">Datos restaurados, pero no se pudieron aplicar los ajustes.</string>
+    <string name="protection_title">Protección de la aplicación</string>
+    <string name="protection_device">PIN del dispositivo o biometría</string>
+    <string name="protection_note">Usa el bloqueo de pantalla de Android. Se bloquea al iniciar, apagar la pantalla o tras un minuto en segundo plano. Configura primero el bloqueo de Android. La base de datos no se cifra.</string>
+    <string name="protection_locked">RentPDF está bloqueado.</string>
+    <string name="protection_unlock">Desbloquear</string>
+    <string name="protection_pin">Usar PIN del dispositivo</string>
+    <string name="protection_unavailable">Configura o restaura el bloqueo de pantalla de Android para usar la protección.</string>
+    <string name="protection_failed">Autenticación no completada.</string>
 </resources>

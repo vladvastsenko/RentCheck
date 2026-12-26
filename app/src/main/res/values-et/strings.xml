@@ -263,7 +263,7 @@
     <string name="backup_title">Varukoopiad</string>
     <string name="backup_create">Loo krüpteeritud varukoopia</string>
     <string name="backup_restore">Taasta varukoopia</string>
-    <string name="backup_intro">Ülevaatuste, dokumentide, fotode ja kalendri krüpteeritud koopia. Seadeid ei kaasata.</string>
+    <string name="backup_intro">Kontrollide, dokumentide, fotode, kalendri ja PDF-i seadete krüpteeritud koopia.</string>
     <string name="backup_merge_note">Taastamine ühendab andmed olemasolevaid üle kirjutamata. Konflikt katkestab impordi.</string>
     <string name="backup_password_note">Kasuta vähemalt 8 märki. Hoia parool alles; seda ei saa taastada.</string>
     <string name="backup_password_repeat">Korda parooli</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Koodi ega teksti ei leitud. Proovi selgemat fotot.</string>
     <string name="inventory_use_text">Kasuta tuvastatud teksti</string>
     <string name="inventory_value_invalid">Sisesta kehtiv mittenegatiivne väärtus ja kolmetäheline valuutakood.</string>
+    <string name="backup_cloud_note">Vali Androidi failivalijas seadme kaust või Google Drive, kui Drive on paigaldatud ja saadaval. Automaatset pilvesünkroonimist ei ole.</string>
+    <string name="backup_settings_title">Taastada seaded?</string>
+    <string name="backup_settings_note">Taastada ka salvestatud nimi, teema, keeled ja PDF-i kujundus koos logoga? Kontrolliandmed on juba taastatud.</string>
+    <string name="backup_settings_failed">Andmed taastati, kuid seadeid ei saanud rakendada.</string>
+    <string name="protection_title">Rakenduse kaitse</string>
+    <string name="protection_device">Seadme PIN või biomeetria</string>
+    <string name="protection_note">Kasutab Androidi ekraanilukku. Lukustub käivitamisel, ekraani väljalülitamisel või minuti möödudes taustal. Seadista esmalt Androidi ekraanilukk. Andmebaasi ei krüpteerita.</string>
+    <string name="protection_locked">RentPDF on lukustatud.</string>
+    <string name="protection_unlock">Ava lukk</string>
+    <string name="protection_pin">Kasuta seadme PIN-i</string>
+    <string name="protection_unavailable">Kaitse kasutamiseks seadista või taasta Androidi ekraanilukk.</string>
+    <string name="protection_failed">Autentimist ei lõpetatud.</string>
 </resources>

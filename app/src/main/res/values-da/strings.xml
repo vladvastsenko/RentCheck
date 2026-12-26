@@ -263,7 +263,7 @@
     <string name="backup_title">Sikkerhedskopier</string>
     <string name="backup_create">Opret krypteret sikkerhedskopi</string>
     <string name="backup_restore">Gendan sikkerhedskopi</string>
-    <string name="backup_intro">Krypteret kopi af inspektioner, dokumenter, fotos og kalender. Indstillinger er ikke med.</string>
+    <string name="backup_intro">Krypteret kopi af inspektioner, dokumenter, fotos, kalender og PDF-indstillinger.</string>
     <string name="backup_merge_note">Gendannelse fletter poster og filer uden at overskrive data. Konflikter afbryder import.</string>
     <string name="backup_password_note">Brug mindst 8 tegn. Opbevar adgangskoden sikkert; den kan ikke gendannes.</string>
     <string name="backup_password_repeat">Gentag adgangskode</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Ingen læsbar kode eller tekst fundet. Prøv et tydeligere foto.</string>
     <string name="inventory_use_text">Brug genkendt tekst</string>
     <string name="inventory_value_invalid">Angiv en gyldig ikke-negativ værdi og en valutakode på tre bogstaver.</string>
+    <string name="backup_cloud_note">Vælg en mappe på enheden eller Google Drive i Androids filvælger, hvis Drive er installeret og tilgængeligt. Ingen automatisk skysynkronisering.</string>
+    <string name="backup_settings_title">Gendan indstillinger?</string>
+    <string name="backup_settings_note">Gendan også gemt navn, tema, sprog og PDF-layout med logo? Inspektionsdata er allerede gendannet.</string>
+    <string name="backup_settings_failed">Data er gendannet, men indstillingerne kunne ikke anvendes.</string>
+    <string name="protection_title">Appbeskyttelse</string>
+    <string name="protection_device">Enhedens pinkode eller biometri</string>
+    <string name="protection_note">Bruger Androids skærmlås. Låses ved start, når skærmen slukkes, eller efter et minut i baggrunden. Indstil skærmlås i Android først. Databasen krypteres ikke.</string>
+    <string name="protection_locked">RentPDF er låst.</string>
+    <string name="protection_unlock">Lås op</string>
+    <string name="protection_pin">Brug enhedens pinkode</string>
+    <string name="protection_unavailable">Konfigurer eller gendan Androids skærmlås for at bruge beskyttelsen.</string>
+    <string name="protection_failed">Godkendelsen blev ikke gennemført.</string>
 </resources>

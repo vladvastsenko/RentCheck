@@ -263,7 +263,7 @@
     <string name="backup_title">Zálohy</string>
     <string name="backup_create">Vytvoriť šifrovanú zálohu</string>
     <string name="backup_restore">Obnoviť zálohu</string>
-    <string name="backup_intro">Šifrovaná kópia kontrol, dokumentov, fotografií a kalendára. Nastavenia nie sú zahrnuté.</string>
+    <string name="backup_intro">Šifrovaná kópia kontrol, dokumentov, fotografií, kalendára a nastavení PDF.</string>
     <string name="backup_merge_note">Obnova zlučuje záznamy a súbory bez prepísania údajov. Konflikty zrušia import.</string>
     <string name="backup_password_note">Použite aspoň 8 znakov. Heslo uschovajte; nedá sa obnoviť.</string>
     <string name="backup_password_repeat">Zopakujte heslo</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Nenašiel sa čitateľný kód ani text. Skúste ostrejšiu fotografiu.</string>
     <string name="inventory_use_text">Použiť rozpoznaný text</string>
     <string name="inventory_value_invalid">Zadajte platnú nezápornú hodnotu a trojpísmenový kód meny.</string>
+    <string name="backup_cloud_note">Vo výbere súborov Android vyberte priečinok zariadenia alebo Disk Google, ak je nainštalovaný a dostupný. Bez automatickej synchronizácie s cloudom.</string>
+    <string name="backup_settings_title">Obnoviť nastavenia?</string>
+    <string name="backup_settings_note">Obnoviť aj uložené meno, motív, jazyky a rozloženie PDF s logom? Údaje kontrol už boli obnovené.</string>
+    <string name="backup_settings_failed">Údaje obnovené, nastavenia sa nepodarilo použiť.</string>
+    <string name="protection_title">Ochrana aplikácie</string>
+    <string name="protection_device">PIN zariadenia alebo biometria</string>
+    <string name="protection_note">Používa zámok obrazovky Android. Zamkne sa pri spustení, vypnutí obrazovky alebo po minúte na pozadí. Najprv nastavte zámok obrazovky Android. Databáza nie je šifrovaná.</string>
+    <string name="protection_locked">RentPDF je zamknutý.</string>
+    <string name="protection_unlock">Odomknúť</string>
+    <string name="protection_pin">Použiť PIN zariadenia</string>
+    <string name="protection_unavailable">Ak chcete používať ochranu, nastavte alebo obnovte zámok obrazovky Android.</string>
+    <string name="protection_failed">Overenie nebolo dokončené.</string>
 </resources>

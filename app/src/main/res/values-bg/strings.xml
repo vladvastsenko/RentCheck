@@ -263,7 +263,7 @@
     <string name="backup_title">Резервни копия</string>
     <string name="backup_create">Създай шифровано копие</string>
     <string name="backup_restore">Възстанови копие</string>
-    <string name="backup_intro">Шифровано копие на проверки, документи, снимки и календар. Без настройките.</string>
+    <string name="backup_intro">Шифровано копие на проверките, документите, снимките, календара и настройките за PDF.</string>
     <string name="backup_merge_note">Възстановяването обединява записи и файлове без презапис. Конфликтите отменят импорта.</string>
     <string name="backup_password_note">Използвайте поне 8 символа. Пазете паролата; тя не може да се възстанови.</string>
     <string name="backup_password_repeat">Повтори паролата</string>
@@ -311,4 +311,16 @@
     <string name="inventory_scan_failed">Не е намерен четлив код или текст. Опитайте по-ясна снимка.</string>
     <string name="inventory_use_text">Използване на разпознатия текст</string>
     <string name="inventory_value_invalid">Въведете валидна неотрицателна стойност и трибуквен валутен код.</string>
+    <string name="backup_cloud_note">Изберете папка на устройството или Google Drive в системния избор на файлове на Android, ако Drive е инсталиран и достъпен. Няма автоматично облачно синхронизиране.</string>
+    <string name="backup_settings_title">Възстановяване на настройките?</string>
+    <string name="backup_settings_note">Да се възстановят ли и запазените име, тема, езици и оформление на PDF с лого? Данните от проверките вече са възстановени.</string>
+    <string name="backup_settings_failed">Данните са възстановени, но настройките не можаха да се приложат.</string>
+    <string name="protection_title">Защита на приложението</string>
+    <string name="protection_device">ПИН на устройството или биометрия</string>
+    <string name="protection_note">Използва заключването на екрана на Android. Заключва при стартиране, изключване на екрана или след минута във фонов режим. Първо настройте заключването на Android. Базата данни не се шифрова.</string>
+    <string name="protection_locked">RentPDF е заключен.</string>
+    <string name="protection_unlock">Отключване</string>
+    <string name="protection_pin">Използвайте ПИН на устройството</string>
+    <string name="protection_unavailable">Настройте или възстановете заключването на екрана на Android, за да използвате защитата.</string>
+    <string name="protection_failed">Удостоверяването не е завършено.</string>
 </resources>
