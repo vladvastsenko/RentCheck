@@ -48,7 +48,7 @@ class ExchangeStore(context:Context){
     fun create(after:InspectionDetails,before:InspectionDetails?,photos:PhotoStore):String {
         val root=stage()
         try{
-            val m=obj("formatVersion" to 1,"documentId" to newId(),"revision" to 1,"contentSha256" to "",
+            val m=obj("formatVersion" to if(after.hasExtendedRecords()||before?.hasExtendedRecords()==true)2 else 1,"documentId" to newId(),"revision" to 1,"contentSha256" to "",
                 "createdAt" to nowIso(),"title" to after.inspection.propertyName,"ready" to false,"sent" to false,"lifecycle" to "ACTIVE")
             val annotations=mutableListOf<JSONObject>()
             val current=Snapshot.encode(after,photos,root,annotations)

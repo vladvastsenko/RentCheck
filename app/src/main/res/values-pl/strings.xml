@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Typ dokumentu</string>
     <string name="pdf_reset_layout">Przywróć domyślny układ</string>
     <string name="pdf_source_signatures">Te podpisy dotyczą kontroli źródłowej, a nie tego osobnego wyciągu.</string>
+    <string name="inventory_category">Kategoria</string>
+    <string name="inventory_manufacturer">Producent</string>
+    <string name="inventory_model">Model</string>
+    <string name="inventory_serial">Numer seryjny</string>
+    <string name="inventory_barcode">Kod kreskowy / QR</string>
+    <string name="inventory_value">Szacunkowa wartość</string>
+    <string name="inventory_electronics">Elektronika</string>
+    <string name="inventory_dishes">Naczynia i akcesoria kuchenne</string>
+    <string name="inventory_decor">Elementy wyposażenia wnętrz</string>
+    <string name="inventory_tools">Narzędzia</string>
+    <string name="inventory_scan_code">Skanuj kod kreskowy lub QR</string>
+    <string name="inventory_scan_text">Rozpoznaj tekst ze zdjęcia</string>
+    <string name="inventory_scan_failed">Nie znaleziono czytelnego kodu ani tekstu. Spróbuj wyraźniejszego zdjęcia.</string>
+    <string name="inventory_use_text">Użyj rozpoznanego tekstu</string>
+    <string name="inventory_value_invalid">Wprowadź poprawną nieujemną wartość i trzyliterowy kod waluty.</string>
 </resources>

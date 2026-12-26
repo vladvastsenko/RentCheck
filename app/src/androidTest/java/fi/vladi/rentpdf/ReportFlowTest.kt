@@ -53,7 +53,7 @@ class ReportFlowTest {
             db.execSQL("INSERT INTO properties (id,name,address,type,area,owner,tenant,contact,leaseStart,leaseEnd,deposit,currency) VALUES ('old','Old home','','','','','','','','','','EUR')")
             db.version=1
         }
-        val db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).addMigrations(RentDatabase.MIGRATION_1_2,RentDatabase.MIGRATION_2_3,RentDatabase.MIGRATION_3_4,RentDatabase.MIGRATION_4_5).build()
+        val db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).addMigrations(RentDatabase.MIGRATION_1_2,RentDatabase.MIGRATION_2_3,RentDatabase.MIGRATION_3_4,RentDatabase.MIGRATION_4_5,RentDatabase.MIGRATION_5_6).build()
         try{
             assertEquals("Old home",db.dao().property("old")!!.name)
             db.dao().saveRoom(RoomSpec(propertyId="old",kind="KITCHEN"))
@@ -85,7 +85,7 @@ class ReportFlowTest {
             db.execSQL("INSERT INTO photos VALUES ('photo','item','original.img','preview.jpg',100,?,'2026:12:24 00:00:00')",arrayOf(hash))
             db.version=2
         }
-        val db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).addMigrations(RentDatabase.MIGRATION_1_2,RentDatabase.MIGRATION_2_3,RentDatabase.MIGRATION_3_4,RentDatabase.MIGRATION_4_5).build()
+        val db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).addMigrations(RentDatabase.MIGRATION_1_2,RentDatabase.MIGRATION_2_3,RentDatabase.MIGRATION_3_4,RentDatabase.MIGRATION_4_5,RentDatabase.MIGRATION_5_6).build()
         try{
             val p=requireNotNull(db.dao().photo("photo"))
             assertEquals("original.img",p.original);assertEquals("preview.jpg",p.preview);assertEquals(hash,p.sha256)
@@ -117,7 +117,7 @@ class ReportFlowTest {
             db.execSQL("INSERT INTO handover VALUES ('record','inspection','key','KEY','Key','','2','','','','','GOOD','Original')")
             db.version=3
         }
-        val db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).addMigrations(RentDatabase.MIGRATION_3_4,RentDatabase.MIGRATION_4_5).build()
+        val db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).addMigrations(RentDatabase.MIGRATION_3_4,RentDatabase.MIGRATION_4_5,RentDatabase.MIGRATION_5_6).build()
         try{
             val p=requireNotNull(db.dao().property("old"))
             assertEquals("31.12.2025",p.leaseStart);assertEquals("unspecified",p.leaseEnd)

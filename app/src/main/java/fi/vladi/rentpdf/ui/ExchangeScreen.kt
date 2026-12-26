@@ -66,7 +66,8 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
     var incomingPdf by remember{mutableStateOf<File?>(null)}
     var passwordUri by remember{mutableStateOf<Uri?>(null)}
     var encryptDialog by remember{mutableStateOf(false)}
-    var photoFor by remember{mutableStateOf<String?>(null)}
+    var photoFor by rememberSaveable{mutableStateOf<String?>(null)}
+    var recordPhotoFor by rememberSaveable{mutableStateOf(false)}
     var options by remember{mutableStateOf(PdfOptions(settings.pdfLanguage,settings.pdfSecondLanguage))}
     fun closeCurrent(){session?.close();session=null;slot=null;pdf=null;incomingPdf=null}
     fun runWork(block:suspend ()->Unit){
@@ -109,8 +110,8 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
         if(uri!=null)runWork{val id=requireNotNull(slot);withContext(Dispatchers.IO){requireNotNull(ctx.contentResolver.openOutputStream(uri)).use{out->store.saved(id).inputStream().use{it.copyTo(out)}}}}
     }
     val photoLauncher=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
-        val item=photoFor;photoFor=null
-        if(uri!=null&&item!=null)mutate{s->requireNotNull(ctx.contentResolver.openInputStream(uri)).use{s.addPhoto(item,it)}}
+        val item=photoFor;val record=recordPhotoFor;photoFor=null;recordPhotoFor=false
+        if(uri!=null&&item!=null)mutate{s->requireNotNull(ctx.contentResolver.openInputStream(uri)).use{if(record)s.addRecordPhoto(item,it)else s.addPhoto(item,it)}}
     }
     val attachmentLauncher=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
         if(uri!=null)mutate{s->
@@ -169,6 +170,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
             var signing by remember{mutableStateOf<String?>(null)}
             var rejecting by remember{mutableStateOf<String?>(null)}
             var editing by remember{mutableStateOf<Item?>(null)}
+            var editingRecord by remember{mutableStateOf<HandoverRecord?>(null)}
             var editingPhoto by remember{mutableStateOf<Photo?>(null)}
             var confirmation by remember{mutableStateOf<String?>(null)}
             val current=s.current
@@ -267,17 +269,21 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                             entry.photos.forEach{p->PortablePhoto(l,s,p,200);Text("SHA-256: "+p.sha256,style=MaterialTheme.typography.labelSmall)
                                 if(s.editable)TextButton(enabled=!busy,onClick={editingPhoto=p}){Text(l.s(R.string.mark_edit))}
                             }
-                            if(s.editable){Row{TextButton(enabled=!busy,onClick={editing=entry.item}){Text(l.s(R.string.edit))};TextButton(enabled=!busy,onClick={photoFor=entry.item.id;photoLauncher.launch(arrayOf("image/*"))}){Text(l.s(R.string.photos)+" +")}}}
+                            if(s.editable){Row{TextButton(enabled=!busy,onClick={editing=entry.item}){Text(l.s(R.string.edit))};TextButton(enabled=!busy,onClick={recordPhotoFor=false;photoFor=entry.item.id;photoLauncher.launch(arrayOf("image/*"))}){Text(l.s(R.string.photos)+" +")}}}
                         }}
                     }
                 }
                 item{Text(l.s(R.string.handover),style=MaterialTheme.typography.titleLarge)}
                 items(current.records,key={it.id}){r->
                     Text(r.label,style=MaterialTheme.typography.titleMedium);l.recordLines(r).forEach{(k,v)->Text("$k: $v")}
-                    if(s.editable)DateField(l,recordDateLabel(r),r.recordDate,enabled=!busy){value->mutate{it.setRecordDate(r.id,value)}}
+                    current.photosFor(r.id).forEach{p->PortablePhoto(l,s,p,200);Text("SHA-256: "+p.sha256,style=MaterialTheme.typography.labelSmall)}
+                    if(s.editable){
+                        DateField(l,recordDateLabel(r),r.recordDate,enabled=!busy){value->mutate{it.setRecordDate(r.id,value)}}
+                        Row{TextButton(enabled=!busy,onClick={editingRecord=r}){Text(l.s(R.string.edit))};TextButton(enabled=!busy,onClick={recordPhotoFor=true;photoFor=r.id;photoLauncher.launch(arrayOf("image/*"))}){Text(l.s(R.string.photos)+" +")}}
+                    }
                 }
                 baseline?.let{old->
-                    item{Text(l.s(R.string.comparison),style=MaterialTheme.typography.titleLarge);RecordComparison(l,old.records,current.records)}
+                    item{Text(l.s(R.string.comparison),style=MaterialTheme.typography.titleLarge);RecordComparison(l,old,current){p->PortablePhoto(l,s,p,130)}}
                     items(compare(old,current)){r->
                         Text(l.room(r.room.kind,r.room.name)+" · "+l.element((r.after?:r.before)!!.item)+" · "+l.change(r.change))
                         Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
@@ -287,6 +293,7 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                     }
                 }
             }
+            editingRecord?.let{r->RecordDialog(l,r,photos,r.valueCurrency,{editingRecord=null}){value->editingRecord=null;mutate{it.editRecord(value)}}}
             editingPhoto?.let{p->PhotoEditor(l,s.file(p.original),p.marks,{editingPhoto=null}){marks->editingPhoto=null;mutate{it.annotatePhoto(p.id,marks)}}}
             if(adding)PartyDialog(l,{adding=false}){name,role,custom->adding=false;mutate{it.addParty(name,role,custom)}}
             signing?.let{id->SigningDialog(l,s.party(id),{signing=null}){strokes->signing=null;mutate{it.sign(id,strokes,true)}}}

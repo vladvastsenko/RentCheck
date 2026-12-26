@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Typ dokumentu</string>
     <string name="pdf_reset_layout">Obnovit výchozí rozvržení</string>
     <string name="pdf_source_signatures">Tyto podpisy patří k původní kontrole, nikoli k tomuto samostatnému výpisu.</string>
+    <string name="inventory_category">Kategorie</string>
+    <string name="inventory_manufacturer">Výrobce</string>
+    <string name="inventory_model">Model</string>
+    <string name="inventory_serial">Sériové číslo</string>
+    <string name="inventory_barcode">Čárový / QR kód</string>
+    <string name="inventory_value">Odhadovaná hodnota</string>
+    <string name="inventory_electronics">Elektronika</string>
+    <string name="inventory_dishes">Nádobí a kuchyňské potřeby</string>
+    <string name="inventory_decor">Interiérové předměty</string>
+    <string name="inventory_tools">Nářadí</string>
+    <string name="inventory_scan_code">Naskenovat čárový nebo QR kód</string>
+    <string name="inventory_scan_text">Rozpoznat text z fotografie</string>
+    <string name="inventory_scan_failed">Nebyl nalezen čitelný kód ani text. Zkuste ostřejší fotografii.</string>
+    <string name="inventory_use_text">Použít rozpoznaný text</string>
+    <string name="inventory_value_invalid">Zadejte platnou nezápornou hodnotu a třípísmenný kód měny.</string>
 </resources>

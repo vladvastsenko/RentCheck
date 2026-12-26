@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Вид документа</string>
     <string name="pdf_reset_layout">Восстановить настройки оформления</string>
     <string name="pdf_source_signatures">Эти подписи относятся к исходной проверке, а не к данной отдельной выписке.</string>
+    <string name="inventory_category">Категория</string>
+    <string name="inventory_manufacturer">Производитель</string>
+    <string name="inventory_model">Модель</string>
+    <string name="inventory_serial">Серийный номер</string>
+    <string name="inventory_barcode">Штрихкод / QR-код</string>
+    <string name="inventory_value">Ориентировочная стоимость</string>
+    <string name="inventory_electronics">Электроника</string>
+    <string name="inventory_dishes">Посуда и кухонные принадлежности</string>
+    <string name="inventory_decor">Предметы интерьера</string>
+    <string name="inventory_tools">Инструменты</string>
+    <string name="inventory_scan_code">Сканировать штрихкод или QR-код</string>
+    <string name="inventory_scan_text">Распознать текст с фотографии</string>
+    <string name="inventory_scan_failed">Код или текст не распознан. Попробуйте более чёткое фото.</string>
+    <string name="inventory_use_text">Использовать распознанный текст</string>
+    <string name="inventory_value_invalid">Введите неотрицательную стоимость и трёхбуквенный код валюты.</string>
 </resources>

@@ -43,8 +43,30 @@ data class Photo(@PrimaryKey val id: String = newId(), val itemId: String, val o
 val Photo.displayFile:String get()=annotation?:preview
 
 enum class RecordKind { KEY, METER, INVENTORY }
-@Entity(tableName="handover",foreignKeys=[ForeignKey(entity=Inspection::class,parentColumns=["id"],childColumns=["inspectionId"],onDelete=ForeignKey.CASCADE)],indices=[Index("inspectionId"),Index(value=["inspectionId","logicalId"],unique=true)])
-data class HandoverRecord(@PrimaryKey val id:String=newId(),val inspectionId:String,val logicalId:String=newId(),val category:String,val label:String,val identifier:String="",val issued:String="",val returned:String="",val reading:String="",val unit:String="",val quantity:String="",val condition:String=Condition.UNCHECKED.name,val note:String="",@ColumnInfo(defaultValue="''") val recordDate:String="")
+enum class InventoryKind { FURNITURE, APPLIANCES, ELECTRONICS, DISHES, DECOR, TOOLS, OTHER }
+val inventoryFields=listOf("inventoryKind","manufacturer","model","serialNumber","barcode","estimatedValue","valueCurrency")
+
+@Entity(tableName="handover",foreignKeys=[ForeignKey(entity=Inspection::class,parentColumns=["id"],childColumns=["inspectionId"],onDelete=ForeignKey.CASCADE)],indices=[Index("inspectionId"),Index(value=["inspectionId","logicalId"],unique=true),Index(value=["inspectionId","id"],unique=true)])
+data class HandoverRecord(@PrimaryKey val id:String=newId(),val inspectionId:String,val logicalId:String=newId(),val category:String,val label:String,val identifier:String="",val issued:String="",val returned:String="",val reading:String="",val unit:String="",val quantity:String="",val condition:String=Condition.UNCHECKED.name,val note:String="",@ColumnInfo(defaultValue="''") val recordDate:String="",
+    @ColumnInfo(defaultValue="''") val inventoryKind:String="", @ColumnInfo(defaultValue="''") val manufacturer:String="",
+    @ColumnInfo(defaultValue="''") val model:String="", @ColumnInfo(defaultValue="''") val serialNumber:String="",
+    @ColumnInfo(defaultValue="''") val barcode:String="", @ColumnInfo(defaultValue="''") val estimatedValue:String="",
+    @ColumnInfo(defaultValue="''") val valueCurrency:String="")
+/** Same original/preview and integrity representation as room photos, but owned by a handover record. */
+@Entity(tableName="record_photos",foreignKeys=[ForeignKey(entity=HandoverRecord::class,parentColumns=["inspectionId","id"],childColumns=["inspectionId","recordId"],onDelete=ForeignKey.CASCADE)],indices=[Index(value=["inspectionId","recordId"])])
+data class RecordPhoto(@PrimaryKey val id:String=newId(),val inspectionId:String,val recordId:String,val original:String,val preview:String,val createdAt:Long,val sha256:String,val capturedAt:String?=null){
+    fun asPhoto()=Photo(id,recordId,original,preview,createdAt,sha256,capturedAt)
+    companion object{fun from(inspectionId:String,photo:Photo)=RecordPhoto(photo.id,inspectionId,photo.itemId,photo.original,photo.preview,photo.createdAt,photo.sha256,photo.capturedAt)}
+}
+fun HandoverRecord.inventoryValues()=listOf(inventoryKind,manufacturer,model,serialNumber,barcode,estimatedValue,valueCurrency)
+fun HandoverRecord.validInventory():Boolean{
+    if(category!=RecordKind.INVENTORY.name)return inventoryValues().all{it.isBlank()}
+    return (inventoryKind.isEmpty()||inventoryKind in InventoryKind.entries.map{it.name}) &&
+        listOf(manufacturer,model,serialNumber).all{it.length<=300} && barcode.length<=4096 &&
+        (estimatedValue.isBlank()||estimatedValue.length<=40&&estimatedValue.matches(Regex("[0-9]+([.,][0-9]{1,8})?"))&&estimatedValue.replace(',','.').toBigDecimalOrNull()?.let{it.signum()>=0&&it.scale()<=8&&it.precision()<=32}==true) &&
+        (valueCurrency.isBlank()||valueCurrency.matches(Regex("[A-Z]{3}"))) &&
+        (estimatedValue.isBlank()||valueCurrency.isNotBlank())
+}
 @Entity(tableName="signatures",foreignKeys=[ForeignKey(entity=Inspection::class,parentColumns=["id"],childColumns=["inspectionId"],onDelete=ForeignKey.CASCADE)],indices=[Index("inspectionId")])
 data class Signature(@PrimaryKey val id:String=newId(),val inspectionId:String,val name:String,val role:String,val strokes:String,val signedAt:Long=System.currentTimeMillis())
 
@@ -78,8 +100,14 @@ fun compareRecords(before:List<HandoverRecord>,after:List<HandoverRecord>):List<
         val id=normalized(r.identifier)
         if(r.category==RecordKind.METER.name){
             r.identifier.trim().takeIf{it.isNotBlank()}?.let{listOf(r.category,it)}
+        }else if(r.category==RecordKind.INVENTORY.name&&r.serialNumber.isNotBlank()){
+            listOf(r.category,normalized(r.manufacturer),normalized(r.model),normalized(r.serialNumber))
         }else normalized(r.label).takeIf{it.isNotBlank()}?.let{listOf(r.category,it,id)}
     }.map{RecordPair(it.first,it.second)}
+}
+fun recordChange(before:HandoverRecord?,after:HandoverRecord?):Change{
+    val status=classify(before?.condition,after?.condition)
+    return if(status==Change.SAME&&before!=null&&after!=null&&(before.quantity!=after.quantity||before.note!=after.note||before.inventoryValues()!=after.inventoryValues()||before.label!=after.label||before.identifier!=after.identifier))Change.CHANGED else status
 }
 fun meterDifference(before:HandoverRecord?,after:HandoverRecord?):String? {
     if(before==null || after==null || before.category!=RecordKind.METER.name || after.category!=RecordKind.METER.name || before.unit.trim().lowercase()!=after.unit.trim().lowercase() || before.identifier.trim()!=after.identifier.trim())return null
@@ -90,7 +118,12 @@ fun meterDifference(before:HandoverRecord?,after:HandoverRecord?):String? {
 
 data class ItemPhotos(@Embedded val item: Item, @Relation(parentColumn="id",entityColumn="itemId") val photos: List<Photo>)
 data class RoomItems(@Embedded val room: InspectionRoom,@Relation(entity=Item::class,parentColumn="id",entityColumn="roomId") val items: List<ItemPhotos>)
-data class InspectionDetails(@Embedded val inspection: Inspection,@Relation(entity=InspectionRoom::class,parentColumn="id",entityColumn="inspectionId") val rooms: List<RoomItems>, @Relation(parentColumn="id",entityColumn="inspectionId") val records:List<HandoverRecord>, @Relation(parentColumn="id",entityColumn="inspectionId") val signatures:List<Signature>)
+data class InspectionDetails(@Embedded val inspection: Inspection,@Relation(entity=InspectionRoom::class,parentColumn="id",entityColumn="inspectionId") val rooms: List<RoomItems>, @Relation(parentColumn="id",entityColumn="inspectionId") val records:List<HandoverRecord>, @Relation(parentColumn="id",entityColumn="inspectionId") val signatures:List<Signature>,
+    @Relation(parentColumn="id",entityColumn="inspectionId") val recordPhotos:List<RecordPhoto> = emptyList()){
+    fun photosFor(recordId:String)=recordPhotos.filter{it.recordId==recordId}.map{it.asPhoto()}
+    fun allPhotos()=rooms.flatMap{it.items}.flatMap{it.photos}+recordPhotos.map{it.asPhoto()}
+    fun hasExtendedRecords()=recordPhotos.isNotEmpty()||records.any{it.inventoryValues().any(String::isNotBlank)}
+}
 
 fun template(kind: RoomKind): List<ElementKind> {
     val common = listOf(ElementKind.FLOOR,ElementKind.WALLS,ElementKind.CEILING,ElementKind.DOORS,ElementKind.LIGHTING,ElementKind.CLEANLINESS)

@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Tip de document</string>
     <string name="pdf_reset_layout">Restabilește aspectul implicit</string>
     <string name="pdf_source_signatures">Aceste semnături aparțin inspecției inițiale, nu acestui extras separat.</string>
+    <string name="inventory_category">Categorie</string>
+    <string name="inventory_manufacturer">Producător</string>
+    <string name="inventory_model">Model</string>
+    <string name="inventory_serial">Număr de serie</string>
+    <string name="inventory_barcode">Cod de bare / QR</string>
+    <string name="inventory_value">Valoare estimată</string>
+    <string name="inventory_electronics">Electronice</string>
+    <string name="inventory_dishes">Veselă și ustensile de bucătărie</string>
+    <string name="inventory_decor">Obiecte de decor</string>
+    <string name="inventory_tools">Unelte</string>
+    <string name="inventory_scan_code">Scanează codul de bare sau QR</string>
+    <string name="inventory_scan_text">Recunoaște textul dintr-o fotografie</string>
+    <string name="inventory_scan_failed">Nu s-a găsit cod sau text lizibil. Încercați o fotografie mai clară.</string>
+    <string name="inventory_use_text">Utilizează textul recunoscut</string>
+    <string name="inventory_value_invalid">Introduceți o valoare nenegativă validă și un cod valutar din trei litere.</string>
 </resources>

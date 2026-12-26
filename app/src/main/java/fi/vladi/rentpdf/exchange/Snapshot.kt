@@ -19,7 +19,21 @@ object Snapshot {
                     obj("id" to t.id,"logicalId" to t.logicalId,"kind" to t.kind,"name" to t.name,"condition" to t.condition,
                         "comment" to t.comment,"damageSize" to t.damageSize,"needsRepair" to t.needsRepair,"repairCost" to t.repairCost,
                         "repairDue" to t.repairDue,"repairStatus" to t.repairStatus,"photos" to arr(entry.photos.map{p->
-                            val f=store.file(p.original);val hash=Canonical.hash(f)
+                            encodePhoto(p,store,stage,annotations)
+                        }))
+                }))
+            }),"records" to arr(d.records.map{r->obj("id" to r.id,"logicalId" to r.logicalId,"category" to r.category,
+                "label" to r.label,"identifier" to r.identifier,"issued" to r.issued,"returned" to r.returned,
+                "reading" to r.reading,"unit" to r.unit,"quantity" to r.quantity,"condition" to r.condition,"note" to r.note).apply{
+                    if(r.recordDate.isNotEmpty()){require(DateOnly.valid(r.recordDate));put("recordDate",r.recordDate)}
+                    require(r.validInventory())
+                    if(r.inventoryValues().any(String::isNotBlank))put("inventory",obj(*inventoryFields.zip(r.inventoryValues()).map{(k,v)->k to v}.toTypedArray()))
+                    val photos=d.photosFor(r.id)
+                    if(photos.isNotEmpty())put("photos",arr(photos.map{encodePhoto(it,store,stage,annotations)}))
+                }})).apply{if(i.observedDate.isNotEmpty()){require(DateOnly.valid(i.observedDate));put("observedDate",i.observedDate)}}
+    }
+    private fun encodePhoto(p:Photo,store:PhotoStore,stage:File,annotations:MutableList<JSONObject>):JSONObject{
+val f=store.file(p.original);val hash=Canonical.hash(f)
                             require(p.sha256.isBlank()||p.sha256==hash){"Original changed"}
                             val path="photos/$hash.img";val dest=File(stage,path);dest.parentFile!!.mkdirs()
                             if(!dest.exists())f.copyTo(dest)
@@ -30,12 +44,7 @@ object Snapshot {
                                 if(!asset.exists())edited.copyTo(asset)
                                 annotations.add(obj("photoId" to p.id,"sourceSha256" to hash,"path" to aPath,"sha256" to digest,"marks" to MarkCodec.encode(marks)))
                             }
-                            obj("id" to p.id,"path" to path,"sha256" to hash,"addedAt" to Instant.ofEpochMilli(p.createdAt).toString(),"captureMetadata" to p.capturedAt)
-                        }))
-                }))
-            }),"records" to arr(d.records.map{r->obj("id" to r.id,"logicalId" to r.logicalId,"category" to r.category,
-                "label" to r.label,"identifier" to r.identifier,"issued" to r.issued,"returned" to r.returned,
-                "reading" to r.reading,"unit" to r.unit,"quantity" to r.quantity,"condition" to r.condition,"note" to r.note).apply{if(r.recordDate.isNotEmpty()){require(DateOnly.valid(r.recordDate));put("recordDate",r.recordDate)}}})).apply{if(i.observedDate.isNotEmpty()){require(DateOnly.valid(i.observedDate));put("observedDate",i.observedDate)}}
+                            return obj("id" to p.id,"path" to path,"sha256" to hash,"addedAt" to Instant.ofEpochMilli(p.createdAt).toString(),"captureMetadata" to p.capturedAt)
     }
     fun decode(j:JSONObject,baselineId:String?=null,revision:Int=1):InspectionDetails {
         val i=Inspection(id=j.id("id"),propertyId=j.id("propertyId"),kind=CheckKind.valueOf(j.text("kind")).name,
@@ -61,12 +70,26 @@ object Snapshot {
         require(allItems.map{it.item.id}.distinct().size==allItems.size)
         val allPhotos=allItems.flatMap{it.photos}
         require(allPhotos.map{it.id}.distinct().size==allPhotos.size)
-        val records=j.getJSONArray("records").objects().map{r->HandoverRecord(id=r.id("id"),inspectionId=i.id,logicalId=r.id("logicalId"),
-            category=RecordKind.valueOf(r.text("category")).name,label=r.text("label"),identifier=r.text("identifier"),issued=r.text("issued"),
-            returned=r.text("returned"),reading=r.text("reading"),unit=r.text("unit"),quantity=r.text("quantity"),
-            condition=Condition.valueOf(r.text("condition")).name,note=r.text("note"),recordDate=optionalDate(r,"recordDate"))}
+        val recordPhotos=mutableListOf<RecordPhoto>()
+        val records=j.getJSONArray("records").objects().map{r->
+            val extra=if(r.has("inventory"))r.getJSONObject("inventory").also{require(it.keys().asSequence().toSet()==inventoryFields.toSet())}else null
+            fun field(k:String)=extra?.text(k).orEmpty()
+            val record=HandoverRecord(id=r.id("id"),inspectionId=i.id,logicalId=r.id("logicalId"),
+                category=RecordKind.valueOf(r.text("category")).name,label=r.text("label"),identifier=r.text("identifier"),issued=r.text("issued"),
+                returned=r.text("returned"),reading=r.text("reading"),unit=r.text("unit"),quantity=r.text("quantity"),
+                condition=Condition.valueOf(r.text("condition")).name,note=r.text("note"),recordDate=optionalDate(r,"recordDate"),
+                inventoryKind=field("inventoryKind"),manufacturer=field("manufacturer"),model=field("model"),serialNumber=field("serialNumber"),barcode=field("barcode"),estimatedValue=field("estimatedValue"),valueCurrency=field("valueCurrency"))
+            require(record.validInventory()&&(extra==null||record.category==RecordKind.INVENTORY.name))
+            if(r.has("photos"))r.getJSONArray("photos").objects().forEach{p->
+                val hash=sha(p.text("sha256"));require(p.text("path")=="photos/$hash.img")
+                recordPhotos+=RecordPhoto(p.id("id"),i.id,record.id,p.text("path"),p.text("path"),Instant.parse(iso(p.text("addedAt"))).toEpochMilli(),hash,p.nullString("captureMetadata"))
+            }
+            record
+        }
         require(records.map{it.logicalId}.distinct().size==records.size&&records.map{it.id}.distinct().size==records.size)
-        return InspectionDetails(i,rooms,records,emptyList())
+        val photoIds=allPhotos.map{it.id}+recordPhotos.map{it.id}
+        require(photoIds.distinct().size==photoIds.size)
+        return InspectionDetails(i,rooms,records,emptyList(),recordPhotos)
     }
     fun withAnnotations(d:InspectionDetails,annotations:List<JSONObject>):InspectionDetails {
         val byPhoto=annotations.filter{it.has("photoId")}.associateBy{it.id("photoId")}

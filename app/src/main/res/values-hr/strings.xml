@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Vrsta dokumenta</string>
     <string name="pdf_reset_layout">Vrati zadani izgled</string>
     <string name="pdf_source_signatures">Ovi potpisi pripadaju izvornom pregledu, a ne ovom zasebnom izvatku.</string>
+    <string name="inventory_category">Kategorija</string>
+    <string name="inventory_manufacturer">Proizvođač</string>
+    <string name="inventory_model">Model</string>
+    <string name="inventory_serial">Serijski broj</string>
+    <string name="inventory_barcode">Crtični kod / QR kod</string>
+    <string name="inventory_value">Procijenjena vrijednost</string>
+    <string name="inventory_electronics">Elektronika</string>
+    <string name="inventory_dishes">Posuđe i kuhinjski pribor</string>
+    <string name="inventory_decor">Predmeti interijera</string>
+    <string name="inventory_tools">Alati</string>
+    <string name="inventory_scan_code">Skeniraj crtični ili QR kod</string>
+    <string name="inventory_scan_text">Prepoznaj tekst s fotografije</string>
+    <string name="inventory_scan_failed">Nije pronađen čitljiv kod ili tekst. Pokušajte s jasnijom fotografijom.</string>
+    <string name="inventory_use_text">Upotrijebi prepoznati tekst</string>
+    <string name="inventory_value_invalid">Unesite valjanu nenegativnu vrijednost i troslovnu oznaku valute.</string>
 </resources>

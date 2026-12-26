@@ -1,0 +1,5 @@
+# RENTBACK1 — logical payload version 2
+The authenticated chunked envelope, password derivation, media paths and limits are unchanged from RENTBACK-v1.md. Both data.json and manifest.json carry version 2. Older clients must reject version 2 rather than restore a partial record.
+The handover rows retain all v1 columns and add these non-null UTF-8 strings (empty means unspecified): inventoryKind, manufacturer, model, serialNumber, barcode, estimatedValue, valueCurrency. See RENTPDF-v2.md for meaning and allowed values.
+Additional table record_photos: id (UUID), inspectionId (UUID), recordId (UUID), original and preview (safe base filenames relative to photos/), createdAt (integer epoch milliseconds), sha256 (lowercase hexadecimal of original), capturedAt (nullable metadata string). The record must belong to the same inspection. Both original and preview must exist; the original must match SHA-256. Original files may be shared across revisions; do not delete while referenced.
+Version 1 import adds empty inventory fields and an empty record_photos array. Exports use version 2. The database, cache, user preferences and OCR model binaries are not serialized.

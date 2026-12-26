@@ -145,6 +145,18 @@ class InspectionNavigationTest {
         tap("element-FLOOR")
         waitFor("item-screen")
         ui.onNodeWithTag("select-condition").assertTextContains("Good")
+        tap("navigate-back");waitFor("room-screen")
+        tap("navigate-back");waitFor("inspection-screen")
+        ui.onNodeWithTag("inspection-screen").performScrollToNode(hasTestTag("inspection-handover"))
+        tap("inspection-handover");waitFor("handover-screen")
+        ui.onNodeWithTag("handover-screen").performScrollToNode(hasTestTag("add-record-INVENTORY"))
+        tap("add-record-INVENTORY");waitFor("record-editor")
+        ui.onNodeWithTag("record-name").performTextInput("Sample chair")
+        ui.onNodeWithTag("inventory-manufacturer").performScrollTo()
+        ui.onNodeWithTag("inventory-manufacturer").performTextInput("Sample manufacturer")
+        tap("save-record")
+        ui.waitUntil(timeoutMillis=10000){runBlocking{dao.inspections().first().single{it.propertyId==property.id&&it.kind==CheckKind.CUSTOM.name}.let{dao.load(it.id)?.records?.any{r->r.label=="Sample chair"&&r.manufacturer=="Sample manufacturer"}==true}}}
+        tap("navigate-back");waitFor("inspection-screen")
         val before=runBlocking{dao.inspections().first().single{it.propertyId==property.id&&it.kind==CheckKind.CUSTOM.name}}
         val after=runBlocking{
             val repo=Repository(RentDatabase.get(ctx))
@@ -154,8 +166,6 @@ class InspectionNavigationTest {
             dao.inspection(id)!!
         }
         assertNull(after.baselineId)
-        tap("navigate-back") // room
-        tap("navigate-back") // inspection
         tap("navigate-back") // history
         tap("navigate-back") // home
         waitFor("home-screen")

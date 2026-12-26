@@ -68,7 +68,7 @@ class PdfPresentationTest {
             val chunks=android.util.Base64.encodeToString(sampleBytes,android.util.Base64.NO_WRAP).chunked(2500)
             val hash=java.security.MessageDigest.getInstance("SHA-256").digest(sampleBytes).joinToString(""){"%02x".format(it)}
             android.util.Log.i("RentPDF-QA","SAMPLE_BEGIN ${chunks.size} $hash")
-            chunks.forEachIndexed{index,chunk->android.util.Log.i("RentPDF-QA","SAMPLE_PART $index $chunk")}
+            chunks.forEachIndexed{index,chunk->android.util.Log.i("RentPDF-QA","SAMPLE_PART $index $chunk");Thread.sleep(4)}
             android.util.Log.i("RentPDF-QA","SAMPLE_END")
             val keyReport=ReportPdf.generate(context,after,null,PdfOptions(language="en",paper="A3",kind=ReportKind.KEYS,profile=profile),{source},null);outputs+=keyReport
             PdfRenderer(ParcelFileDescriptor.open(keyReport,ParcelFileDescriptor.MODE_READ_ONLY)).use{r->r.openPage(0).use{p->assertEquals(842,p.width);assertEquals(1191,p.height)}}

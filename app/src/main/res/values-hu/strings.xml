@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Dokumentumtípus</string>
     <string name="pdf_reset_layout">Alapértelmezett elrendezés visszaállítása</string>
     <string name="pdf_source_signatures">Ezek az aláírások az eredeti ellenőrzéshez tartoznak, nem ehhez a külön kivonathoz.</string>
+    <string name="inventory_category">Kategória</string>
+    <string name="inventory_manufacturer">Gyártó</string>
+    <string name="inventory_model">Modell</string>
+    <string name="inventory_serial">Sorozatszám</string>
+    <string name="inventory_barcode">Vonalkód / QR-kód</string>
+    <string name="inventory_value">Becsült érték</string>
+    <string name="inventory_electronics">Elektronika</string>
+    <string name="inventory_dishes">Edények és konyhai eszközök</string>
+    <string name="inventory_decor">Lakberendezési tárgyak</string>
+    <string name="inventory_tools">Szerszámok</string>
+    <string name="inventory_scan_code">Vonalkód vagy QR-kód beolvasása</string>
+    <string name="inventory_scan_text">Szöveg felismerése fotóról</string>
+    <string name="inventory_scan_failed">Nem található olvasható kód vagy szöveg. Próbáljon élesebb fotót.</string>
+    <string name="inventory_use_text">Felismert szöveg használata</string>
+    <string name="inventory_value_invalid">Adjon meg érvényes nem negatív értéket és hárombetűs pénznemkódot.</string>
 </resources>

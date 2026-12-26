@@ -159,7 +159,9 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
                         catch(t:Throwable){updated.annotation?.takeIf{it!=p.annotation}?.let(store::discardAnnotation);throw t}
                         stale?.let(store::discardAnnotation)
                     }})}}
-                    "handover"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->HandoverScreen(l,d,busy,{v->act{repo.saveRecord(v)}},{v->act{repo.removeRecord(v)}},{v->act{repo.sign(v)}},{v->act{repo.removeSignature(v)}})}
+                    "handover"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->HandoverScreen(l,d,busy,store,properties.find{it.id==d.inspection.propertyId}?.currency.orEmpty(),{v->act{repo.saveRecord(v)}},{v->act{repo.removeRecord(v).forEach(store::discard)}},{v->act{repo.sign(v)}},{v->act{repo.removeSignature(v)}},
+                        {id,uri->act{val photo=store.importPhoto(id,uri);try{repo.addRecordPhoto(photo)}catch(t:Throwable){store.discard(photo);throw t}}},
+                        {p->act{if(repo.removeRecordPhoto(p))store.discard(p)}},{scope.launch{snackbar.showSnackbar(l.s(R.string.failed))}})}
                     "pdf"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->PdfScreen(l,settings,d,repo,store,entitlement)}
                     "compare"->ComparisonPicker(l,properties,inspections,compareProperty,compareBefore,compareAfter,
                         {pid,before,after->compareProperty=pid;compareBefore=before;compareAfter=after;page="compare_detail"},

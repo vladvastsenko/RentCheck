@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Dokumendi liik</string>
     <string name="pdf_reset_layout">Taasta kujunduse vaikeseaded</string>
     <string name="pdf_source_signatures">Need allkirjad kuuluvad algse ülevaatuse, mitte selle eraldi väljavõtte juurde.</string>
+    <string name="inventory_category">Kategooria</string>
+    <string name="inventory_manufacturer">Tootja</string>
+    <string name="inventory_model">Mudel</string>
+    <string name="inventory_serial">Seerianumber</string>
+    <string name="inventory_barcode">Vöötkood / QR-kood</string>
+    <string name="inventory_value">Hinnanguline väärtus</string>
+    <string name="inventory_electronics">Elektroonika</string>
+    <string name="inventory_dishes">Nõud ja köögitarvikud</string>
+    <string name="inventory_decor">Sisustusesemed</string>
+    <string name="inventory_tools">Tööriistad</string>
+    <string name="inventory_scan_code">Skanni vöötkood või QR-kood</string>
+    <string name="inventory_scan_text">Tuvasta fotolt tekst</string>
+    <string name="inventory_scan_failed">Koodi ega teksti ei leitud. Proovi selgemat fotot.</string>
+    <string name="inventory_use_text">Kasuta tuvastatud teksti</string>
+    <string name="inventory_value_invalid">Sisesta kehtiv mittenegatiivne väärtus ja kolmetäheline valuutakood.</string>
 </resources>

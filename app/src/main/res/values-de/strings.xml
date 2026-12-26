@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Dokumenttyp</string>
     <string name="pdf_reset_layout">Standardlayout wiederherstellen</string>
     <string name="pdf_source_signatures">Diese Unterschriften gehören zur ursprünglichen Prüfung und nicht zu diesem separaten Auszug.</string>
+    <string name="inventory_category">Kategorie</string>
+    <string name="inventory_manufacturer">Hersteller</string>
+    <string name="inventory_model">Modell</string>
+    <string name="inventory_serial">Seriennummer</string>
+    <string name="inventory_barcode">Barcode / QR-Code</string>
+    <string name="inventory_value">Geschätzter Wert</string>
+    <string name="inventory_electronics">Elektronik</string>
+    <string name="inventory_dishes">Geschirr und Küchenutensilien</string>
+    <string name="inventory_decor">Einrichtungsgegenstände</string>
+    <string name="inventory_tools">Werkzeuge</string>
+    <string name="inventory_scan_code">Barcode oder QR-Code scannen</string>
+    <string name="inventory_scan_text">Text auf einem Foto erkennen</string>
+    <string name="inventory_scan_failed">Kein lesbarer Code oder Text gefunden. Versuchen Sie ein schärferes Foto.</string>
+    <string name="inventory_use_text">Erkannten Text verwenden</string>
+    <string name="inventory_value_invalid">Geben Sie einen gültigen nichtnegativen Wert und einen dreistelligen Währungscode ein.</string>
 </resources>

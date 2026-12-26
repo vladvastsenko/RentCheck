@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Dokumenta veids</string>
     <string name="pdf_reset_layout">Atjaunot noklusējuma izkārtojumu</string>
     <string name="pdf_source_signatures">Šie paraksti attiecas uz sākotnējo pārbaudi, nevis šo atsevišķo izrakstu.</string>
+    <string name="inventory_category">Kategorija</string>
+    <string name="inventory_manufacturer">Ražotājs</string>
+    <string name="inventory_model">Modelis</string>
+    <string name="inventory_serial">Sērijas numurs</string>
+    <string name="inventory_barcode">Svītrkods / QR kods</string>
+    <string name="inventory_value">Aptuvenā vērtība</string>
+    <string name="inventory_electronics">Elektronika</string>
+    <string name="inventory_dishes">Trauki un virtuves piederumi</string>
+    <string name="inventory_decor">Interjera priekšmeti</string>
+    <string name="inventory_tools">Instrumenti</string>
+    <string name="inventory_scan_code">Skenēt svītrkodu vai QR kodu</string>
+    <string name="inventory_scan_text">Atpazīt tekstu fotoattēlā</string>
+    <string name="inventory_scan_failed">Nav salasāma koda vai teksta. Izmēģiniet skaidrāku fotoattēlu.</string>
+    <string name="inventory_use_text">Izmantot atpazīto tekstu</string>
+    <string name="inventory_value_invalid">Ievadiet derīgu nenegatīvu vērtību un trīs burtu valūtas kodu.</string>
 </resources>

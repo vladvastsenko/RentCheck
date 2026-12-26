@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Вид документа</string>
     <string name="pdf_reset_layout">Відновити типове оформлення</string>
     <string name="pdf_source_signatures">Ці підписи належать до початкової перевірки, а не до цього окремого витягу.</string>
+    <string name="inventory_category">Категорія</string>
+    <string name="inventory_manufacturer">Виробник</string>
+    <string name="inventory_model">Модель</string>
+    <string name="inventory_serial">Серійний номер</string>
+    <string name="inventory_barcode">Штрихкод / QR-код</string>
+    <string name="inventory_value">Орієнтовна вартість</string>
+    <string name="inventory_electronics">Електроніка</string>
+    <string name="inventory_dishes">Посуд і кухонне приладдя</string>
+    <string name="inventory_decor">Предмети інтер’єру</string>
+    <string name="inventory_tools">Інструменти</string>
+    <string name="inventory_scan_code">Сканувати штрихкод або QR-код</string>
+    <string name="inventory_scan_text">Розпізнати текст із фотографії</string>
+    <string name="inventory_scan_failed">Не знайдено читабельного коду чи тексту. Спробуйте чіткіше фото.</string>
+    <string name="inventory_use_text">Використати розпізнаний текст</string>
+    <string name="inventory_value_invalid">Введіть дійсну невід’ємну вартість і трилітерний код валюти.</string>
 </resources>

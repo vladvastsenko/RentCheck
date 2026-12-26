@@ -10,6 +10,7 @@ count = 0
 digest = None
 ended = False
 for line in lines:
+    line=line.split("RentPDF-QA: ",1)[-1]
     if line.startswith("SAMPLE_BEGIN "):
         _, count_text, digest = line.split()
         count = int(count_text)

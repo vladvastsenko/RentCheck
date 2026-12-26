@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Document type</string>
     <string name="pdf_reset_layout">Restore layout defaults</string>
     <string name="pdf_source_signatures">These signatures belong to the source inspection, not to this separate extract.</string>
+    <string name="inventory_category">Category</string>
+    <string name="inventory_manufacturer">Manufacturer</string>
+    <string name="inventory_model">Model</string>
+    <string name="inventory_serial">Serial number</string>
+    <string name="inventory_barcode">Barcode / QR code</string>
+    <string name="inventory_value">Estimated value</string>
+    <string name="inventory_electronics">Electronics</string>
+    <string name="inventory_dishes">Dishes and kitchenware</string>
+    <string name="inventory_decor">Interior items</string>
+    <string name="inventory_tools">Tools</string>
+    <string name="inventory_scan_code">Scan barcode or QR code</string>
+    <string name="inventory_scan_text">Read text from a photo</string>
+    <string name="inventory_scan_failed">No readable code or text found. Try a clearer photo.</string>
+    <string name="inventory_use_text">Use recognized text</string>
+    <string name="inventory_value_invalid">Enter a valid non-negative value and a three-letter currency code.</string>
 </resources>

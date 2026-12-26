@@ -124,7 +124,13 @@ object ReportPdf {
                 recordPairs.forEach{pair->
                     val r=pair.after?:pair.before?:return@forEach
                     writer.heading(both{it.recordKind(r.category)}+" · "+r.label,12f)
-                    writer.pair(label(R.string.before),pair.before?.let{recordText(a,b,it)}?:"—",label(R.string.after),pair.after?.let{recordText(a,b,it)}?:"—")
+                    if(r.category==RecordKind.INVENTORY.name)writer.status(both{it.change(recordChange(pair.before,pair.after))},Color.rgb(8,127,131))
+                    val leftPhotos=pair.before?.let{old.photosFor(it.id)}.orEmpty();val rightPhotos=pair.after?.let{after.photosFor(it.id)}.orEmpty()
+                    val photoPairs=(0 until maxOf(leftPhotos.size,rightPhotos.size)).map{i->Triple(nextPhoto++,leftPhotos.getOrNull(i),rightPhotos.getOrNull(i))}
+                    fun recordSide(entry:HandoverRecord?,side:Int)= (entry?.let{recordText(a,b,it)}?:"—")+photoPairs.mapNotNull{(n,l,r)->(if(side==0)l else r)?.let{"\n"+label(R.string.photos)+" $n: "+caption(it)}}.joinToString("")
+                    writer.pair(label(R.string.before),recordSide(pair.before,0),label(R.string.after),recordSide(pair.after,1))
+                    val recordName=both{it.recordKind(r.category)}+" · "+r.label
+                    photoPairs.forEach{(n,l,r)->cells+=PhotoCell(l,"$n · "+label(R.string.before)+" · "+recordName,l?.let(::caption).orEmpty());cells+=PhotoCell(r,"$n · "+label(R.string.after)+" · "+recordName,r?.let(::caption).orEmpty())}
                     meterDifference(pair.before,pair.after)?.let{writer.paragraph(label(R.string.reading_difference)+": "+it+" "+r.unit)}
                 }
                 if(changes.isEmpty()&&recordPairs.isEmpty())writer.paragraph(label(R.string.comparison_empty))
@@ -149,7 +155,13 @@ object ReportPdf {
                     val group=records.filter{it.category==kind.name}
                     if(group.isNotEmpty()){
                         writer.section(both{it.recordKind(kind.name)})
-                        group.forEach{r->writer.heading(r.label,12f);val v=recordText(a,b,r);if(v.isNotBlank())writer.paragraph(v)}
+                        group.forEach{r->
+                            writer.heading(r.label,12f);val v=recordText(a,b,r);if(v.isNotBlank())writer.paragraph(v)
+                            after.photosFor(r.id).forEach{p->
+                                val n=nextPhoto++;writer.paragraph(label(R.string.photos)+" $n: "+caption(p),8.5f)
+                                cells+=PhotoCell(p,"$n · "+both{it.recordKind(r.category)}+" · "+r.label,caption(p))
+                            }
+                        }
                     }
                 }
                 if(rooms.none{it.items.isNotEmpty()}&&records.isEmpty())writer.paragraph(label(R.string.pdf_no_entries))

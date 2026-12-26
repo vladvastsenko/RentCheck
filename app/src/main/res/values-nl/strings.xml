@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Documenttype</string>
     <string name="pdf_reset_layout">Standaardindeling herstellen</string>
     <string name="pdf_source_signatures">Deze handtekeningen horen bij de oorspronkelijke inspectie, niet bij dit afzonderlijke uittreksel.</string>
+    <string name="inventory_category">Categorie</string>
+    <string name="inventory_manufacturer">Fabrikant</string>
+    <string name="inventory_model">Model</string>
+    <string name="inventory_serial">Serienummer</string>
+    <string name="inventory_barcode">Streepjescode / QR-code</string>
+    <string name="inventory_value">Geschatte waarde</string>
+    <string name="inventory_electronics">Elektronica</string>
+    <string name="inventory_dishes">Servies en keukengerei</string>
+    <string name="inventory_decor">Interieurartikelen</string>
+    <string name="inventory_tools">Gereedschap</string>
+    <string name="inventory_scan_code">Scan streepjescode of QR-code</string>
+    <string name="inventory_scan_text">Tekst op een foto herkennen</string>
+    <string name="inventory_scan_failed">Geen leesbare code of tekst gevonden. Probeer een scherpere foto.</string>
+    <string name="inventory_use_text">Gebruik herkende tekst</string>
+    <string name="inventory_value_invalid">Voer een geldige niet-negatieve waarde en een valutacode van drie letters in.</string>
 </resources>

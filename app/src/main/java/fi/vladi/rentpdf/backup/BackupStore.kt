@@ -35,7 +35,8 @@ object BackupSchema {
         "inspection_rooms" to "id inspectionId sourceId kind name",
         "items" to "id roomId logicalId kind name condition comment damageSize needsRepair repairCost repairDue repairStatus",
         "photos" to "id itemId original preview createdAt sha256 capturedAt annotation annotationSha256 marks",
-        "handover" to "id inspectionId logicalId category label identifier issued returned reading unit quantity condition note recordDate",
+        "handover" to "id inspectionId logicalId category label identifier issued returned reading unit quantity condition note recordDate "+inventoryFields.joinToString(" "),
+        "record_photos" to "id inspectionId recordId original preview createdAt sha256 capturedAt",
         "signatures" to "id inspectionId name role strokes signedAt",
         "calendar_events" to "id propertyId kind title date note done",
         "imported_documents" to "id propertyId name mime size sha256 addedAt"
@@ -87,7 +88,7 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
             }
             tables.put(table,rows)
         }
-        return JSONObject().put("version",1).put("tables",tables)
+        return JSONObject().put("version",2).put("tables",tables)
     }
     private fun relatives():List<String> = listOf("photos","exchange","documents","reports").flatMap{folder->
         File(root,folder).walkTopDown().maxDepth(3).filter{it.isFile}.map{it.relativeTo(root).invariantSeparatorsPath}.filter(BackupSchema::safePath).toList()
@@ -110,6 +111,15 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
                 val a=entries["photos/"+p.getString("annotation")]?:error("Missing annotation")
                 val aHash=p.getString("annotationSha256");if(aHash.isNotBlank())require(a.second==aHash)
             }
+        }
+        val recordPhotos=tables.getJSONArray("record_photos")
+        val records=tables.getJSONArray("handover")
+        val owners=(0 until records.length()).associate{records.getJSONObject(it).let{r->r.getString("id") to r.getString("inspectionId")}}
+        for(i in 0 until recordPhotos.length()){
+            val p=recordPhotos.getJSONObject(i)
+            require(owners[p.getString("recordId")]==p.getString("inspectionId"))
+            val original=entries["photos/"+p.getString("original")]?:error("Missing record photo")
+            require(entries.containsKey("photos/"+p.getString("preview"))&&p.getString("sha256")==original.second)
         }
         val docs=tables.getJSONArray("imported_documents")
         for(i in 0 until docs.length()){
@@ -135,7 +145,7 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
                     entries[name]=result;out.closeEntry()
                 }
                 validateReferences(data.getJSONObject("tables"),entries)
-                val manifest=JSONObject().put("version",1).put("dataSha256",hash(bytes)).put("dataSize",bytes.size)
+                val manifest=JSONObject().put("version",2).put("dataSha256",hash(bytes)).put("dataSize",bytes.size)
                     .put("files",JSONArray(entries.map{(name,v)->record(name,v.first,v.second)})).toString().toByteArray(Charsets.UTF_8)
                 require(manifest.size<=maxJson)
                 out.putNextEntry(ZipEntry("manifest.json"));out.write(manifest);out.closeEntry()
@@ -162,7 +172,7 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
                 input.closeEntry()
             }
         }
-        val dataFile=requireNotNull(data);val m=JSONObject(requireNotNull(manifest).readText(Charsets.UTF_8));require(m.getInt("version")==1)
+        val dataFile=requireNotNull(data);val m=JSONObject(requireNotNull(manifest).readText(Charsets.UTF_8));val version=m.getInt("version");require(version in 1..2)
         require(m.getLong("dataSize")==dataFile.length()&&m.getString("dataSha256")==Canonical.hash(dataFile))
         val files=m.getJSONArray("files");require(files.length()==entries.size)
         val listed=mutableSetOf<String>()
@@ -170,8 +180,18 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
             val row=files.getJSONObject(i);val name=row.getString("path")
             require(listed.add(name)&&entries[name]==(row.getLong("size") to row.getString("sha256")))
         }
-        val d=JSONObject(dataFile.readText(Charsets.UTF_8));require(d.getInt("version")==1)
+        val d=JSONObject(dataFile.readText(Charsets.UTF_8));require(d.getInt("version")==version)
         val tables=d.getJSONObject("tables")
+        if(version==1){
+            require(tables.keys().asSequence().toSet()==BackupSchema.tables.keys-"record_photos")
+            val old=tables.getJSONArray("handover")
+            for(i in 0 until old.length()){
+                val row=old.getJSONObject(i)
+                require(row.keys().asSequence().toSet()==BackupSchema.tables.getValue("handover").toSet()-inventoryFields.toSet())
+                inventoryFields.forEach{row.put(it,"")}
+            }
+            tables.put("record_photos",JSONArray())
+        }
         require(tables.keys().asSequence().toSet()==BackupSchema.tables.keys)
         validateReferences(tables,entries)
         return tables to entries
@@ -182,7 +202,11 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
             "rooms","inspection_rooms"->require(row.getString("kind") in RoomKind.entries.map{it.name})
             "inspections"->require(row.getString("kind") in CheckKind.entries.map{it.name})
             "items"->{require(row.getString("kind") in ElementKind.entries.map{it.name});require(row.getString("condition") in Condition.entries.map{it.name})}
-            "handover"->{require(row.getString("category") in RecordKind.entries.map{it.name});require(row.getString("condition") in Condition.entries.map{it.name})}
+            "handover"->{
+                require(row.getString("category") in RecordKind.entries.map{it.name});require(row.getString("condition") in Condition.entries.map{it.name})
+                require(HandoverRecord(inspectionId=row.getString("inspectionId"),category=row.getString("category"),label=row.getString("label"),
+                    inventoryKind=row.getString("inventoryKind"),manufacturer=row.getString("manufacturer"),model=row.getString("model"),serialNumber=row.getString("serialNumber"),barcode=row.getString("barcode"),estimatedValue=row.getString("estimatedValue"),valueCurrency=row.getString("valueCurrency")).validInventory())
+            }
             "calendar_events"->{require(row.getString("kind") in EventKind.entries.map{it.name});require(DateOnly.valid(row.getString("date")))}
         }
         return ContentValues().apply{

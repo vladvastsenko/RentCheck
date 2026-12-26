@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Dokumenttyp</string>
     <string name="pdf_reset_layout">Återställ layoutens standardvärden</string>
     <string name="pdf_source_signatures">Dessa underskrifter hör till den ursprungliga kontrollen, inte till detta separata utdrag.</string>
+    <string name="inventory_category">Kategori</string>
+    <string name="inventory_manufacturer">Tillverkare</string>
+    <string name="inventory_model">Modell</string>
+    <string name="inventory_serial">Serienummer</string>
+    <string name="inventory_barcode">Streckkod / QR-kod</string>
+    <string name="inventory_value">Uppskattat värde</string>
+    <string name="inventory_electronics">Elektronik</string>
+    <string name="inventory_dishes">Porslin och köksredskap</string>
+    <string name="inventory_decor">Inredningsföremål</string>
+    <string name="inventory_tools">Verktyg</string>
+    <string name="inventory_scan_code">Skanna streckkod eller QR-kod</string>
+    <string name="inventory_scan_text">Läs text från ett foto</string>
+    <string name="inventory_scan_failed">Ingen läsbar kod eller text hittades. Prova ett tydligare foto.</string>
+    <string name="inventory_use_text">Använd identifierad text</string>
+    <string name="inventory_value_invalid">Ange ett giltigt icke-negativt värde och en valutakod med tre bokstäver.</string>
 </resources>

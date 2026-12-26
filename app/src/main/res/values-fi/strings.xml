@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Asiakirjatyyppi</string>
     <string name="pdf_reset_layout">Palauta asettelun oletukset</string>
     <string name="pdf_source_signatures">Allekirjoitukset koskevat alkuperäistä tarkastusta, eivät tätä erillistä otetta.</string>
+    <string name="inventory_category">Luokka</string>
+    <string name="inventory_manufacturer">Valmistaja</string>
+    <string name="inventory_model">Malli</string>
+    <string name="inventory_serial">Sarjanumero</string>
+    <string name="inventory_barcode">Viivakoodi / QR-koodi</string>
+    <string name="inventory_value">Arvioitu arvo</string>
+    <string name="inventory_electronics">Elektroniikka</string>
+    <string name="inventory_dishes">Astiat ja keittiövälineet</string>
+    <string name="inventory_decor">Sisustusesineet</string>
+    <string name="inventory_tools">Työkalut</string>
+    <string name="inventory_scan_code">Skannaa viiva- tai QR-koodi</string>
+    <string name="inventory_scan_text">Tunnista teksti kuvasta</string>
+    <string name="inventory_scan_failed">Koodia tai tekstiä ei löytynyt. Kokeile tarkempaa kuvaa.</string>
+    <string name="inventory_use_text">Käytä tunnistettua tekstiä</string>
+    <string name="inventory_value_invalid">Anna kelvollinen ei-negatiivinen arvo ja kolmikirjaiminen valuuttakoodi.</string>
 </resources>

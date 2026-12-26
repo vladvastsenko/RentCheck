@@ -124,7 +124,7 @@ private data class PairLoad(val id:String,val details:InspectionDetails?)
         }
         if(before.records.isNotEmpty()||after.records.isNotEmpty())item{
             Text(l.s(R.string.handover),style=MaterialTheme.typography.titleLarge)
-            RecordComparison(l,before.records,after.records)
+            RecordComparison(l,before,after){p->PhotoView(l,store,p)}
         }
     }
 }

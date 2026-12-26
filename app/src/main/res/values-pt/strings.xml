@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Tipo de documento</string>
     <string name="pdf_reset_layout">Repor formato predefinido</string>
     <string name="pdf_source_signatures">Estas assinaturas pertencem à inspeção original, não a este extrato separado.</string>
+    <string name="inventory_category">Categoria</string>
+    <string name="inventory_manufacturer">Fabricante</string>
+    <string name="inventory_model">Modelo</string>
+    <string name="inventory_serial">Número de série</string>
+    <string name="inventory_barcode">Código de barras / QR</string>
+    <string name="inventory_value">Valor estimado</string>
+    <string name="inventory_electronics">Eletrónica</string>
+    <string name="inventory_dishes">Louça e utensílios de cozinha</string>
+    <string name="inventory_decor">Artigos de decoração</string>
+    <string name="inventory_tools">Ferramentas</string>
+    <string name="inventory_scan_code">Ler código de barras ou QR</string>
+    <string name="inventory_scan_text">Reconhecer texto numa fotografia</string>
+    <string name="inventory_scan_failed">Não foi encontrado código ou texto legível. Tente uma fotografia mais nítida.</string>
+    <string name="inventory_use_text">Usar texto reconhecido</string>
+    <string name="inventory_value_invalid">Introduza um valor não negativo válido e um código de moeda de três letras.</string>
 </resources>

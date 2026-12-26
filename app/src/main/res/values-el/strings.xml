@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Τύπος εγγράφου</string>
     <string name="pdf_reset_layout">Επαναφορά προεπιλεγμένης διάταξης</string>
     <string name="pdf_source_signatures">Αυτές οι υπογραφές ανήκουν στην αρχική επιθεώρηση, όχι σε αυτό το ξεχωριστό απόσπασμα.</string>
+    <string name="inventory_category">Κατηγορία</string>
+    <string name="inventory_manufacturer">Κατασκευαστής</string>
+    <string name="inventory_model">Μοντέλο</string>
+    <string name="inventory_serial">Σειριακός αριθμός</string>
+    <string name="inventory_barcode">Γραμμωτός κώδικας / QR</string>
+    <string name="inventory_value">Εκτιμώμενη αξία</string>
+    <string name="inventory_electronics">Ηλεκτρονικά</string>
+    <string name="inventory_dishes">Σκεύη και είδη κουζίνας</string>
+    <string name="inventory_decor">Αντικείμενα διακόσμησης</string>
+    <string name="inventory_tools">Εργαλεία</string>
+    <string name="inventory_scan_code">Σάρωση γραμμωτού κώδικα ή QR</string>
+    <string name="inventory_scan_text">Αναγνώριση κειμένου από φωτογραφία</string>
+    <string name="inventory_scan_failed">Δεν βρέθηκε αναγνώσιμος κώδικας ή κείμενο. Δοκιμάστε πιο καθαρή φωτογραφία.</string>
+    <string name="inventory_use_text">Χρήση αναγνωρισμένου κειμένου</string>
+    <string name="inventory_value_invalid">Εισαγάγετε έγκυρη μη αρνητική αξία και κωδικό νομίσματος τριών γραμμάτων.</string>
 </resources>

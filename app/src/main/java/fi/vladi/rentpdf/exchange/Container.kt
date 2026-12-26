@@ -6,6 +6,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import fi.vladi.rentpdf.data.Point
+import fi.vladi.rentpdf.data.validInventory
+import fi.vladi.rentpdf.data.inventoryValues
 import fi.vladi.rentpdf.data.DateOnly
 import fi.vladi.rentpdf.data.newId
 import fi.vladi.rentpdf.media.MarkCodec
@@ -93,6 +95,29 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
     fun addPhoto(itemId:String,input:InputStream){
         check(editable)
         val item=Snapshot.item(document.getJSONObject("inspection"),itemId)
+        addEvidencePhoto(itemId,item,input,false)
+    }
+    fun editRecord(value:fi.vladi.rentpdf.data.HandoverRecord){
+        check(editable);require(value.label.isNotBlank()&&value.validInventory()&&(value.recordDate.isEmpty()||DateOnly.valid(value.recordDate)))
+        val prior=current.records.single{it.id==value.id}
+        require(prior.inspectionId==value.inspectionId&&prior.logicalId==value.logicalId&&prior.category==value.category)
+        val record=document.getJSONObject("inspection").getJSONArray("records").objects().single{it.id("id")==value.id}
+        listOf("label" to value.label,"identifier" to value.identifier,"issued" to value.issued,"returned" to value.returned,
+            "reading" to value.reading,"unit" to value.unit,"quantity" to value.quantity,"condition" to value.condition,"note" to value.note).forEach{(k,v)->require(v.length<=100000);record.put(k,v)}
+        fi.vladi.rentpdf.data.Condition.valueOf(value.condition)
+        if(value.recordDate.isBlank())record.remove("recordDate")else record.put("recordDate",value.recordDate)
+        if(value.inventoryValues().any(String::isNotBlank)){
+            record.put("inventory",obj(*fi.vladi.rentpdf.data.inventoryFields.zip(value.inventoryValues()).map{(k,v)->k to v}.toTypedArray()))
+            manifest.put("formatVersion",2)
+        }else record.remove("inventory")
+        advance("EDIT_RECORD",value.id)
+    }
+    fun addRecordPhoto(recordId:String,input:InputStream){
+        check(editable)
+        val record=document.getJSONObject("inspection").getJSONArray("records").objects().single{it.id("id")==recordId}
+        addEvidencePhoto(recordId,record,input,true)
+    }
+    private fun addEvidencePhoto(targetId:String,item:JSONObject,input:InputStream,record:Boolean){
         val temp=File.createTempFile("photo", ".tmp",stage.parentFile!!)
         try{
             temp.outputStream().use{out->Container.copyBounded(input,out,Container.MAX_FILE)}
@@ -103,8 +128,10 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
             val capture=runCatching{androidx.exifinterface.media.ExifInterface(dest.path).let{exif->
                 exif.getAttribute(androidx.exifinterface.media.ExifInterface.TAG_DATETIME_ORIGINAL)?.let{value->listOfNotNull(value,exif.getAttribute(androidx.exifinterface.media.ExifInterface.TAG_OFFSET_TIME_ORIGINAL)).joinToString(" ")}
             }}.getOrNull()
+            if(!item.has("photos"))item.put("photos",arr(emptyList<Any>()))
             item.getJSONArray("photos").put(obj("id" to newId(),"path" to path,"sha256" to hash,"addedAt" to nowIso(),"captureMetadata" to capture))
-            advance("ADD_PHOTO",itemId)
+            if(record)manifest.put("formatVersion",2)
+            advance(if(record)"ADD_RECORD_PHOTO"else "ADD_PHOTO",targetId)
         }finally{temp.delete()}
     }
     fun annotatePhoto(photoId:String,marks:List<PhotoMark>){
@@ -257,7 +284,7 @@ object Container {
         }
     }
     fun validate(s:PortableSession){
-        require(s.manifest.get("formatVersion")==1&&s.manifest.get("revision") is Int&&s.revision>=1&&s.revision<1000000)
+        require(s.manifest.get("formatVersion") in setOf(1,2)&&s.manifest.get("revision") is Int&&s.revision>=1&&s.revision<1000000)
         s.id;iso(s.manifest.text("createdAt"));require(sha(s.hash)==s.contentHash())
         require(s.title==s.manifest.text("title"))
         require(s.manifest.text("lifecycle") in setOf("ACTIVE","ARCHIVED","ANNULLED"))
@@ -271,11 +298,15 @@ object Container {
         val refs=mutableSetOf<String>();val assetHashes=mutableMapOf<String,String>()
         fun verified(path:String,hash:String){val f=s.file(path);require(f.isFile&&assetHashes.getOrPut(path){Canonical.hash(f)}==hash)}
         val after=s.current;val before=s.baseline
-        val allPhotos=listOfNotNull(after,before).flatMap{it.rooms}.flatMap{it.items}.flatMap{it.photos}
+        val allPhotos=listOfNotNull(after,before).flatMap{it.allPhotos()}
+        // Older clients must reject extensions instead of signing a partial rendering.
+        val extended=listOfNotNull(s.document.getJSONObject("inspection"),s.document.optJSONObject("baseline")).any{j->j.getJSONArray("records").objects().any{it.has("inventory")||it.has("photos")}}
+        require(!extended||s.manifest.getInt("formatVersion")==2)
+        val roomPhotos=listOfNotNull(after,before).flatMap{it.rooms}.flatMap{it.items}.flatMap{it.photos}
         val linked=s.annotations.filter{it.has("photoId")}
         require(linked.map{it.id("photoId")}.distinct().size==linked.size)
         linked.forEach{a->
-            val photo=allPhotos.single{it.id==a.id("photoId")}
+            val photo=roomPhotos.single{it.id==a.id("photoId")}
             require(a.text("sourceSha256")==photo.sha256)
             require(MarkCodec.decode(a.getJSONArray("marks")).isNotEmpty())
             val f=s.file(a.text("path"));val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
@@ -283,7 +314,7 @@ object Container {
             require(bounds.outMimeType=="image/png"&&bounds.outWidth in 1..2400&&bounds.outHeight in 1..2400)
         }
         require(before==null||before.inspection.propertyId==after.inspection.propertyId)
-        listOfNotNull(after,before).flatMap{it.rooms}.flatMap{it.items}.flatMap{it.photos}.forEach{p->
+        allPhotos.forEach{p->
             refs.add(p.original);verified(p.original,p.sha256)
         }
         // Optional interoperable attachments and annotated images are immutable referenced assets.

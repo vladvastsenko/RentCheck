@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Dokumento tipas</string>
     <string name="pdf_reset_layout">Atkurti numatytąjį maketą</string>
     <string name="pdf_source_signatures">Šie parašai priklauso pradinei patikrai, o ne šiam atskiram išrašui.</string>
+    <string name="inventory_category">Kategorija</string>
+    <string name="inventory_manufacturer">Gamintojas</string>
+    <string name="inventory_model">Modelis</string>
+    <string name="inventory_serial">Serijos numeris</string>
+    <string name="inventory_barcode">Brūkšninis / QR kodas</string>
+    <string name="inventory_value">Numatoma vertė</string>
+    <string name="inventory_electronics">Elektronika</string>
+    <string name="inventory_dishes">Indai ir virtuvės reikmenys</string>
+    <string name="inventory_decor">Interjero daiktai</string>
+    <string name="inventory_tools">Įrankiai</string>
+    <string name="inventory_scan_code">Nuskaityti brūkšninį arba QR kodą</string>
+    <string name="inventory_scan_text">Atpažinti tekstą nuotraukoje</string>
+    <string name="inventory_scan_failed">Nerasta įskaitomo kodo ar teksto. Bandykite aiškesnę nuotrauką.</string>
+    <string name="inventory_use_text">Naudoti atpažintą tekstą</string>
+    <string name="inventory_value_invalid">Įveskite tinkamą neneigiamą vertę ir trijų raidžių valiutos kodą.</string>
 </resources>

@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Dokumenttype</string>
     <string name="pdf_reset_layout">Gjenopprett standardoppsett</string>
     <string name="pdf_source_signatures">Disse signaturene tilhører den opprinnelige kontrollen, ikke dette separate utdraget.</string>
+    <string name="inventory_category">Kategori</string>
+    <string name="inventory_manufacturer">Produsent</string>
+    <string name="inventory_model">Modell</string>
+    <string name="inventory_serial">Serienummer</string>
+    <string name="inventory_barcode">Strekkode / QR-kode</string>
+    <string name="inventory_value">Anslått verdi</string>
+    <string name="inventory_electronics">Elektronikk</string>
+    <string name="inventory_dishes">Servise og kjøkkenutstyr</string>
+    <string name="inventory_decor">Interiørartikler</string>
+    <string name="inventory_tools">Verktøy</string>
+    <string name="inventory_scan_code">Skann strekkode eller QR-kode</string>
+    <string name="inventory_scan_text">Les tekst fra et bilde</string>
+    <string name="inventory_scan_failed">Ingen lesbar kode eller tekst funnet. Prøv et tydeligere bilde.</string>
+    <string name="inventory_use_text">Bruk gjenkjent tekst</string>
+    <string name="inventory_value_invalid">Angi en gyldig ikke-negativ verdi og en valutakode på tre bokstaver.</string>
 </resources>

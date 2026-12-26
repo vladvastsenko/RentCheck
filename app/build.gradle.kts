@@ -11,8 +11,8 @@ android {
         applicationId = "fi.vladi.rentpdf"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.4.7"
+        versionCode = 12
+        versionName = "0.4.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -23,6 +23,7 @@ android {
             buildConfigField("boolean", "DEVELOPER_PREMIUM", "true")
         }
     }
+    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/ocr-assets"))
     sourceSets.getByName("androidTest").assets.srcDirs("schemas","../docs/fixtures")
     bundle { language { enableSplit = false } }
     buildFeatures { compose = true; buildConfig = true }
@@ -43,6 +44,8 @@ dependencies {
     implementation("androidx.room:room-ktx:2.8.4")
     kapt("androidx.room:room-compiler:2.8.4")
     implementation("androidx.exifinterface:exifinterface:1.4.1")
+    implementation("com.google.zxing:core:3.5.4")
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation(platform("androidx.compose:compose-bom:2025.10.01"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
@@ -53,3 +56,12 @@ val blockPrototypeRelease by tasks.registering {
     doLast { error("Prototype only: production release is disabled until billing, privacy and release QA are complete.") }
 }
 tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(blockPrototypeRelease) }
+
+// The same pinned Tesseract model revision as MyNest; no runtime network dependency.
+val prepareOcrModels by tasks.registering(Exec::class) {
+    val output = layout.buildDirectory.dir("generated/ocr-assets")
+    inputs.file(rootProject.file("scripts/prepare_ocr.py"))
+    outputs.dir(output)
+    commandLine("python3", rootProject.file("scripts/prepare_ocr.py"), output.get().asFile)
+}
+tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(prepareOcrModels) }

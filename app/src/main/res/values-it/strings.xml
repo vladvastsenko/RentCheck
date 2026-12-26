@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Tipo di documento</string>
     <string name="pdf_reset_layout">Ripristina layout predefinito</string>
     <string name="pdf_source_signatures">Queste firme appartengono all’ispezione originale, non a questo estratto separato.</string>
+    <string name="inventory_category">Categoria</string>
+    <string name="inventory_manufacturer">Produttore</string>
+    <string name="inventory_model">Modello</string>
+    <string name="inventory_serial">Numero di serie</string>
+    <string name="inventory_barcode">Codice a barre / codice QR</string>
+    <string name="inventory_value">Valore stimato</string>
+    <string name="inventory_electronics">Elettronica</string>
+    <string name="inventory_dishes">Stoviglie e utensili da cucina</string>
+    <string name="inventory_decor">Oggetti di arredamento</string>
+    <string name="inventory_tools">Attrezzi</string>
+    <string name="inventory_scan_code">Scansiona codice a barre o QR</string>
+    <string name="inventory_scan_text">Riconosci testo da una foto</string>
+    <string name="inventory_scan_failed">Nessun codice o testo leggibile trovato. Prova una foto più nitida.</string>
+    <string name="inventory_use_text">Usa il testo riconosciuto</string>
+    <string name="inventory_value_invalid">Inserisci un valore non negativo valido e un codice valuta di tre lettere.</string>
 </resources>

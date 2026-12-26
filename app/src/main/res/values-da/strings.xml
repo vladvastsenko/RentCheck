@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Dokumenttype</string>
     <string name="pdf_reset_layout">Gendan standardlayout</string>
     <string name="pdf_source_signatures">Disse underskrifter hører til den oprindelige inspektion, ikke til dette særskilte uddrag.</string>
+    <string name="inventory_category">Kategori</string>
+    <string name="inventory_manufacturer">Producent</string>
+    <string name="inventory_model">Model</string>
+    <string name="inventory_serial">Serienummer</string>
+    <string name="inventory_barcode">Stregkode / QR-kode</string>
+    <string name="inventory_value">Anslået værdi</string>
+    <string name="inventory_electronics">Elektronik</string>
+    <string name="inventory_dishes">Service og køkkenudstyr</string>
+    <string name="inventory_decor">Interiørgenstande</string>
+    <string name="inventory_tools">Værktøj</string>
+    <string name="inventory_scan_code">Scan stregkode eller QR-kode</string>
+    <string name="inventory_scan_text">Læs tekst fra et foto</string>
+    <string name="inventory_scan_failed">Ingen læsbar kode eller tekst fundet. Prøv et tydeligere foto.</string>
+    <string name="inventory_use_text">Brug genkendt tekst</string>
+    <string name="inventory_value_invalid">Angiv en gyldig ikke-negativ værdi og en valutakode på tre bogstaver.</string>
 </resources>

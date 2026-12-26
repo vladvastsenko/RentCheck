@@ -51,7 +51,7 @@ jobs:
           script: |
             adb logcat -G 8M || true
             ./gradlew --no-daemon :app:connectedDebugAndroidTest
-            adb logcat -d -v raw -s 'RentPDF-QA:I' '*:S' > app/build/outputs/qa-pdf.log && python3 scripts/extract-pdf-sample.py app/build/outputs/qa-pdf.log app/build/outputs/RentPDF-layout-sample.pdf || echo '::warning::Synthetic PDF sample could not be exported'
+            python3 scripts/extract-pdf-sample.py "$(find app/build/outputs/androidTest-results/connected -name '*PdfPresentationTest-renderAllLanguagesAndProfessionalComparisonSample.txt' -print -quit)" app/build/outputs/RentPDF-layout-sample.pdf || echo '::warning::Synthetic PDF sample could not be exported'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

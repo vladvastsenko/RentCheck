@@ -296,4 +296,19 @@
     <string name="pdf_report_type">Вид документ</string>
     <string name="pdf_reset_layout">Възстановяване на стандартното оформление</string>
     <string name="pdf_source_signatures">Тези подписи са от първоначалната проверка, а не от този отделен извлек.</string>
+    <string name="inventory_category">Категория</string>
+    <string name="inventory_manufacturer">Производител</string>
+    <string name="inventory_model">Модел</string>
+    <string name="inventory_serial">Сериен номер</string>
+    <string name="inventory_barcode">Баркод / QR код</string>
+    <string name="inventory_value">Приблизителна стойност</string>
+    <string name="inventory_electronics">Електроника</string>
+    <string name="inventory_dishes">Съдове и кухненски принадлежности</string>
+    <string name="inventory_decor">Предмети за интериора</string>
+    <string name="inventory_tools">Инструменти</string>
+    <string name="inventory_scan_code">Сканиране на баркод или QR код</string>
+    <string name="inventory_scan_text">Разпознаване на текст от снимка</string>
+    <string name="inventory_scan_failed">Не е намерен четлив код или текст. Опитайте по-ясна снимка.</string>
+    <string name="inventory_use_text">Използване на разпознатия текст</string>
+    <string name="inventory_value_invalid">Въведете валидна неотрицателна стойност и трибуквен валутен код.</string>
 </resources>
