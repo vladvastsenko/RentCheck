@@ -47,6 +47,8 @@ class DeviceSigningTest{
             invitation.useDevice(device)
             assertFalse(invitation.canDecide(ids[0]));assertTrue(invitation.canDecide(ids[1]))
             assertFalse(invitation.canDecide(ids[2]))
+            val expected=instrumentation.context.assets.open("v3-canonical-payload.sha256").bufferedReader().use{it.readText().trim()}
+            assertEquals(expected,first.hash)
             assertEquals(first.hash,second.hash)
             assertThrows(ExchangeConflict::class.java){first.merge(conflict)}
             assertEquals(1,first.signed.size)
@@ -55,6 +57,13 @@ class DeviceSigningTest{
             first.useDevice(device);first.sign(ids[2],ink,true)
             assertTrue(first.allSigned)
             clone(first).useClose{assertTrue(it.allSigned)}
+            fixture("v3-lease-signed.rentpdf").useClose{lease->
+                assertTrue(lease.allSigned)
+                assertEquals("750.00",lease.lease!!.rent)
+                assertEquals("Synthetic terms\nNo legal interpretation.",lease.lease!!.terms)
+                val leaseHash=instrumentation.context.assets.open("v3-lease-canonical-payload.sha256").bufferedReader().use{it.readText().trim()}
+                assertEquals(leaseHash,lease.hash)
+            }
         }finally{listOf(first,second,invitation,conflict).forEach{it.close()}}
     }
     @Test fun actualAndroidBindingSurvivesReopeningImportsAndRevision(){

@@ -113,7 +113,8 @@ The independently generated fixtures under `docs/fixtures` are:
   copies with different tags; the union has two decisions.
 - v3-same-device-conflict.rentpdf: individually valid copy whose tag equals
   the owner's in the parallel copy; merging those copies must fail.
-- v3-canonical-payload.json and .sha256: canonical-byte/hash test vector.
+- v3-canonical-payload.json and .sha256: canonical-byte/hash test vector, including a C0 control character.
+- v3-lease-signed.rentpdf and v3-lease-canonical-payload.json / .sha256: fully signed lease and its independent canonical hash vector.
 
 Regenerate with `python3 scripts/generate-v3-fixtures.py`. Fixture data is
 synthetic, including device tags and signature images. Real Android-to-iOS
