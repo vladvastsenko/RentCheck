@@ -27,7 +27,8 @@ data class Inspection(
     val propertyName: String, val address: String, val owner: String, val tenant: String,
     val createdAt: Long = System.currentTimeMillis(), val completedAt: Long? = null,
     val revisionOf: String? = null, @ColumnInfo(defaultValue="1") val revision: Int = 1,
-    @ColumnInfo(defaultValue="''") val observedDate:String = ""
+    @ColumnInfo(defaultValue="''") val observedDate:String = "",
+    val layoutTemplateId:String? = null
 )
 @Entity(tableName="inspection_rooms", foreignKeys=[ForeignKey(entity=Inspection::class,parentColumns=["id"],childColumns=["inspectionId"],onDelete=ForeignKey.CASCADE)], indices=[Index("inspectionId"),Index(value=["inspectionId","sourceId"],unique=true)])
 data class InspectionRoom(@PrimaryKey val id: String = newId(), val inspectionId: String, val sourceId: String, val kind: String, val name: String = "")

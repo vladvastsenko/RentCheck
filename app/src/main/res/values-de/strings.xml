@@ -235,7 +235,7 @@
     <string name="plan_year">Jahr</string>
     <string name="plan_trial">%1$d Tage kostenlos testen</string>
     <string name="plan_sign_free">Empfang und Unterzeichnung von Dokumenten sind immer kostenlos.</string>
-    <string name="plan_payments_disabled">Geplante Tarife. Zahlungen und Werbung sind deaktiviert; Vorlagen und Drive sind in Entwicklung.</string>
+    <string name="plan_payments_disabled">Geplante Tarife. Zahlungen und Werbung sind deaktiviert.</string>
     <string name="plan_limit">Ein aktives Objekt ist erlaubt. Archiviere es oder wähle einen anderen Tarif.</string>
     <string name="plan_active">Aktiv</string>
     <string name="plan_archive">Objekt archivieren</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Geräte-PIN verwenden</string>
     <string name="protection_unavailable">Richten Sie die Android-Bildschirmsperre ein oder stellen Sie sie wieder her, um den Schutz zu nutzen.</string>
     <string name="protection_failed">Authentifizierung nicht abgeschlossen.</string>
+    <string name="templates_title">Prüfvorlagen</string>
+    <string name="template_new">Neue Vorlage</string>
+    <string name="template_empty">Keine gespeicherten Vorlagen.</string>
+    <string name="template_premium">Eigene Vorlagen erstellen und nutzen erfordert Premium.</string>
+    <string name="template_delete_note">Vorlage löschen? Bestehende Prüfungen bleiben unverändert.</string>
+    <string name="template_structure_note">Nur die Struktur der Räume und Prüfpunkte wird verwendet. Objekträume, Bewertungen, Fotos und Unterschriften bleiben unverändert.</string>
+    <string name="template_required">Geben Sie einen Namen ein und fügen Sie mindestens einen Raum mit Prüfpunkten in jedem Raum hinzu.</string>
+    <string name="template_property_layout">Raumliste des Objekts</string>
+    <string name="template_from_inspection">Als Vorlage speichern</string>
+    <string name="template_elements_count">Prüfpunkte: %1$d</string>
 </resources>

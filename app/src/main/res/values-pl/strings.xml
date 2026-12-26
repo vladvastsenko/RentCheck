@@ -235,7 +235,7 @@
     <string name="plan_year">rok</string>
     <string name="plan_trial">%1$d dni bezpłatnej próby</string>
     <string name="plan_sign_free">Odbieranie i podpisywanie dokumentów jest zawsze bezpłatne.</string>
-    <string name="plan_payments_disabled">Planowane plany. Płatności i reklamy wyłączone; szablony i Drive w przygotowaniu.</string>
+    <string name="plan_payments_disabled">Planowane taryfy. Płatności i reklamy są wyłączone.</string>
     <string name="plan_limit">Dozwolony jest jeden aktywny obiekt. Zarchiwizuj go lub wybierz inny plan.</string>
     <string name="plan_active">Aktywny</string>
     <string name="plan_archive">Archiwizuj obiekt</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Użyj PIN-u urządzenia</string>
     <string name="protection_unavailable">Skonfiguruj lub przywróć blokadę ekranu Androida, aby używać ochrony.</string>
     <string name="protection_failed">Uwierzytelnianie nie zostało zakończone.</string>
+    <string name="templates_title">Szablony kontroli</string>
+    <string name="template_new">Nowy szablon</string>
+    <string name="template_empty">Brak zapisanych szablonów.</string>
+    <string name="template_premium">Tworzenie i używanie własnych szablonów wymaga Premium.</string>
+    <string name="template_delete_note">Usunąć szablon? Istniejące kontrole nie ulegną zmianie.</string>
+    <string name="template_structure_note">Używana jest tylko struktura pomieszczeń i elementów. Pomieszczenia nieruchomości, oceny, zdjęcia i podpisy pozostają bez zmian.</string>
+    <string name="template_required">Wpisz nazwę i dodaj co najmniej jedno pomieszczenie z elementami w każdym pomieszczeniu.</string>
+    <string name="template_property_layout">Lista pomieszczeń nieruchomości</string>
+    <string name="template_from_inspection">Zapisz jako szablon</string>
+    <string name="template_elements_count">Elementy: %1$d</string>
 </resources>

@@ -235,7 +235,7 @@
     <string name="plan_year">vuosi</string>
     <string name="plan_trial">%1$d päivän ilmainen kokeilu</string>
     <string name="plan_sign_free">Asiakirjojen vastaanottaminen ja allekirjoittaminen ovat aina ilmaisia.</string>
-    <string name="plan_payments_disabled">Suunnitellut tilaukset. Maksut ja mainokset eivät ole käytössä; mallit ja Drive ovat kehitteillä.</string>
+    <string name="plan_payments_disabled">Suunnitellut tilaukset. Maksut ja mainokset eivät ole käytössä.</string>
     <string name="plan_limit">Yksi aktiivinen kohde on sallittu. Arkistoi se tai valitse toinen tilaus.</string>
     <string name="plan_active">Aktiivinen</string>
     <string name="plan_archive">Arkistoi kohde</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Käytä laitteen PIN-koodia</string>
     <string name="protection_unavailable">Määritä tai palauta Androidin näytön lukitus käyttääksesi suojausta.</string>
     <string name="protection_failed">Tunnistautumista ei suoritettu loppuun.</string>
+    <string name="templates_title">Tarkastuspohjat</string>
+    <string name="template_new">Uusi pohja</string>
+    <string name="template_empty">Ei tallennettuja pohjia.</string>
+    <string name="template_premium">Omien pohjien luominen ja käyttö vaatii Premiumin.</string>
+    <string name="template_delete_note">Poistetaanko pohja? Aiemmat tarkastukset eivät muutu.</string>
+    <string name="template_structure_note">Vain huoneiden ja kohteiden rakenne kopioidaan. Kiinteistön huoneet, arviot, kuvat ja allekirjoitukset eivät muutu.</string>
+    <string name="template_required">Anna nimi ja lisää vähintään yksi huone sekä kohteita jokaiseen huoneeseen.</string>
+    <string name="template_property_layout">Kiinteistön huoneluettelo</string>
+    <string name="template_from_inspection">Tallenna pohjaksi</string>
+    <string name="template_elements_count">Kohteita: %1$d</string>
 </resources>

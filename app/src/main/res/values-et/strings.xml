@@ -235,7 +235,7 @@
     <string name="plan_year">aasta</string>
     <string name="plan_trial">%1$d päeva tasuta prooviperioodi</string>
     <string name="plan_sign_free">Dokumentide vastuvõtmine ja allkirjastamine on alati tasuta.</string>
-    <string name="plan_payments_disabled">Kavandatud paketid. Maksed ja reklaamid on välja lülitatud; mallid ja Drive on arendamisel.</string>
+    <string name="plan_payments_disabled">Kavandatud paketid. Maksed ja reklaamid on välja lülitatud.</string>
     <string name="plan_limit">Lubatud on üks aktiivne objekt. Arhiveeri see või vali teine pakett.</string>
     <string name="plan_active">Aktiivne</string>
     <string name="plan_archive">Arhiveeri objekt</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Kasuta seadme PIN-i</string>
     <string name="protection_unavailable">Kaitse kasutamiseks seadista või taasta Androidi ekraanilukk.</string>
     <string name="protection_failed">Autentimist ei lõpetatud.</string>
+    <string name="templates_title">Kontrollimallid</string>
+    <string name="template_new">Uus mall</string>
+    <string name="template_empty">Salvestatud malle pole.</string>
+    <string name="template_premium">Oma mallide loomine ja kasutamine nõuab Premiumi.</string>
+    <string name="template_delete_note">Kas kustutada mall? Olemasolevad kontrollid ei muutu.</string>
+    <string name="template_structure_note">Kasutatakse ainult ruumide ja elementide struktuuri. Objekti ruumid, hinnangud, fotod ja allkirjad ei muutu.</string>
+    <string name="template_required">Sisesta nimi, lisa vähemalt üks ruum ja elemendid igasse ruumi.</string>
+    <string name="template_property_layout">Objekti ruumide loend</string>
+    <string name="template_from_inspection">Salvesta mallina</string>
+    <string name="template_elements_count">Elemente: %1$d</string>
 </resources>

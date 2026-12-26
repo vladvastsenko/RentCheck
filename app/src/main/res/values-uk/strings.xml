@@ -235,7 +235,7 @@
     <string name="plan_year">рік</string>
     <string name="plan_trial">%1$d днів безкоштовного пробного періоду</string>
     <string name="plan_sign_free">Отримання та підписання документів завжди безкоштовні.</string>
-    <string name="plan_payments_disabled">Заплановані тарифи. Платежі та реклама вимкнені; шаблони й Drive розробляються.</string>
+    <string name="plan_payments_disabled">Заплановані тарифи. Платежі та реклама вимкнені.</string>
     <string name="plan_limit">Дозволено один активний об’єкт. Архівуйте його або оберіть інший тариф.</string>
     <string name="plan_active">Активний</string>
     <string name="plan_archive">Архівувати об’єкт</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Використати PIN-код пристрою</string>
     <string name="protection_unavailable">Для захисту налаштуйте або відновіть блокування екрана Android.</string>
     <string name="protection_failed">Автентифікацію не завершено.</string>
+    <string name="templates_title">Шаблони перевірок</string>
+    <string name="template_new">Новий шаблон</string>
+    <string name="template_empty">Немає збережених шаблонів.</string>
+    <string name="template_premium">Створення та використання власних шаблонів доступні у Premium.</string>
+    <string name="template_delete_note">Видалити шаблон? Наявні перевірки не зміняться.</string>
+    <string name="template_structure_note">Використовується лише структура приміщень та елементів. Приміщення об’єкта, оцінки, фотографії та підписи не змінюються.</string>
+    <string name="template_required">Введіть назву, додайте хоча б одне приміщення та елементи в кожне приміщення.</string>
+    <string name="template_property_layout">Приміщення об’єкта</string>
+    <string name="template_from_inspection">Зберегти як шаблон</string>
+    <string name="template_elements_count">Елементів: %1$d</string>
 </resources>

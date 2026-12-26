@@ -235,7 +235,7 @@
     <string name="plan_year">year</string>
     <string name="plan_trial">%1$d-day free trial</string>
     <string name="plan_sign_free">Signing and receiving documents are always free.</string>
-    <string name="plan_payments_disabled">Planned plans. Payments and ads are disabled; templates and Drive are in development.</string>
+    <string name="plan_payments_disabled">Planned plans. Payments and ads are disabled.</string>
     <string name="plan_limit">One active property is allowed. Archive it or choose another plan.</string>
     <string name="plan_active">Active</string>
     <string name="plan_archive">Archive property</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Use device PIN</string>
     <string name="protection_unavailable">Set up or restore your Android screen lock to use protection.</string>
     <string name="protection_failed">Authentication was not completed.</string>
+    <string name="templates_title">Inspection templates</string>
+    <string name="template_new">New template</string>
+    <string name="template_empty">No saved templates.</string>
+    <string name="template_premium">Creating and using custom templates requires Premium.</string>
+    <string name="template_delete_note">Delete this template? Existing inspections will not change.</string>
+    <string name="template_structure_note">Only room and item structure is used. Property rooms, assessments, photos and signatures do not change.</string>
+    <string name="template_required">Enter a name and add at least one room with items to every room.</string>
+    <string name="template_property_layout">Property room list</string>
+    <string name="template_from_inspection">Save as template</string>
+    <string name="template_elements_count">Items: %1$d</string>
 </resources>

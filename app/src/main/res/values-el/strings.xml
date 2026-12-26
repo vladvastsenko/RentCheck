@@ -235,7 +235,7 @@
     <string name="plan_year">έτος</string>
     <string name="plan_trial">%1$d ημέρες δωρεάν δοκιμής</string>
     <string name="plan_sign_free">Η λήψη και η υπογραφή εγγράφων είναι πάντα δωρεάν.</string>
-    <string name="plan_payments_disabled">Προγραμματισμένες επιλογές. Πληρωμές και διαφημίσεις ανενεργές· πρότυπα και Drive υπό ανάπτυξη.</string>
+    <string name="plan_payments_disabled">Προγραμματισμένα πακέτα. Οι πληρωμές και οι διαφημίσεις είναι απενεργοποιημένες.</string>
     <string name="plan_limit">Επιτρέπεται ένα ενεργό ακίνητο. Αρχειοθετήστε το ή επιλέξτε άλλο πρόγραμμα.</string>
     <string name="plan_active">Ενεργό</string>
     <string name="plan_archive">Αρχειοθέτηση ακινήτου</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Χρήση PIN συσκευής</string>
     <string name="protection_unavailable">Ρυθμίστε ή επαναφέρετε το κλείδωμα οθόνης Android για χρήση της προστασίας.</string>
     <string name="protection_failed">Ο έλεγχος ταυτότητας δεν ολοκληρώθηκε.</string>
+    <string name="templates_title">Πρότυπα επιθεωρήσεων</string>
+    <string name="template_new">Νέο πρότυπο</string>
+    <string name="template_empty">Δεν υπάρχουν αποθηκευμένα πρότυπα.</string>
+    <string name="template_premium">Η δημιουργία και χρήση προσαρμοσμένων προτύπων απαιτεί Premium.</string>
+    <string name="template_delete_note">Διαγραφή προτύπου; Οι υπάρχουσες επιθεωρήσεις δεν θα αλλάξουν.</string>
+    <string name="template_structure_note">Χρησιμοποιείται μόνο η δομή χώρων και στοιχείων. Οι χώροι του ακινήτου, οι αξιολογήσεις, οι φωτογραφίες και οι υπογραφές δεν αλλάζουν.</string>
+    <string name="template_required">Εισαγάγετε όνομα και προσθέστε τουλάχιστον έναν χώρο με στοιχεία σε κάθε χώρο.</string>
+    <string name="template_property_layout">Λίστα χώρων ακινήτου</string>
+    <string name="template_from_inspection">Αποθήκευση ως πρότυπο</string>
+    <string name="template_elements_count">Στοιχεία: %1$d</string>
 </resources>

@@ -235,7 +235,7 @@
     <string name="plan_year">ano</string>
     <string name="plan_trial">%1$d dias de teste gratuito</string>
     <string name="plan_sign_free">Receber e assinar documentos é sempre gratuito.</string>
-    <string name="plan_payments_disabled">Planos previstos. Pagamentos e publicidade desativados; modelos e Drive em desenvolvimento.</string>
+    <string name="plan_payments_disabled">Planos previstos. Pagamentos e publicidade desativados.</string>
     <string name="plan_limit">É permitido um imóvel ativo. Arquive-o ou escolha outro plano.</string>
     <string name="plan_active">Ativo</string>
     <string name="plan_archive">Arquivar imóvel</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Usar PIN do dispositivo</string>
     <string name="protection_unavailable">Configure ou restaure o bloqueio de ecrã Android para usar a proteção.</string>
     <string name="protection_failed">Autenticação não concluída.</string>
+    <string name="templates_title">Modelos de inspeção</string>
+    <string name="template_new">Novo modelo</string>
+    <string name="template_empty">Sem modelos guardados.</string>
+    <string name="template_premium">Criar e usar modelos personalizados requer Premium.</string>
+    <string name="template_delete_note">Eliminar o modelo? As inspeções existentes não serão alteradas.</string>
+    <string name="template_structure_note">Só se utiliza a estrutura das divisões e dos elementos. Divisões do imóvel, avaliações, fotos e assinaturas não mudam.</string>
+    <string name="template_required">Introduza um nome e adicione pelo menos uma divisão com elementos em cada divisão.</string>
+    <string name="template_property_layout">Lista de divisões do imóvel</string>
+    <string name="template_from_inspection">Guardar como modelo</string>
+    <string name="template_elements_count">Elementos: %1$d</string>
 </resources>

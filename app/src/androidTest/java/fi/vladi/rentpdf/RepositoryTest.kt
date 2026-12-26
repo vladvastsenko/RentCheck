@@ -80,6 +80,48 @@ class RepositoryTest {
             assertEquals(Condition.DAMAGED.name,detail.rooms.first().items.first().item.condition)
         } finally { db.close();ctx.deleteDatabase(name) }
     }
+    @Test fun templateSnapshotsAreIndependentAndBaselineSurvivesDowngradeAndDeletion()=runBlocking{
+        val db=Room.inMemoryDatabaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext,RentDatabase::class.java).build()
+        try{
+            val repo=Repository(db);val premium=Entitlement(Plan.PREMIUM);val free=Entitlement(Plan.FREE)
+            val p=Property(name="Apartment");repo.dao.saveProperty(p)
+            repo.dao.saveRoom(RoomSpec(propertyId=p.id,kind=RoomKind.GARAGE.name))
+            val element=TemplateElement(kind=ElementKind.OTHER.name,name="Door seal")
+            val room=TemplateRoom(kind=RoomKind.KITCHEN.name,elements=listOf(element))
+            val tpl=InspectionTemplate(name="Custom kitchen",layout=TemplateCodec.encode(listOf(room)))
+            assertTrue(runCatching{repo.saveTemplate(tpl,free)}.isFailure)
+            repo.saveTemplate(tpl,premium)
+            assertTrue(runCatching{repo.start(p.id,CheckKind.MOVE_IN,null,entitlement=free,templateId=tpl.id)}.isFailure)
+            val id=repo.start(p.id,CheckKind.MOVE_IN,null,entitlement=premium,templateId=tpl.id)
+            val original=repo.dao.load(id)!!.rooms.single()
+            assertEquals(room.id,original.room.sourceId);assertEquals(element.id,original.items.single().item.logicalId)
+            assertEquals("Door seal",original.items.single().item.name)
+            repo.update(original.items.single().item.copy(comment="Private observation",condition=Condition.GOOD.name))
+            repo.finish(id)
+            val from=TemplateCodec.fromInspection(repo.dao.load(id)!!)
+            assertFalse(TemplateCodec.encode(from).contains("Private observation"))
+            assertNotEquals(room.id,from.single().id)
+            val changed=room.copy(name="Different room",elements=listOf(element.copy(name="New name"),TemplateElement(kind="FLOOR")))
+            repo.saveTemplate(tpl.copy(layout=TemplateCodec.encode(listOf(changed))),premium)
+            val next=repo.start(p.id,CheckKind.PERIODIC,null,entitlement=premium,templateId=tpl.id)
+            assertEquals("New name",repo.dao.load(next)!!.rooms.single().items.first{it.item.logicalId==element.id}.item.name)
+            assertEquals("Door seal",repo.dao.load(id)!!.rooms.single().items.single().item.name)
+            repo.deleteTemplate(tpl.id)
+            assertNull(repo.dao.inspectionTemplate(tpl.id))
+            val out=repo.start(p.id,CheckKind.MOVE_OUT,id,entitlement=free)
+            val result=repo.dao.load(out)!!
+            assertEquals(tpl.id,result.inspection.layoutTemplateId)
+            assertEquals(original.room.sourceId,result.rooms.single().room.sourceId)
+            assertEquals(element.id,result.rooms.single().items.single().item.logicalId)
+            assertEquals("UNCHECKED",result.rooms.single().items.single().item.condition)
+            assertEquals("",result.rooms.single().items.single().item.comment)
+            assertTrue(result.allPhotos().isEmpty())
+            repo.addInspectionRoom(out,RoomKind.OTHER,"Added")
+            assertEquals("GARAGE",repo.dao.roomList(p.id).single().kind)
+            assertEquals("Private observation",repo.dao.load(id)!!.rooms.single().items.single().item.comment)
+            assertTrue(runCatching{repo.saveTemplate(tpl.copy(layout=TemplateCodec.encode(listOf(room,room))),premium)}.isFailure)
+        }finally{db.close()}
+    }
     @Test fun freePropertyLimitPreservesExistingDraftsAndPersonalAccess()=runBlocking{
         val db=Room.inMemoryDatabaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext,RentDatabase::class.java).build()
         try{

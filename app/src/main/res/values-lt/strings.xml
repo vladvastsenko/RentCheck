@@ -235,7 +235,7 @@
     <string name="plan_year">metai</string>
     <string name="plan_trial">%1$d dienų nemokamas bandymas</string>
     <string name="plan_sign_free">Dokumentų gavimas ir pasirašymas visada nemokamas.</string>
-    <string name="plan_payments_disabled">Planuojami planai. Mokėjimai ir reklamos išjungti; šablonai ir Drive kuriami.</string>
+    <string name="plan_payments_disabled">Planuojami planai. Mokėjimai ir reklama išjungti.</string>
     <string name="plan_limit">Leidžiamas vienas aktyvus objektas. Archyvuokite jį arba rinkitės kitą planą.</string>
     <string name="plan_active">Aktyvus</string>
     <string name="plan_archive">Archyvuoti objektą</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Naudoti įrenginio PIN</string>
     <string name="protection_unavailable">Norėdami naudoti apsaugą, nustatykite arba atkurkite Android ekrano užraktą.</string>
     <string name="protection_failed">Tapatybės patvirtinimas nebaigtas.</string>
+    <string name="templates_title">Patikrų šablonai</string>
+    <string name="template_new">Naujas šablonas</string>
+    <string name="template_empty">Išsaugotų šablonų nėra.</string>
+    <string name="template_premium">Nuosaviems šablonams kurti ir naudoti reikalinga Premium.</string>
+    <string name="template_delete_note">Ištrinti šabloną? Esamos patikros nepasikeis.</string>
+    <string name="template_structure_note">Naudojama tik patalpų ir elementų struktūra. Objekto patalpos, vertinimai, nuotraukos ir parašai nesikeičia.</string>
+    <string name="template_required">Įveskite pavadinimą ir pridėkite bent vieną patalpą su elementais kiekvienoje patalpoje.</string>
+    <string name="template_property_layout">Objekto patalpų sąrašas</string>
+    <string name="template_from_inspection">Išsaugoti kaip šabloną</string>
+    <string name="template_elements_count">Elementų: %1$d</string>
 </resources>

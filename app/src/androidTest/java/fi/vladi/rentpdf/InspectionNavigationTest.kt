@@ -210,8 +210,32 @@ class InspectionNavigationTest {
         tap("pdf-zoom-in")
         ui.onNodeWithTag("pdf-zoom-reset").assertTextContains("150 %")
         tap("pdf-preview-close")
-
-
-
+        tap("navigate-back");tap("navigate-back");tap("navigate-back")
+        waitFor("home-screen")
+        ui.onNodeWithTag("home-screen").performScrollToNode(hasTestTag("home-templates"))
+        tap("home-templates");tap("template-new")
+        waitFor("template-editor")
+        ui.onNodeWithTag("template-name").performTextInput("UI template")
+        ui.onNodeWithTag("template-editor").performScrollToNode(hasTestTag("template-room-add"))
+        tap("template-room-add");tap("template-room-confirm")
+        waitFor("template-room-editor")
+        ui.onNodeWithTag("template-room-editor").performScrollToNode(hasTestTag("template-element-add"))
+        tap("template-element-add")
+        ui.onNodeWithTag("template-element-name").performTextInput("Window seal")
+        tap("template-element-confirm")
+        ui.onNodeWithTag("template-room-editor").performScrollToNode(hasTestTag("template-room-done"))
+        tap("template-room-done")
+        ui.onNodeWithTag("template-editor").performScrollToNode(hasTestTag("template-save"))
+        tap("template-save")
+        waitFor("templates-screen")
+        val tpl=runBlocking{dao.inspectionTemplates().first().single{it.name=="UI template"}}
+        assertTrue(TemplateCodec.decode(tpl.layout).single().elements.any{it.name=="Window seal"})
+        tap("navigate-back");tap("new-check")
+        ui.onNodeWithTag("select-template").performScrollTo()
+        tap("select-template");tap("select-template-"+tpl.id)
+        ui.onNodeWithTag("start-inspection").performScrollTo();tap("start-inspection")
+        waitFor("inspection-screen")
+        val templated=runBlocking{dao.inspections().first().single{it.layoutTemplateId==tpl.id}}
+        assertTrue(runBlocking{dao.load(templated.id)!!.rooms.single().items.any{it.item.name=="Window seal"}})
     }
 }

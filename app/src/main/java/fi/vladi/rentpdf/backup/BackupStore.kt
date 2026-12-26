@@ -33,7 +33,7 @@ object BackupSchema {
     val tables=linkedMapOf(
         "properties" to "id name address type area owner tenant contact leaseStart leaseEnd deposit currency",
         "rooms" to "id propertyId kind name",
-        "inspections" to "id propertyId kind baselineId propertyName address owner tenant createdAt completedAt revisionOf revision observedDate",
+        "inspections" to "id propertyId kind baselineId propertyName address owner tenant createdAt completedAt revisionOf revision observedDate layoutTemplateId",
         "inspection_rooms" to "id inspectionId sourceId kind name",
         "items" to "id roomId logicalId kind name condition comment damageSize needsRepair repairCost repairDue repairStatus",
         "photos" to "id itemId original preview createdAt sha256 capturedAt annotation annotationSha256 marks",
@@ -41,10 +41,11 @@ object BackupSchema {
         "record_photos" to "id inspectionId recordId original preview createdAt sha256 capturedAt",
         "signatures" to "id inspectionId name role strokes signedAt",
         "calendar_events" to "id propertyId kind title date note done",
-        "imported_documents" to "id propertyId name mime size sha256 addedAt"
+        "imported_documents" to "id propertyId name mime size sha256 addedAt",
+        "inspection_templates" to "id name layout"
     ).mapValues{it.value.split(" ")}
     val numbers=setOf("createdAt","completedAt","revision","needsRepair","signedAt","done","size","addedAt")
-    private val nullable=setOf("baselineId","completedAt","revisionOf","capturedAt","annotation")
+    private val nullable=setOf("baselineId","completedAt","revisionOf","capturedAt","annotation","layoutTemplateId")
     fun canBeNull(table:String,column:String)=column in nullable||(column=="propertyId"&&table in setOf("calendar_events","imported_documents"))
     fun safePath(path:String):Boolean{
         if(path.length>512||path.contains('\\')||path.any{it.code<32})return false
@@ -146,8 +147,16 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
         try{
             val data=db.withTransaction{snapshot(db.openHelper.writableDatabase)}
             val profile=presentation?.sanitized()
-            val version=if(profile==null)2 else 3
-            if(profile!=null)data.put("version",version).put("presentation",profile.json())
+            val tables=data.getJSONObject("tables")
+            val inspections=tables.getJSONArray("inspections")
+            val hasTemplates=tables.getJSONArray("inspection_templates").length()>0||(0 until inspections.length()).any{!inspections.getJSONObject(it).isNull("layoutTemplateId")}
+            val version=if(hasTemplates)4 else if(profile==null)2 else 3
+            if(!hasTemplates){
+                tables.remove("inspection_templates")
+                for(i in 0 until inspections.length())inspections.getJSONObject(i).remove("layoutTemplateId")
+            }
+            data.put("version",version)
+            if(profile!=null)data.put("presentation",profile.json())
             val bytes=data.toString().toByteArray(Charsets.UTF_8);require(bytes.size<=maxJson)
             val zip=File(stage,"payload.zip")
             val entries=linkedMapOf<String,Pair<Long,String>>()
@@ -190,7 +199,7 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
                 input.closeEntry()
             }
         }
-        val dataFile=requireNotNull(data);val m=JSONObject(requireNotNull(manifest).readText(Charsets.UTF_8));val version=m.getInt("version");require(version in 1..3)
+        val dataFile=requireNotNull(data);val m=JSONObject(requireNotNull(manifest).readText(Charsets.UTF_8));val version=m.getInt("version");require(version in 1..4)
         require(m.getLong("dataSize")==dataFile.length()&&m.getString("dataSha256")==Canonical.hash(dataFile))
         val files=m.getJSONArray("files");require(files.length()==entries.size)
         val listed=mutableSetOf<String>()
@@ -201,7 +210,7 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
         val d=JSONObject(dataFile.readText(Charsets.UTF_8));require(d.getInt("version")==version)
         val tables=d.getJSONObject("tables")
         if(version==1){
-            require(tables.keys().asSequence().toSet()==BackupSchema.tables.keys-"record_photos")
+            require(tables.keys().asSequence().toSet()==BackupSchema.tables.keys-setOf("record_photos","inspection_templates"))
             val old=tables.getJSONArray("handover")
             for(i in 0 until old.length()){
                 val row=old.getJSONObject(i)
@@ -210,9 +219,19 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
             }
             tables.put("record_photos",JSONArray())
         }
+        if(version<4){
+            require(tables.keys().asSequence().toSet()==BackupSchema.tables.keys-"inspection_templates")
+            val inspections=tables.getJSONArray("inspections")
+            for(i in 0 until inspections.length()){
+                val row=inspections.getJSONObject(i)
+                require(!row.has("layoutTemplateId"))
+                row.put("layoutTemplateId",JSONObject.NULL)
+            }
+            tables.put("inspection_templates",JSONArray())
+        }
         require(tables.keys().asSequence().toSet()==BackupSchema.tables.keys)
         validateReferences(tables,entries)
-        val presentation=if(version==3)BackupPresentation.parse(d.getJSONObject("presentation"))else null
+        val presentation=if(version==3||(version==4&&d.has("presentation")))BackupPresentation.parse(d.getJSONObject("presentation"))else null
         validatePresentation(presentation,entries,File(stage,"files"))
         return BackupPayload(tables,entries,presentation)
     }
@@ -220,7 +239,13 @@ class BackupStore(private val context:Context,private val db:RentDatabase,privat
         require(row.keys().asSequence().toSet()==columns.toSet())
         when(table){
             "rooms","inspection_rooms"->require(row.getString("kind") in RoomKind.entries.map{it.name})
-            "inspections"->require(row.getString("kind") in CheckKind.entries.map{it.name})
+            "inspections"->{
+                require(row.getString("kind") in CheckKind.entries.map{it.name})
+                if(!row.isNull("layoutTemplateId")){
+                    val id=row.getString("layoutTemplateId");require(java.util.UUID.fromString(id).toString()==id)
+                }
+            }
+            "inspection_templates"->TemplateCodec.validate(InspectionTemplate(row.getString("id"),row.getString("name"),row.getString("layout")))
             "items"->{require(row.getString("kind") in ElementKind.entries.map{it.name});require(row.getString("condition") in Condition.entries.map{it.name})}
             "handover"->{
                 require(row.getString("category") in RecordKind.entries.map{it.name});require(row.getString("condition") in Condition.entries.map{it.name})

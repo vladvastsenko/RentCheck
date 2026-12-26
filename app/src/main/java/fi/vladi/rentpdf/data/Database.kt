@@ -8,6 +8,10 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface RentDao {
+    @Query("SELECT * FROM inspection_templates ORDER BY name,id") fun inspectionTemplates():Flow<List<InspectionTemplate>>
+    @Query("SELECT * FROM inspection_templates WHERE id=:id") suspend fun inspectionTemplate(id:String):InspectionTemplate?
+    @Upsert suspend fun upsertTemplate(value:InspectionTemplate)
+    @Query("DELETE FROM inspection_templates WHERE id=:id") suspend fun deleteTemplate(id:String):Int
     @Query("SELECT * FROM calendar_events ORDER BY date,title,id") fun events():Flow<List<CalendarEvent>>
     @Upsert suspend fun saveEvent(value:CalendarEvent)
     @Delete suspend fun deleteEvent(value:CalendarEvent)
@@ -58,7 +62,7 @@ interface RentDao {
     @Query("UPDATE inspections SET observedDate=:date WHERE id=:id AND completedAt IS NULL") suspend fun setInspectionDate(id:String,date:String):Int
     @Query("UPDATE inspections SET completedAt=:time WHERE id=:id AND completedAt IS NULL") suspend fun complete(id:String,time:Long):Int
 }
-@Database(entities=[Property::class,RoomSpec::class,Inspection::class,InspectionRoom::class,Item::class,Photo::class,HandoverRecord::class,Signature::class,CalendarEvent::class,ImportedDocument::class,RecordPhoto::class],version=6,exportSchema=true)
+@Database(entities=[Property::class,RoomSpec::class,Inspection::class,InspectionRoom::class,Item::class,Photo::class,HandoverRecord::class,Signature::class,CalendarEvent::class,ImportedDocument::class,RecordPhoto::class,InspectionTemplate::class],version=7,exportSchema=true)
 abstract class RentDatabase: RoomDatabase() {
     abstract fun dao():RentDao
     companion object {
@@ -105,9 +109,15 @@ abstract class RentDatabase: RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_record_photos_inspectionId_recordId ON record_photos(inspectionId,recordId)")
             }
         }
+        val MIGRATION_6_7=object:Migration(6,7){
+            override fun migrate(db:SupportSQLiteDatabase){
+                db.execSQL("ALTER TABLE inspections ADD COLUMN layoutTemplateId TEXT")
+                db.execSQL("CREATE TABLE IF NOT EXISTS inspection_templates (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, layout TEXT NOT NULL)")
+            }
+        }
         @Volatile private var instance:RentDatabase?=null
         fun get(context:Context):RentDatabase = instance ?: synchronized(this){
-            instance ?: Room.databaseBuilder(context.applicationContext,RentDatabase::class.java,"rentcheck.db").addMigrations(MIGRATION_1_2,MIGRATION_2_3,MIGRATION_3_4,MIGRATION_4_5,MIGRATION_5_6).build().also{instance=it}
+            instance ?: Room.databaseBuilder(context.applicationContext,RentDatabase::class.java,"rentcheck.db").addMigrations(MIGRATION_1_2,MIGRATION_2_3,MIGRATION_3_4,MIGRATION_4_5,MIGRATION_5_6,MIGRATION_6_7).build().also{instance=it}
         }
     }
 }
@@ -118,13 +128,25 @@ class Repository(private val db:RentDatabase) {
         if(!entitlement.canCreateProperty(dao.propertyIds(),selection))throw PropertyLimitException()
         dao.saveProperty(value)
     }
-    suspend fun start(propertyId:String,kind:CheckKind,baselineId:String?,observedDate:String=DateOnly.today().toString(),entitlement:Entitlement=PrototypeEntitlements.current(),selection:String?=null):String = db.withTransaction {
+    suspend fun saveTemplate(value:InspectionTemplate,entitlement:Entitlement)=db.withTransaction{
+        check(entitlement.permits(Feature.TEMPLATES))
+        val rooms=TemplateCodec.validate(value)
+        dao.upsertTemplate(value.copy(layout=TemplateCodec.encode(rooms)))
+    }
+    suspend fun deleteTemplate(id:String)=db.withTransaction{dao.deleteTemplate(id)}
+    suspend fun start(propertyId:String,kind:CheckKind,baselineId:String?,observedDate:String=DateOnly.today().toString(),entitlement:Entitlement=PrototypeEntitlements.current(),selection:String?=null,templateId:String?=null):String = db.withTransaction {
         if(!entitlement.canStart(propertyId,dao.propertyIds(),selection))throw PropertyLimitException()
         require(DateOnly.valid(observedDate))
         val p=requireNotNull(dao.property(propertyId))
         val baseline=baselineId?.let { requireNotNull(dao.load(it)) }
         require(baseline==null || (kind==CheckKind.MOVE_OUT && baseline.inspection.kind==CheckKind.MOVE_IN.name && baseline.inspection.completedAt!=null && baseline.inspection.propertyId==p.id))
-        val inspection=Inspection(propertyId=p.id,kind=kind.name,baselineId=baselineId,propertyName=p.name,address=p.address,owner=p.owner,tenant=p.tenant,observedDate=observedDate)
+        require(baseline==null||templateId==null)
+        val layout=templateId?.let{
+            check(entitlement.permits(Feature.TEMPLATES))
+            TemplateCodec.validate(requireNotNull(dao.inspectionTemplate(it)))
+        }
+        val templateSource=templateId?:baseline?.inspection?.layoutTemplateId
+        val inspection=Inspection(propertyId=p.id,kind=kind.name,baselineId=baselineId,propertyName=p.name,address=p.address,owner=p.owner,tenant=p.tenant,observedDate=observedDate,layoutTemplateId=templateSource)
         val current=dao.roomList(p.id)
         dao.insertInspection(inspection)
         // Keep stable room and item identities; assessments and photos must be captured again.
@@ -134,7 +156,13 @@ class Repository(private val db:RentDatabase) {
             dao.insertItems(old.items.map { it.item.copy(id=newId(),roomId=room.id,condition=Condition.UNCHECKED.name,comment="",damageSize="",needsRepair=false,repairCost="",repairDue="",repairStatus="") })
         }
         val existing=baseline?.rooms.orEmpty().map { it.room.sourceId }.toSet()
-        current.filterNot { it.id in existing }.forEach { spec ->
+        // Template snapshots intentionally do not replace or extend the property room roster.
+        layout.orEmpty().forEach{spec->
+            val room=InspectionRoom(inspectionId=inspection.id,sourceId=spec.id,kind=spec.kind,name=spec.name)
+            dao.insertRoom(room)
+            dao.insertItems(spec.elements.map{Item(roomId=room.id,logicalId=it.id,kind=it.kind,name=it.name)})
+        }
+        current.filter{templateSource==null}.filterNot { it.id in existing }.forEach { spec ->
             val room=InspectionRoom(inspectionId=inspection.id,sourceId=spec.id,kind=spec.kind,name=spec.name)
             dao.insertRoom(room)
             dao.insertItems(template(RoomKind.valueOf(spec.kind)).map { Item(roomId=room.id,logicalId=it.name,kind=it.name) })
@@ -150,7 +178,7 @@ class Repository(private val db:RentDatabase) {
         draftInspection(inspectionId)
         val inspection=requireNotNull(dao.inspection(inspectionId))
         val spec=RoomSpec(propertyId=inspection.propertyId,kind=kind.name,name=name.trim())
-        dao.saveRoom(spec)
+        if(inspection.layoutTemplateId==null)dao.saveRoom(spec)
         val room=InspectionRoom(inspectionId=inspectionId,sourceId=spec.id,kind=spec.kind,name=spec.name)
         dao.insertRoom(room)
         dao.insertItems(template(kind).map{Item(roomId=room.id,logicalId=it.name,kind=it.name)})

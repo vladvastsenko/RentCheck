@@ -235,7 +235,7 @@
     <string name="plan_year">év</string>
     <string name="plan_trial">%1$d nap ingyenes próba</string>
     <string name="plan_sign_free">A dokumentumok fogadása és aláírása mindig ingyenes.</string>
-    <string name="plan_payments_disabled">Tervezett csomagok. A fizetés és a reklámok kikapcsolva; sablonok és Drive fejlesztés alatt.</string>
+    <string name="plan_payments_disabled">Tervezett csomagok. A fizetés és a hirdetések letiltva.</string>
     <string name="plan_limit">Egy aktív ingatlan engedélyezett. Archiválja vagy válasszon másik csomagot.</string>
     <string name="plan_active">Aktív</string>
     <string name="plan_archive">Ingatlan archiválása</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Eszköz PIN-kódjának használata</string>
     <string name="protection_unavailable">A védelem használatához állítsa be vagy állítsa vissza az Android képernyőzárát.</string>
     <string name="protection_failed">A hitelesítés nem fejeződött be.</string>
+    <string name="templates_title">Ellenőrzési sablonok</string>
+    <string name="template_new">Új sablon</string>
+    <string name="template_empty">Nincs mentett sablon.</string>
+    <string name="template_premium">Saját sablonok létrehozásához és használatához Premium szükséges.</string>
+    <string name="template_delete_note">Törli a sablont? A meglévő ellenőrzések nem változnak.</string>
+    <string name="template_structure_note">Csak a helyiségek és elemek szerkezete kerül felhasználásra. Az ingatlan helyiségei, értékelések, fényképek és aláírások nem változnak.</string>
+    <string name="template_required">Adjon meg nevet, és adjon hozzá legalább egy helyiséget, minden helyiségben elemekkel.</string>
+    <string name="template_property_layout">Ingatlan helyiséglistája</string>
+    <string name="template_from_inspection">Mentés sablonként</string>
+    <string name="template_elements_count">Elemek: %1$d</string>
 </resources>

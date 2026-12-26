@@ -235,7 +235,7 @@
     <string name="plan_year">år</string>
     <string name="plan_trial">%1$d dages gratis prøveperiode</string>
     <string name="plan_sign_free">Modtagelse og underskrift af dokumenter er altid gratis.</string>
-    <string name="plan_payments_disabled">Planlagte abonnementer. Betalinger og reklamer er deaktiveret; skabeloner og Drive er under udvikling.</string>
+    <string name="plan_payments_disabled">Planlagte abonnementer. Betalinger og annoncer er slået fra.</string>
     <string name="plan_limit">Én aktiv ejendom er tilladt. Arkivér den, eller vælg et andet abonnement.</string>
     <string name="plan_active">Aktiv</string>
     <string name="plan_archive">Arkivér ejendom</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Brug enhedens pinkode</string>
     <string name="protection_unavailable">Konfigurer eller gendan Androids skærmlås for at bruge beskyttelsen.</string>
     <string name="protection_failed">Godkendelsen blev ikke gennemført.</string>
+    <string name="templates_title">Inspektionsskabeloner</string>
+    <string name="template_new">Ny skabelon</string>
+    <string name="template_empty">Ingen gemte skabeloner.</string>
+    <string name="template_premium">Oprettelse og brug af egne skabeloner kræver Premium.</string>
+    <string name="template_delete_note">Slet skabelonen? Eksisterende inspektioner ændres ikke.</string>
+    <string name="template_structure_note">Kun strukturen af rum og elementer bruges. Ejendommens rum, vurderinger, fotos og underskrifter ændres ikke.</string>
+    <string name="template_required">Angiv et navn og tilføj mindst ét rum med elementer i hvert rum.</string>
+    <string name="template_property_layout">Ejendommens rumliste</string>
+    <string name="template_from_inspection">Gem som skabelon</string>
+    <string name="template_elements_count">Elementer: %1$d</string>
 </resources>

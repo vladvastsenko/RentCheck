@@ -235,7 +235,7 @@
     <string name="plan_year">jaar</string>
     <string name="plan_trial">%1$d dagen gratis proberen</string>
     <string name="plan_sign_free">Documenten ontvangen en ondertekenen is altijd gratis.</string>
-    <string name="plan_payments_disabled">Geplande abonnementen. Betalingen en advertenties staan uit; sjablonen en Drive zijn in ontwikkeling.</string>
+    <string name="plan_payments_disabled">Geplande abonnementen. Betalingen en advertenties zijn uitgeschakeld.</string>
     <string name="plan_limit">Eén actief object is toegestaan. Archiveer het of kies een ander abonnement.</string>
     <string name="plan_active">Actief</string>
     <string name="plan_archive">Object archiveren</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Pincode van apparaat gebruiken</string>
     <string name="protection_unavailable">Stel de Android-schermvergrendeling in of herstel deze om beveiliging te gebruiken.</string>
     <string name="protection_failed">Authenticatie is niet voltooid.</string>
+    <string name="templates_title">Inspectiesjablonen</string>
+    <string name="template_new">Nieuw sjabloon</string>
+    <string name="template_empty">Geen opgeslagen sjablonen.</string>
+    <string name="template_premium">Eigen sjablonen maken en gebruiken vereist Premium.</string>
+    <string name="template_delete_note">Sjabloon verwijderen? Bestaande inspecties veranderen niet.</string>
+    <string name="template_structure_note">Alleen de structuur van ruimtes en onderdelen wordt gebruikt. Ruimtes van het pand, beoordelingen, fotos en handtekeningen blijven ongewijzigd.</string>
+    <string name="template_required">Voer een naam in en voeg minstens één ruimte met onderdelen in elke ruimte toe.</string>
+    <string name="template_property_layout">Ruimtelijst van het pand</string>
+    <string name="template_from_inspection">Opslaan als sjabloon</string>
+    <string name="template_elements_count">Onderdelen: %1$d</string>
 </resources>

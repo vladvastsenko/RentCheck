@@ -53,7 +53,7 @@ class ReportFlowTest {
             db.execSQL("INSERT INTO properties (id,name,address,type,area,owner,tenant,contact,leaseStart,leaseEnd,deposit,currency) VALUES ('old','Old home','','','','','','','','','','EUR')")
             db.version=1
         }
-        val db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).addMigrations(RentDatabase.MIGRATION_1_2,RentDatabase.MIGRATION_2_3,RentDatabase.MIGRATION_3_4,RentDatabase.MIGRATION_4_5,RentDatabase.MIGRATION_5_6).build()
+        val db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).addMigrations(RentDatabase.MIGRATION_1_2,RentDatabase.MIGRATION_2_3,RentDatabase.MIGRATION_3_4,RentDatabase.MIGRATION_4_5,RentDatabase.MIGRATION_5_6,RentDatabase.MIGRATION_6_7).build()
         try{
             assertEquals("Old home",db.dao().property("old")!!.name)
             db.dao().saveRoom(RoomSpec(propertyId="old",kind="KITCHEN"))
@@ -85,7 +85,7 @@ class ReportFlowTest {
             db.execSQL("INSERT INTO photos VALUES ('photo','item','original.img','preview.jpg',100,?,'2026:12:24 00:00:00')",arrayOf(hash))
             db.version=2
         }
-        val db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).addMigrations(RentDatabase.MIGRATION_1_2,RentDatabase.MIGRATION_2_3,RentDatabase.MIGRATION_3_4,RentDatabase.MIGRATION_4_5,RentDatabase.MIGRATION_5_6).build()
+        val db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).addMigrations(RentDatabase.MIGRATION_1_2,RentDatabase.MIGRATION_2_3,RentDatabase.MIGRATION_3_4,RentDatabase.MIGRATION_4_5,RentDatabase.MIGRATION_5_6,RentDatabase.MIGRATION_6_7).build()
         try{
             val p=requireNotNull(db.dao().photo("photo"))
             assertEquals("original.img",p.original);assertEquals("preview.jpg",p.preview);assertEquals(hash,p.sha256)
@@ -117,13 +117,45 @@ class ReportFlowTest {
             db.execSQL("INSERT INTO handover VALUES ('record','inspection','key','KEY','Key','','2','','','','','GOOD','Original')")
             db.version=3
         }
-        val db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).addMigrations(RentDatabase.MIGRATION_3_4,RentDatabase.MIGRATION_4_5,RentDatabase.MIGRATION_5_6).build()
+        val db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).addMigrations(RentDatabase.MIGRATION_3_4,RentDatabase.MIGRATION_4_5,RentDatabase.MIGRATION_5_6,RentDatabase.MIGRATION_6_7).build()
         try{
             val p=requireNotNull(db.dao().property("old"))
             assertEquals("31.12.2025",p.leaseStart);assertEquals("unspecified",p.leaseEnd)
             val old=requireNotNull(db.dao().load("inspection"))
             assertEquals("",old.inspection.observedDate);assertEquals("2",old.records.single().issued)
             assertEquals("Original",old.records.single().note);assertEquals("",old.records.single().recordDate)
+        }finally{db.close();ctx.deleteDatabase(name)}
+    }
+    @Test fun v6MigrationPreservesCompletedInspectionAndCreatesTemplateTable()=runBlocking{
+        val instrumentation=InstrumentationRegistry.getInstrumentation()
+        val ctx=instrumentation.targetContext
+        val name="migration-template-"+newId()+".db"
+        val file=ctx.getDatabasePath(name);file.parentFile!!.mkdirs()
+        val schema=JSONObject(instrumentation.context.assets.open("fi.vladi.rentpdf.data.RentDatabase/6.json").bufferedReader().use{it.readText()}).getJSONObject("database")
+        SQLiteDatabase.openOrCreateDatabase(file,null).use{db->
+            val entities=schema.getJSONArray("entities")
+            for(i in 0 until entities.length()){
+                val e=entities.getJSONObject(i);val table=e.getString("tableName")
+                db.execSQL(e.getString("createSql").replace("${'$'}{TABLE_NAME}",table))
+                val indexes=e.optJSONArray("indices")
+                if(indexes!=null)for(j in 0 until indexes.length())db.execSQL(indexes.getJSONObject(j).getString("createSql").replace("${'$'}{TABLE_NAME}",table))
+            }
+            val sql=schema.getJSONArray("setupQueries")
+            for(i in 0 until sql.length())db.execSQL(sql.getString(i))
+            db.execSQL("INSERT INTO properties VALUES ('old','Old home','','','','','','','','','','EUR')")
+            db.execSQL("INSERT INTO inspections VALUES ('inspection','old','MOVE_IN',NULL,'Old home','','','',100,200,NULL,1,'2026-12-25')")
+            db.execSQL("INSERT INTO inspection_rooms VALUES ('room','inspection','source','KITCHEN','')")
+            db.execSQL("INSERT INTO items VALUES ('item','room','FLOOR','FLOOR','','GOOD','Existing comment','',0,'','','')")
+            db.version=6
+        }
+        val db=Room.databaseBuilder(ctx,RentDatabase::class.java,name).addMigrations(RentDatabase.MIGRATION_6_7).build()
+        try{
+            val old=db.dao().load("inspection")!!
+            assertEquals("Existing comment",old.rooms.single().items.single().item.comment)
+            assertEquals(200L,old.inspection.completedAt!!);assertNull(old.inspection.layoutTemplateId)
+            val t=InspectionTemplate(name="Kitchen",layout=TemplateCodec.encode(listOf(TemplateRoom.standard(RoomKind.KITCHEN))))
+            Repository(db).saveTemplate(t,Entitlement(Plan.PREMIUM))
+            assertEquals(t,db.dao().inspectionTemplate(t.id))
         }finally{db.close();ctx.deleteDatabase(name)}
     }
     @Test fun completedReportRevisionComparisonAndBilingualPdf()=runBlocking{

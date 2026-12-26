@@ -235,7 +235,7 @@
     <string name="plan_year">leto</string>
     <string name="plan_trial">%1$d dni brezplačnega preizkusa</string>
     <string name="plan_sign_free">Prejemanje in podpisovanje dokumentov je vedno brezplačno.</string>
-    <string name="plan_payments_disabled">Načrtovani paketi. Plačila in oglasi so izklopljeni; predloge in Drive se razvijajo.</string>
+    <string name="plan_payments_disabled">Načrtovani paketi. Plačila in oglasi so onemogočeni.</string>
     <string name="plan_limit">Dovoljena je ena aktivna nepremičnina. Arhivirajte jo ali izberite drug paket.</string>
     <string name="plan_active">Aktivna</string>
     <string name="plan_archive">Arhiviraj nepremičnino</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Uporabi PIN naprave</string>
     <string name="protection_unavailable">Za uporabo zaščite nastavite ali obnovite zaklep zaslona Android.</string>
     <string name="protection_failed">Preverjanje pristnosti ni bilo dokončano.</string>
+    <string name="templates_title">Predloge pregledov</string>
+    <string name="template_new">Nova predloga</string>
+    <string name="template_empty">Ni shranjenih predlog.</string>
+    <string name="template_premium">Ustvarjanje in uporaba lastnih predlog zahteva Premium.</string>
+    <string name="template_delete_note">Izbrisati predlogo? Obstoječi pregledi se ne spremenijo.</string>
+    <string name="template_structure_note">Uporablja se samo struktura prostorov in elementov. Prostori nepremičnine, ocene, fotografije in podpisi se ne spremenijo.</string>
+    <string name="template_required">Vnesite ime in dodajte vsaj en prostor z elementi v vsakem prostoru.</string>
+    <string name="template_property_layout">Seznam prostorov nepremičnine</string>
+    <string name="template_from_inspection">Shrani kot predlogo</string>
+    <string name="template_elements_count">Elementi: %1$d</string>
 </resources>

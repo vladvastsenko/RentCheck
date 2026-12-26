@@ -235,7 +235,7 @@
     <string name="plan_year">год</string>
     <string name="plan_trial">%1$d дней бесплатно</string>
     <string name="plan_sign_free">Получение и подписание документов всегда бесплатны.</string>
-    <string name="plan_payments_disabled">Предварительные тарифы. Платежи и реклама отключены; шаблоны и Drive в разработке.</string>
+    <string name="plan_payments_disabled">Планируемые тарифы. Платежи и реклама отключены.</string>
     <string name="plan_limit">Доступен один активный объект. Архивируйте его или выберите другой тариф.</string>
     <string name="plan_active">Активный</string>
     <string name="plan_archive">Архивировать объект</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Использовать PIN-код устройства</string>
     <string name="protection_unavailable">Для защиты настройте или восстановите блокировку экрана Android.</string>
     <string name="protection_failed">Подтверждение личности не завершено.</string>
+    <string name="templates_title">Шаблоны проверок</string>
+    <string name="template_new">Новый шаблон</string>
+    <string name="template_empty">Нет сохранённых шаблонов.</string>
+    <string name="template_premium">Создание и использование собственных шаблонов доступно в Premium.</string>
+    <string name="template_delete_note">Удалить шаблон? Существующие проверки не изменятся.</string>
+    <string name="template_structure_note">Используется только структура помещений и элементов. Список помещений объекта, оценки, фотографии и подписи не изменяются.</string>
+    <string name="template_required">Введите название, добавьте хотя бы одно помещение и элементы в каждое помещение.</string>
+    <string name="template_property_layout">Помещения объекта</string>
+    <string name="template_from_inspection">Сохранить как шаблон</string>
+    <string name="template_elements_count">Элементов: %1$d</string>
 </resources>

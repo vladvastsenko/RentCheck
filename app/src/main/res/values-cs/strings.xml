@@ -235,7 +235,7 @@
     <string name="plan_year">rok</string>
     <string name="plan_trial">%1$d dní zdarma na zkoušku</string>
     <string name="plan_sign_free">Přijímání a podepisování dokumentů je vždy zdarma.</string>
-    <string name="plan_payments_disabled">Plánované tarify. Platby a reklamy jsou vypnuté; šablony a Drive jsou ve vývoji.</string>
+    <string name="plan_payments_disabled">Plánované tarify. Platby a reklamy jsou vypnuté.</string>
     <string name="plan_limit">Povolena je jedna aktivní nemovitost. Archivujte ji nebo zvolte jiný tarif.</string>
     <string name="plan_active">Aktivní</string>
     <string name="plan_archive">Archivovat nemovitost</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Použít PIN zařízení</string>
     <string name="protection_unavailable">Pro použití ochrany nastavte nebo obnovte zámek obrazovky Android.</string>
     <string name="protection_failed">Ověření nebylo dokončeno.</string>
+    <string name="templates_title">Šablony kontrol</string>
+    <string name="template_new">Nová šablona</string>
+    <string name="template_empty">Žádné uložené šablony.</string>
+    <string name="template_premium">Vytváření a používání vlastních šablon vyžaduje Premium.</string>
+    <string name="template_delete_note">Smazat šablonu? Existující kontroly se nezmění.</string>
+    <string name="template_structure_note">Používá se pouze struktura místností a prvků. Místnosti objektu, hodnocení, fotografie a podpisy se nemění.</string>
+    <string name="template_required">Zadejte název a přidejte alespoň jednu místnost s prvky v každé místnosti.</string>
+    <string name="template_property_layout">Seznam místností objektu</string>
+    <string name="template_from_inspection">Uložit jako šablonu</string>
+    <string name="template_elements_count">Prvky: %1$d</string>
 </resources>

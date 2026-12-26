@@ -235,7 +235,7 @@
     <string name="plan_year">an</string>
     <string name="plan_trial">%1$d zile de probă gratuită</string>
     <string name="plan_sign_free">Primirea și semnarea documentelor sunt întotdeauna gratuite.</string>
-    <string name="plan_payments_disabled">Planuri prevăzute. Plățile și reclamele sunt dezactivate; șabloanele și Drive sunt în dezvoltare.</string>
+    <string name="plan_payments_disabled">Planuri preconizate. Plățile și reclamele sunt dezactivate.</string>
     <string name="plan_limit">Este permisă o proprietate activă. Arhiveaz-o sau alege alt plan.</string>
     <string name="plan_active">Activă</string>
     <string name="plan_archive">Arhivează proprietatea</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Folosiți PIN-ul dispozitivului</string>
     <string name="protection_unavailable">Configurați sau restaurați blocarea ecranului Android pentru a utiliza protecția.</string>
     <string name="protection_failed">Autentificarea nu a fost finalizată.</string>
+    <string name="templates_title">Șabloane de inspecție</string>
+    <string name="template_new">Șablon nou</string>
+    <string name="template_empty">Niciun șablon salvat.</string>
+    <string name="template_premium">Crearea și utilizarea șabloanelor personalizate necesită Premium.</string>
+    <string name="template_delete_note">Ștergeți șablonul? Inspecțiile existente nu se modifică.</string>
+    <string name="template_structure_note">Se utilizează doar structura camerelor și elementelor. Camerele imobilului, evaluările, fotografiile și semnăturile nu se modifică.</string>
+    <string name="template_required">Introduceți un nume și adăugați cel puțin o cameră cu elemente în fiecare cameră.</string>
+    <string name="template_property_layout">Lista camerelor imobilului</string>
+    <string name="template_from_inspection">Salvați ca șablon</string>
+    <string name="template_elements_count">Elemente: %1$d</string>
 </resources>

@@ -1,7 +1,7 @@
 # RentPDF — Property Inspection & Handover
 Native Android app by VLADI Mobile Tools & Vision — https://vladi.fi/rentpdf (planned)
 
-## 0.4.9 development prototype
+## 0.5.0 development prototype
 Kotlin, Jetpack Compose, Room, DataStore; Android API 26–36. No server, registration, analytics, ads or internet permission. Debug package `fi.vladi.rentpdf.dev`; public release build deliberately blocked until production requirements are implemented.
 
 Implemented: native PDF export and preview (A4/A3, bilingual labels, comparison photo pairs, local sharing), SHA-256 integrity and available EXIF capture dates, report revisions, handwritten signatures, key/meter/inventory records, multiple properties, configurable room lists, direct start of an inspection even without preconfigured rooms (rooms added in a draft are stored as a property template), inspection snapshots, six inspection types, nine condition statuses, notes and repair metadata, localized calendar date selection for leases, repair deadlines, actual inspection dates and handover records, camera/gallery imports with separately stored originals and optimized previews, pinch zoom and non-destructive photo markup (arrows, ellipses, rectangles, freehand and text), locked completed reports, linked move-out checks with fresh ratings, comparison by stable room/item IDs. All 25 VLADI locales have complete string catalogs for the implemented interface and PDF labels, with independent PDF language selection (Norwegian uses nb). Translations require native-speaker review. Calendar, document import and encrypted local backups are implemented. Optional Android screen-lock protection and encrypted backup sharing to available cloud providers are implemented. Direct Drive API sync, live billing/UMP and full physical-device QA are pending. All core features work offline in free mode; only debug unlocks developer Premium. No real ads or payments.
@@ -71,3 +71,20 @@ installed share targets; only encrypted bytes are shared, user selects the
 destination. No Drive API/OAuth, automatic upload/sync or server. Real Google
 Drive account/provider behavior and actual device biometric hardware require
 physical device testing. No billing or ads enabled.
+
+### 0.5.0 — reusable inspection templates
+Premium users may create, edit, duplicate or delete reusable room/element
+layouts, or save the structure of an existing inspection as a new template.
+Select the property room list or a saved template when starting an independent
+inspection. Applying a template snapshots its stable room and element
+identifiers and default unchecked statuses without copying observations, photos,
+inventory or signatures. The original property room list is not overwritten.
+For move-out linked to a completed template-based move-in, the frozen move-in
+layout takes precedence and remains usable without Premium, even after the
+template is edited or deleted. New rooms added to a template-derived inspection
+remain in that inspection; ordinary property-based inspections retain existing
+room-list behavior. Editing a template never changes existing inspections.
+Room schema 7 adds the template table and a nullable source marker. Encrypted
+backup v4 ([specification](docs/RENTBACK-v4.md)) carries reusable templates and
+source markers; old v1–v3 imports remain supported. Signed RENTPDF formats are
+unchanged. All payment and advertising providers remain disabled.

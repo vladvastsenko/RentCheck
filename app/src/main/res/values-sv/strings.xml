@@ -235,7 +235,7 @@
     <string name="plan_year">år</string>
     <string name="plan_trial">%1$d dagars gratis provperiod</string>
     <string name="plan_sign_free">Att ta emot och underteckna dokument är alltid gratis.</string>
-    <string name="plan_payments_disabled">Planerade abonnemang. Betalningar och reklam är avstängda; mallar och Drive utvecklas.</string>
+    <string name="plan_payments_disabled">Planerade abonnemang. Betalningar och annonser är avstängda.</string>
     <string name="plan_limit">Ett aktivt objekt tillåts. Arkivera det eller välj ett annat abonnemang.</string>
     <string name="plan_active">Aktivt</string>
     <string name="plan_archive">Arkivera objekt</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Använd enhetens PIN</string>
     <string name="protection_unavailable">Konfigurera eller återställ Androids skärmlås för att använda skyddet.</string>
     <string name="protection_failed">Autentiseringen slutfördes inte.</string>
+    <string name="templates_title">Inspektionsmallar</string>
+    <string name="template_new">Ny mall</string>
+    <string name="template_empty">Inga sparade mallar.</string>
+    <string name="template_premium">För att skapa och använda egna mallar krävs Premium.</string>
+    <string name="template_delete_note">Ta bort mallen? Befintliga inspektioner ändras inte.</string>
+    <string name="template_structure_note">Endast rummens och objektens struktur används. Fastighetens rum, bedömningar, foton och underskrifter ändras inte.</string>
+    <string name="template_required">Ange ett namn och lägg till minst ett rum med objekt i varje rum.</string>
+    <string name="template_property_layout">Fastighetens rumslista</string>
+    <string name="template_from_inspection">Spara som mall</string>
+    <string name="template_elements_count">Objekt: %1$d</string>
 </resources>

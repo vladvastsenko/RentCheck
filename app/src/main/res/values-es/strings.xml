@@ -235,7 +235,7 @@
     <string name="plan_year">año</string>
     <string name="plan_trial">%1$d días de prueba gratuita</string>
     <string name="plan_sign_free">Recibir y firmar documentos siempre es gratis.</string>
-    <string name="plan_payments_disabled">Planes previstos. Pagos y anuncios desactivados; plantillas y Drive en desarrollo.</string>
+    <string name="plan_payments_disabled">Planes previstos. Los pagos y anuncios están desactivados.</string>
     <string name="plan_limit">Se permite un inmueble activo. Archívalo o elige otro plan.</string>
     <string name="plan_active">Activo</string>
     <string name="plan_archive">Archivar inmueble</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Usar PIN del dispositivo</string>
     <string name="protection_unavailable">Configura o restaura el bloqueo de pantalla de Android para usar la protección.</string>
     <string name="protection_failed">Autenticación no completada.</string>
+    <string name="templates_title">Plantillas de inspección</string>
+    <string name="template_new">Nueva plantilla</string>
+    <string name="template_empty">No hay plantillas guardadas.</string>
+    <string name="template_premium">Crear y usar plantillas personalizadas requiere Premium.</string>
+    <string name="template_delete_note">¿Eliminar la plantilla? Las inspecciones existentes no cambiarán.</string>
+    <string name="template_structure_note">Solo se usa la estructura de habitaciones y elementos. Las habitaciones de la propiedad, valoraciones, fotos y firmas no cambian.</string>
+    <string name="template_required">Introduce un nombre y añade al menos una habitación con elementos en cada una.</string>
+    <string name="template_property_layout">Lista de habitaciones de la propiedad</string>
+    <string name="template_from_inspection">Guardar como plantilla</string>
+    <string name="template_elements_count">Elementos: %1$d</string>
 </resources>

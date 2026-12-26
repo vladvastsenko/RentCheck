@@ -235,7 +235,7 @@
     <string name="plan_year">anno</string>
     <string name="plan_trial">%1$d giorni di prova gratuita</string>
     <string name="plan_sign_free">Ricevere e firmare documenti è sempre gratuito.</string>
-    <string name="plan_payments_disabled">Piani previsti. Pagamenti e pubblicità disattivati; modelli e Drive in sviluppo.</string>
+    <string name="plan_payments_disabled">Piani previsti. Pagamenti e pubblicità disattivati.</string>
     <string name="plan_limit">È consentito un immobile attivo. Archivialo o scegli un altro piano.</string>
     <string name="plan_active">Attivo</string>
     <string name="plan_archive">Archivia immobile</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Usa il PIN del dispositivo</string>
     <string name="protection_unavailable">Configura o ripristina il blocco schermo Android per usare la protezione.</string>
     <string name="protection_failed">Autenticazione non completata.</string>
+    <string name="templates_title">Modelli di ispezione</string>
+    <string name="template_new">Nuovo modello</string>
+    <string name="template_empty">Nessun modello salvato.</string>
+    <string name="template_premium">Per creare e usare modelli personalizzati è necessario Premium.</string>
+    <string name="template_delete_note">Eliminare il modello? Le ispezioni esistenti non cambieranno.</string>
+    <string name="template_structure_note">Si usa solo la struttura di stanze ed elementi. Stanze della proprietà, valutazioni, foto e firme non cambiano.</string>
+    <string name="template_required">Inserisci un nome e aggiungi almeno una stanza con elementi in ogni stanza.</string>
+    <string name="template_property_layout">Elenco stanze della proprietà</string>
+    <string name="template_from_inspection">Salva come modello</string>
+    <string name="template_elements_count">Elementi: %1$d</string>
 </resources>

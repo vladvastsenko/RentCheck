@@ -235,7 +235,7 @@
     <string name="plan_year">година</string>
     <string name="plan_trial">%1$d дни безплатен пробен период</string>
     <string name="plan_sign_free">Получаването и подписването на документи винаги е безплатно.</string>
-    <string name="plan_payments_disabled">Планирани планове. Плащанията и рекламите са изключени; шаблоните и Drive се разработват.</string>
+    <string name="plan_payments_disabled">Планирани тарифи. Плащанията и рекламите са изключени.</string>
     <string name="plan_limit">Разрешен е един активен имот. Архивирайте го или изберете друг план.</string>
     <string name="plan_active">Активен</string>
     <string name="plan_archive">Архивирай имот</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Използвайте ПИН на устройството</string>
     <string name="protection_unavailable">Настройте или възстановете заключването на екрана на Android, за да използвате защитата.</string>
     <string name="protection_failed">Удостоверяването не е завършено.</string>
+    <string name="templates_title">Шаблони за проверки</string>
+    <string name="template_new">Нов шаблон</string>
+    <string name="template_empty">Няма запазени шаблони.</string>
+    <string name="template_premium">Създаването и използването на собствени шаблони изисква Premium.</string>
+    <string name="template_delete_note">Да се изтрие ли шаблонът? Съществуващите проверки няма да се променят.</string>
+    <string name="template_structure_note">Използва се само структурата на помещенията и елементите. Помещенията на имота, оценките, снимките и подписите не се променят.</string>
+    <string name="template_required">Въведете име и добавете поне едно помещение с елементи във всяко помещение.</string>
+    <string name="template_property_layout">Списък на помещенията на имота</string>
+    <string name="template_from_inspection">Запазване като шаблон</string>
+    <string name="template_elements_count">Елементи: %1$d</string>
 </resources>

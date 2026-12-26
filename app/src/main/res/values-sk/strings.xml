@@ -235,7 +235,7 @@
     <string name="plan_year">rok</string>
     <string name="plan_trial">%1$d dní bezplatnej skúšky</string>
     <string name="plan_sign_free">Prijímanie a podpisovanie dokumentov je vždy bezplatné.</string>
-    <string name="plan_payments_disabled">Plánované tarify. Platby a reklamy sú vypnuté; šablóny a Drive sa vyvíjajú.</string>
+    <string name="plan_payments_disabled">Plánované tarify. Platby a reklamy sú vypnuté.</string>
     <string name="plan_limit">Povolená je jedna aktívna nehnuteľnosť. Archivujte ju alebo vyberte iný tarif.</string>
     <string name="plan_active">Aktívna</string>
     <string name="plan_archive">Archivovať nehnuteľnosť</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Použiť PIN zariadenia</string>
     <string name="protection_unavailable">Ak chcete používať ochranu, nastavte alebo obnovte zámok obrazovky Android.</string>
     <string name="protection_failed">Overenie nebolo dokončené.</string>
+    <string name="templates_title">Šablóny kontrol</string>
+    <string name="template_new">Nová šablóna</string>
+    <string name="template_empty">Žiadne uložené šablóny.</string>
+    <string name="template_premium">Vytváranie a používanie vlastných šablón vyžaduje Premium.</string>
+    <string name="template_delete_note">Odstrániť šablónu? Existujúce kontroly sa nezmenia.</string>
+    <string name="template_structure_note">Používa sa iba štruktúra miestností a prvkov. Miestnosti objektu, hodnotenia, fotografie a podpisy sa nemenia.</string>
+    <string name="template_required">Zadajte názov a pridajte aspoň jednu miestnosť s prvkami v každej miestnosti.</string>
+    <string name="template_property_layout">Zoznam miestností objektu</string>
+    <string name="template_from_inspection">Uložiť ako šablónu</string>
+    <string name="template_elements_count">Prvky: %1$d</string>
 </resources>

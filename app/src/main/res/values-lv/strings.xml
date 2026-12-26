@@ -235,7 +235,7 @@
     <string name="plan_year">gads</string>
     <string name="plan_trial">%1$d dienu bezmaksas izmēģinājums</string>
     <string name="plan_sign_free">Dokumentu saņemšana un parakstīšana vienmēr ir bez maksas.</string>
-    <string name="plan_payments_disabled">Plānotie plāni. Maksājumi un reklāmas ir atspējotas; veidnes un Drive tiek izstrādāti.</string>
+    <string name="plan_payments_disabled">Plānotie tarifi. Maksājumi un reklāmas ir atspējotas.</string>
     <string name="plan_limit">Atļauts viens aktīvs objekts. Arhivējiet to vai izvēlieties citu plānu.</string>
     <string name="plan_active">Aktīvs</string>
     <string name="plan_archive">Arhivēt objektu</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Izmantot ierīces PIN</string>
     <string name="protection_unavailable">Lai izmantotu aizsardzību, iestatiet vai atjaunojiet Android ekrāna bloķēšanu.</string>
     <string name="protection_failed">Autentifikācija nav pabeigta.</string>
+    <string name="templates_title">Pārbaužu veidnes</string>
+    <string name="template_new">Jauna veidne</string>
+    <string name="template_empty">Nav saglabātu veidņu.</string>
+    <string name="template_premium">Savu veidņu izveidei un lietošanai nepieciešams Premium.</string>
+    <string name="template_delete_note">Dzēst veidni? Esošās pārbaudes nemainīsies.</string>
+    <string name="template_structure_note">Tiek izmantota tikai telpu un elementu struktūra. Īpašuma telpas, vērtējumi, attēli un paraksti nemainās.</string>
+    <string name="template_required">Ievadiet nosaukumu un pievienojiet vismaz vienu telpu ar elementiem katrā telpā.</string>
+    <string name="template_property_layout">Īpašuma telpu saraksts</string>
+    <string name="template_from_inspection">Saglabāt kā veidni</string>
+    <string name="template_elements_count">Elementi: %1$d</string>
 </resources>

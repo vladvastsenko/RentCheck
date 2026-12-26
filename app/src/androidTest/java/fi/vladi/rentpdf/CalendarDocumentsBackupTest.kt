@@ -87,6 +87,28 @@ class CalendarDocumentsBackupTest {
             assertTrue(runCatching{BackupPresentation.parse(unsafe)}.isFailure)
         }finally{source.close();dest.close();a.deleteRecursively();b.deleteRecursively()}
     }
+    @Test fun versionFourRestoresTemplatesAndSnapshotMarker()=runBlocking{
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        val source=Room.inMemoryDatabaseBuilder(ctx,RentDatabase::class.java).build()
+        val dest=Room.inMemoryDatabaseBuilder(ctx,RentDatabase::class.java).build()
+        val a=File(ctx.cacheDir,"test-templates-"+newId()).apply{mkdirs()}
+        val b=File(ctx.cacheDir,"test-templates-"+newId()).apply{mkdirs()}
+        try{
+            val repo=Repository(source);val p=Property(name="Example");repo.dao.saveProperty(p)
+            val t=InspectionTemplate(name="Entry",layout=TemplateCodec.encode(listOf(TemplateRoom.standard(RoomKind.ENTRY))))
+            repo.saveTemplate(t,Entitlement(Plan.PREMIUM))
+            val id=repo.start(p.id,CheckKind.MOVE_IN,null,entitlement=Entitlement(Plan.PREMIUM),templateId=t.id)
+            val out=ByteArrayOutputStream();BackupStore(ctx,source,a).export(out,"backup-password")
+            val restore=BackupStore(ctx,dest,b)
+            val result=restore.restore(out.toByteArray().inputStream(),"backup-password")
+            assertTrue(result.inserted>0)
+            assertEquals(t,dest.dao().inspectionTemplate(t.id))
+            assertEquals(t.id,dest.dao().inspection(id)!!.layoutTemplateId)
+            assertEquals(0,restore.restore(out.toByteArray().inputStream(),"backup-password").inserted)
+            val invalid=t.copy(layout=t.layout.replace("ENTRY","NOT_A_ROOM"))
+            assertTrue(runCatching{TemplateCodec.validate(invalid)}.isFailure)
+        }finally{source.close();dest.close();a.deleteRecursively();b.deleteRecursively()}
+    }
     @Test fun documentImportCopiesAndHashesWithoutOverwriting(){
         val ctx=InstrumentationRegistry.getInstrumentation().targetContext
         val store=DocumentStore(ctx)

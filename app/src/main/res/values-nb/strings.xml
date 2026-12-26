@@ -235,7 +235,7 @@
     <string name="plan_year">år</string>
     <string name="plan_trial">%1$d dagers gratis prøveperiode</string>
     <string name="plan_sign_free">Mottak og signering av dokumenter er alltid gratis.</string>
-    <string name="plan_payments_disabled">Planlagte abonnementer. Betaling og reklame er deaktivert; maler og Drive er under utvikling.</string>
+    <string name="plan_payments_disabled">Planlagte abonnementer. Betalinger og annonser er deaktivert.</string>
     <string name="plan_limit">Én aktiv eiendom er tillatt. Arkiver den eller velg et annet abonnement.</string>
     <string name="plan_active">Aktiv</string>
     <string name="plan_archive">Arkiver eiendom</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Bruk enhetens PIN</string>
     <string name="protection_unavailable">Konfigurer eller gjenopprett Androids skjermlås for å bruke beskyttelsen.</string>
     <string name="protection_failed">Autentisering ble ikke fullført.</string>
+    <string name="templates_title">Inspeksjonsmaler</string>
+    <string name="template_new">Ny mal</string>
+    <string name="template_empty">Ingen lagrede maler.</string>
+    <string name="template_premium">Premium kreves for å opprette og bruke egne maler.</string>
+    <string name="template_delete_note">Slette malen? Eksisterende inspeksjoner endres ikke.</string>
+    <string name="template_structure_note">Bare strukturen til rom og elementer brukes. Eiendommens rom, vurderinger, bilder og signaturer endres ikke.</string>
+    <string name="template_required">Angi et navn og legg til minst ett rom med elementer i hvert rom.</string>
+    <string name="template_property_layout">Eiendommens romliste</string>
+    <string name="template_from_inspection">Lagre som mal</string>
+    <string name="template_elements_count">Elementer: %1$d</string>
 </resources>

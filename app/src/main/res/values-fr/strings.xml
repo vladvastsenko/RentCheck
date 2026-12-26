@@ -235,7 +235,7 @@
     <string name="plan_year">an</string>
     <string name="plan_trial">%1$d jours d\'essai gratuit</string>
     <string name="plan_sign_free">Recevoir et signer des documents est toujours gratuit.</string>
-    <string name="plan_payments_disabled">Offres prévues. Paiements et publicités désactivés ; modèles et Drive en développement.</string>
+    <string name="plan_payments_disabled">Offres prévues. Paiements et publicités désactivés.</string>
     <string name="plan_limit">Un bien actif est autorisé. Archivez-le ou choisissez une autre offre.</string>
     <string name="plan_active">Actif</string>
     <string name="plan_archive">Archiver le bien</string>
@@ -323,4 +323,14 @@
     <string name="protection_pin">Utiliser le code PIN de l’appareil</string>
     <string name="protection_unavailable">Configurez ou rétablissez le verrouillage Android pour utiliser la protection.</string>
     <string name="protection_failed">Authentification non terminée.</string>
+    <string name="templates_title">Modèles d’inspection</string>
+    <string name="template_new">Nouveau modèle</string>
+    <string name="template_empty">Aucun modèle enregistré.</string>
+    <string name="template_premium">La création et l’utilisation de modèles personnalisés nécessitent Premium.</string>
+    <string name="template_delete_note">Supprimer ce modèle ? Les inspections existantes ne changeront pas.</string>
+    <string name="template_structure_note">Seule la structure des pièces et des éléments est utilisée. Pièces du bien, évaluations, photos et signatures restent inchangées.</string>
+    <string name="template_required">Saisissez un nom et ajoutez au moins une pièce avec des éléments dans chaque pièce.</string>
+    <string name="template_property_layout">Liste des pièces du bien</string>
+    <string name="template_from_inspection">Enregistrer comme modèle</string>
+    <string name="template_elements_count">Éléments : %1$d</string>
 </resources>
