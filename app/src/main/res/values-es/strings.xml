@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Guardar copia en la carpeta</string>
     <string name="backup_forget_folder">Olvidar carpeta</string>
     <string name="backup_folder_note">El acceso a carpetas depende del proveedor. Si Google Drive no ofrece una carpeta, utiliza el selector de archivos o Compartir.</string>
+    <string name="exchange_for_signing">Para firmar</string>
+    <string name="exchange_copy_signed">Firmado por</string>
+    <string name="exchange_send_to">Enviar para firmar</string>
+    <string name="exchange_copy">Copia del documento</string>
+    <string name="exchange_device_rule">Cada participante firma en su propio dispositivo. Este dispositivo no permite firmar por otro participante.</string>
+    <string name="exchange_legacy_revision">Este documento antiguo necesita una nueva revisión antes de recoger nuevas firmas.</string>
+    <string name="exchange_this_device">Tu función en este dispositivo</string>
+    <string name="exchange_landlord">Arrendador</string>
+    <string name="lease_agreement">Contrato de alquiler</string>
+    <string name="lease_new">Nuevo contrato de alquiler</string>
+    <string name="lease_neutral">Introduce tus condiciones. Comprueba los requisitos locales antes de firmar.</string>
+    <string name="lease_property_required">Añade primero un inmueble con dirección.</string>
+    <string name="lease_rent">Alquiler mensual</string>
+    <string name="lease_payment">Condiciones de pago</string>
+    <string name="lease_utilities">Suministros y otros gastos</string>
+    <string name="lease_termination">Rescisión y preaviso</string>
+    <string name="lease_terms">Otras condiciones acordadas</string>
+    <string name="lease_invalid">Comprueba las fechas, los importes y el código de moneda.</string>
+    <string name="lease_required">Indica la fecha de inicio y el alquiler, y añade arrendador y arrendatario.</string>
 </resources>

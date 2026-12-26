@@ -33,7 +33,7 @@ fun PlansScreen(l:Labels,entitlement:Entitlement){
         PlanCard(l,l.s(R.string.premium),
             price(BillingPlan.MONTHLY_EUR_CENTS)+" / "+l.s(R.string.plan_month)+" · "+price(BillingPlan.YEARLY_EUR_CENTS)+" / "+l.s(R.string.plan_year),
             entitlement.premium,listOf(R.string.plan_unlimited_properties,R.string.plan_core,R.string.plan_offline,
-                R.string.plan_advanced_reports,R.string.plan_no_ads,R.string.plan_premium_tools),
+                R.string.plan_advanced_reports,R.string.plan_no_ads,R.string.plan_premium_tools,R.string.lease_agreement),
             l.s(R.string.plan_trial,BillingPlan.TRIAL_DAYS))
         Text(l.s(R.string.plan_payments_disabled),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
     }

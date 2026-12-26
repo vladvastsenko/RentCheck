@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Salva backup nella cartella</string>
     <string name="backup_forget_folder">Dimentica cartella</string>
     <string name="backup_folder_note">L’accesso alle cartelle dipende dal fornitore. Se Google Drive non offre una cartella, usa il selettore di file o Condividi.</string>
+    <string name="exchange_for_signing">Da firmare</string>
+    <string name="exchange_copy_signed">Firmato da</string>
+    <string name="exchange_send_to">Invia per la firma</string>
+    <string name="exchange_copy">Copia del documento</string>
+    <string name="exchange_device_rule">Ogni partecipante firma sul proprio dispositivo. Questo dispositivo non può firmare per un altro partecipante.</string>
+    <string name="exchange_legacy_revision">Per aggiungere nuove firme a questo vecchio documento serve una nuova revisione.</string>
+    <string name="exchange_this_device">Il tuo ruolo su questo dispositivo</string>
+    <string name="exchange_landlord">Locatore</string>
+    <string name="lease_agreement">Contratto di locazione</string>
+    <string name="lease_new">Nuovo contratto di locazione</string>
+    <string name="lease_neutral">Inserisci le tue condizioni. Verifica i requisiti locali prima di firmare.</string>
+    <string name="lease_property_required">Aggiungi prima un immobile con un indirizzo.</string>
+    <string name="lease_rent">Canone mensile</string>
+    <string name="lease_payment">Condizioni di pagamento</string>
+    <string name="lease_utilities">Utenze e altre spese</string>
+    <string name="lease_termination">Recesso e preavviso</string>
+    <string name="lease_terms">Altre condizioni concordate</string>
+    <string name="lease_invalid">Controlla date, importi e codice valuta.</string>
+    <string name="lease_required">Inserisci la data di inizio e il canone, e aggiungi locatore e conduttore.</string>
 </resources>

@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Back-up opslaan in map</string>
     <string name="backup_forget_folder">Map vergeten</string>
     <string name="backup_folder_note">Maptoegang hangt af van de aanbieder. Als Google Drive geen map aanbiedt, gebruik dan de bestandskiezer of Delen.</string>
+    <string name="exchange_for_signing">Ter ondertekening</string>
+    <string name="exchange_copy_signed">Ondertekend door</string>
+    <string name="exchange_send_to">Verstuur ter ondertekening</string>
+    <string name="exchange_copy">Documentkopie</string>
+    <string name="exchange_device_rule">Elke deelnemer ondertekent op een eigen apparaat. Dit apparaat kan niet voor een andere deelnemer ondertekenen.</string>
+    <string name="exchange_legacy_revision">Voor nieuwe handtekeningen in dit oudere document is een nieuwe revisie nodig.</string>
+    <string name="exchange_this_device">Uw rol op dit apparaat</string>
+    <string name="exchange_landlord">Verhuurder</string>
+    <string name="lease_agreement">Huurovereenkomst</string>
+    <string name="lease_new">Nieuwe huurovereenkomst</string>
+    <string name="lease_neutral">Voer uw eigen voorwaarden in. Controleer de lokale vereisten voordat u ondertekent.</string>
+    <string name="lease_property_required">Voeg eerst een object met adres toe.</string>
+    <string name="lease_rent">Maandhuur</string>
+    <string name="lease_payment">Betalingsvoorwaarden</string>
+    <string name="lease_utilities">Nutsvoorzieningen en overige kosten</string>
+    <string name="lease_termination">Beëindiging en opzegtermijn</string>
+    <string name="lease_terms">Andere overeengekomen voorwaarden</string>
+    <string name="lease_invalid">Controleer datums, bedragen en valutacode.</string>
+    <string name="lease_required">Vul de startdatum en huur in en voeg verhuurder en huurder toe.</string>
 </resources>

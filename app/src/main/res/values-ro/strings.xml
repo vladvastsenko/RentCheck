@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Salvați copia în dosar</string>
     <string name="backup_forget_folder">Uitați dosarul</string>
     <string name="backup_folder_note">Accesul la dosare depinde de furnizor. Dacă Google Drive nu oferă un dosar, folosiți selectorul de fișiere sau partajarea.</string>
+    <string name="exchange_for_signing">Pentru semnare</string>
+    <string name="exchange_copy_signed">Semnat de</string>
+    <string name="exchange_send_to">Trimite pentru semnare</string>
+    <string name="exchange_copy">Copie a documentului</string>
+    <string name="exchange_device_rule">Fiecare participant semnează pe propriul dispozitiv. Acest dispozitiv nu poate semna pentru alt participant.</string>
+    <string name="exchange_legacy_revision">Acest document mai vechi necesită o revizie nouă înainte de semnături noi.</string>
+    <string name="exchange_this_device">Rolul tău pe acest dispozitiv</string>
+    <string name="exchange_landlord">Locator</string>
+    <string name="lease_agreement">Contract de închiriere</string>
+    <string name="lease_new">Contract nou de închiriere</string>
+    <string name="lease_neutral">Introdu propriile condiții. Verifică cerințele locale înainte de semnare.</string>
+    <string name="lease_property_required">Adaugă mai întâi o proprietate cu adresă.</string>
+    <string name="lease_rent">Chirie lunară</string>
+    <string name="lease_payment">Condiții de plată</string>
+    <string name="lease_utilities">Utilități și alte costuri</string>
+    <string name="lease_termination">Încetare și preaviz</string>
+    <string name="lease_terms">Alte condiții convenite</string>
+    <string name="lease_invalid">Verifică datele, sumele și codul monedei.</string>
+    <string name="lease_required">Introdu data de început și chiria și adaugă locatorul și chiriașul.</string>
 </resources>

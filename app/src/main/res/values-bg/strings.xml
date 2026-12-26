@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Запазване на копие в папката</string>
     <string name="backup_forget_folder">Забравяне на папката</string>
     <string name="backup_folder_note">Достъпът до папки зависи от доставчика. Ако Google Drive не предлага папка, използвайте избора на файл или Споделяне.</string>
+    <string name="exchange_for_signing">За подпис</string>
+    <string name="exchange_copy_signed">Подписано от</string>
+    <string name="exchange_send_to">Изпрати за подпис</string>
+    <string name="exchange_copy">Копие на документа</string>
+    <string name="exchange_device_rule">Всеки участник подписва на собственото си устройство. На това устройство не може да се подписва за друг участник.</string>
+    <string name="exchange_legacy_revision">За нови подписи в този стар документ е необходима нова редакция.</string>
+    <string name="exchange_this_device">Вашата роля на това устройство</string>
+    <string name="exchange_landlord">Наемодател</string>
+    <string name="lease_agreement">Договор за наем</string>
+    <string name="lease_new">Нов договор за наем</string>
+    <string name="lease_neutral">Въведете свои условия. Преди подписване проверете местните изисквания.</string>
+    <string name="lease_property_required">Първо добавете обект с адрес.</string>
+    <string name="lease_rent">Месечен наем</string>
+    <string name="lease_payment">Условия за плащане</string>
+    <string name="lease_utilities">Комунални и други такси</string>
+    <string name="lease_termination">Прекратяване и предизвестие</string>
+    <string name="lease_terms">Други договорени условия</string>
+    <string name="lease_invalid">Проверете датите, сумите и валутния код.</string>
+    <string name="lease_required">Посочете начална дата и наем, добавете наемодател и наемател.</string>
 </resources>

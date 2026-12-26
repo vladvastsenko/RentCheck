@@ -43,7 +43,7 @@ import org.json.JSONObject
 import java.io.File
 
 fun Labels.partyRole(p:JSONObject)=when(PartyRole.valueOf(p.text("role"))){
-    PartyRole.OWNER->s(R.string.owner);PartyRole.TENANT->s(R.string.tenant)
+    PartyRole.OWNER->s(R.string.exchange_landlord);PartyRole.TENANT->s(R.string.tenant)
     PartyRole.REPRESENTATIVE->s(R.string.exchange_representative);PartyRole.INSPECTOR->s(R.string.exchange_inspector)
     PartyRole.WITNESS->s(R.string.exchange_witness);PartyRole.CUSTOM->p.text("customRole")
 }
@@ -53,7 +53,27 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
     DocumentStatus.PARTIAL->R.string.exchange_partial;DocumentStatus.SIGNED->R.string.exchange_signed;DocumentStatus.REJECTED->R.string.exchange_rejected
     DocumentStatus.ANNULLED->R.string.exchange_annulled;DocumentStatus.ARCHIVED->R.string.exchange_archived
 })
-@Composable fun ExchangeScreen(l:Labels,repo:Repository,photos:PhotoStore,settings:Settings,sourceId:String?,incomingUri:Uri?=null,entitlement:Entitlement=PrototypeEntitlements.current(),consumed:()->Unit={},onBusyChange:(Boolean)->Unit={}){
+internal fun Labels.exchangeName(s:PortableSession,target:String?=null,encrypted:Boolean=false):String{
+    fun safe(value:String,maxBytes:Int):String{
+        val clean=value.replace(Regex("""[\\/:*?"<>|\p{Cntrl}]+"""),"_").replace(Regex("""\s+""")," ").trim(' ','.','_')
+        var result=clean
+        while(result.toByteArray(Charsets.UTF_8).size>maxBytes)result=result.dropLast(if(result.last().isLowSurrogate())2 else 1)
+        return result.trimEnd(' ','.','_')
+    }
+    val decision=s.localDecision?:s.signed.singleOrNull()
+    val party=target?.let(s::party)?:decision?.let{s.party(it.id("participantId"))}
+    val state=when{
+        target!=null->this.s(R.string.exchange_for_signing)
+        decision!=null->this.s(if(decision.text("decision")=="SIGN")R.string.exchange_copy_signed else R.string.exchange_rejected)
+        else->statusName(s.status)
+    }
+    val address=s.current.inspection.address.ifBlank{s.title}
+    return listOfNotNull("RentPDF",safe(address,50),safe(state,40),
+        party?.let{safe(partyRole(it),32)},party?.let{safe(it.text("name"),40)},
+        "r"+s.revision,if(encrypted)safe(this.s(R.string.exchange_password),20)else null
+    ).filter{it.isNotBlank()}.joinToString("_")+".rentpdf"
+}
+@Composable fun ExchangeScreen(l:Labels,repo:Repository,photos:PhotoStore,settings:Settings,sourceId:String?,incomingUri:Uri?=null,entitlement:Entitlement=PrototypeEntitlements.current(),consumed:()->Unit={},leaseMode:Boolean=false,properties:List<Property> = emptyList(),onPlans:()->Unit={},onBusyChange:(Boolean)->Unit={}){
     val ctx=LocalContext.current;val scope=rememberCoroutineScope()
     val store=remember{ExchangeStore(ctx.applicationContext)}
     var listing by remember{mutableStateOf(emptyList<StoredDocument>())}
@@ -74,6 +94,11 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
     val latestBusyChange by rememberUpdatedState(onBusyChange)
     fun consume(uri:Uri){if(latestIncoming==uri)latestConsumed()}
     var encryptDialog by remember{mutableStateOf(false)}
+    var exportTarget by remember{mutableStateOf<String?>(null)}
+    var exportChoice by remember{mutableStateOf<Pair<String,String?>?>(null)}
+    var pendingExport by rememberSaveable{mutableStateOf<String?>(null)}
+    var chooseProperty by remember{mutableStateOf(false)}
+    var newLeaseProperty by remember{mutableStateOf<Property?>(null)}
     var photoFor by rememberSaveable{mutableStateOf<String?>(null)}
     var recordPhotoFor by rememberSaveable{mutableStateOf(false)}
     var capturePath by rememberSaveable{mutableStateOf("")}
@@ -126,7 +151,22 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
     }
     val importLauncher=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->uri?.let{importUri(it)}}
     val exportLauncher=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(Container.MIME)){uri->
-        if(uri!=null)runWork{val id=requireNotNull(slot);withContext(Dispatchers.IO){requireNotNull(ctx.contentResolver.openOutputStream(uri)).use{out->store.saved(id).inputStream().use{it.copyTo(out)}}}}
+        val path=pendingExport;pendingExport=null
+        if(uri!=null&&path!=null)runWork{withContext(Dispatchers.IO){requireNotNull(ctx.contentResolver.openOutputStream(uri)).use{out->File(path).inputStream().use{it.copyTo(out)}}}}
+    }
+    fun export(mode:String,target:String?=null,password:String?=null){
+        val id=slot?:return
+        val current=session?:return
+        val name=l.exchangeName(current,target,password!=null)
+        runWork{
+            val frozen=withContext(Dispatchers.IO){store.shareCopy(id,name,target,password).also{store.markShared(id)}}
+            open(id);refresh()
+            if(mode=="save"){pendingExport=frozen.path;exportLauncher.launch(frozen.name)}
+            else{
+                val uri=FileProvider.getUriForFile(ctx,ctx.packageName+".files",frozen)
+                ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type=Container.MIME;putExtra(Intent.EXTRA_STREAM,uri);putExtra(Intent.EXTRA_SUBJECT,frozen.nameWithoutExtension);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},l.s(R.string.share)))
+            }
+        }
     }
     val photoLauncher=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
         val item=photoFor;val record=recordPhotoFor;photoFor=null;recordPhotoFor=false
@@ -189,26 +229,48 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
             dismissButton={TextButton(enabled=!busy,onClick=::dismissConflict){Text(l.s(R.string.cancel))}})
     }
     if(!locked)passwordUri?.let{uri->PasswordDialog(l,false,{passwordUri=null;consume(uri)}){password->passwordUri=null;importUri(uri,password)}}
-    if(!locked&&encryptDialog)PasswordDialog(l,true,{encryptDialog=false}){password->
-        encryptDialog=false
-        runWork{
-            val id=requireNotNull(slot)
-            val file=withContext(Dispatchers.IO){store.markShared(id);store.encryptedCopy(id,password)}
-            open(id)
-            val uri=FileProvider.getUriForFile(ctx,ctx.packageName+".files",file)
-            ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type=Container.MIME;putExtra(Intent.EXTRA_STREAM,uri);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},l.s(R.string.share)))
-        }
+    if(!locked&&encryptDialog)PasswordDialog(l,true,{encryptDialog=false;exportTarget=null}){password->
+        encryptDialog=false;val target=exportTarget;exportTarget=null;export("share",target,password)
     }
+    if(!locked)exportChoice?.let{(mode,target)->
+        AlertDialog(onDismissRequest={exportChoice=null},title={Text(l.s(R.string.exchange_send_to))},text={
+            Column(Modifier.verticalScroll(rememberScrollState())){
+                TextButton(onClick={
+                    exportChoice=null
+                    if(mode=="encrypted"){exportTarget=target;encryptDialog=true}else export(mode,target)
+                },modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_copy))}
+                session?.takeIf{it.devicePolicy&&it.ready&&!it.closed&&it.status!=DocumentStatus.REJECTED}?.let{d->
+                    d.parties.filter{d.decision(it.id("id"))==null}.forEach{p->
+                        TextButton(onClick={
+                            exportChoice=null
+                            if(mode=="encrypted"){exportTarget=p.id("id");encryptDialog=true}else export(mode,p.id("id"))
+                        },modifier=Modifier.fillMaxWidth()){Text(l.partyRole(p)+" · "+p.text("name"))}
+                    }
+                }
+            }
+        },confirmButton={},dismissButton={TextButton(onClick={exportChoice=null}){Text(l.s(R.string.cancel))}})
+    }
+    if(!locked&&chooseProperty)LeasePropertyPicker(l,properties,{chooseProperty=false}){p->chooseProperty=false;newLeaseProperty=p}
+    if(!locked)newLeaseProperty?.let{p->LeaseEditor(l,LeaseTerms.from(p),{newLeaseProperty=null}){terms->
+        newLeaseProperty=null
+        runWork{open(withContext(Dispatchers.IO){store.createLease(p,terms,entitlement,photos)});refresh()}
+    }}
     Column(Modifier.fillMaxSize()){
         if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
         if(error)Text(l.s(R.string.exchange_error),color=MaterialTheme.colorScheme.error)
         val s=session
         if(s==null){
+            if(leaseMode){
+                if(entitlement.permits(Feature.LEASE_BUILDER)){
+                    Button(enabled=!busy&&properties.any{it.address.isNotBlank()},onClick={chooseProperty=true},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.lease_new))}
+                    if(properties.none{it.address.isNotBlank()})Text(l.s(R.string.lease_property_required),style=MaterialTheme.typography.bodySmall)
+                }else OutlinedButton(onClick=onPlans,modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.lease_new)+" · "+l.s(R.string.premium))}
+            }
             Button(enabled=!busy,onClick={importLauncher.launch(arrayOf(Container.MIME,"application/zip","application/octet-stream","*/*"))},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_import))}
             LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp),contentPadding=PaddingValues(vertical=12.dp)){
-                item{Text(l.s(R.string.exchange_intro),style=MaterialTheme.typography.bodyMedium)}
-                items(listing,key={it.slot}){d->Card(enabled=!busy,onClick={runWork{open(d.slot)}},modifier=Modifier.fillMaxWidth()){
-                    Column(Modifier.padding(12.dp)){Text(d.title,style=MaterialTheme.typography.titleMedium);Text(l.s(R.string.revision_number,d.revision)+" · "+d.hash.take(12))}
+                item{Text(l.s(if(leaseMode)R.string.lease_neutral else R.string.exchange_intro),style=MaterialTheme.typography.bodyMedium)}
+                items(listing.filter{!leaseMode||it.isLease},key={it.slot}){d->Card(enabled=!busy,onClick={runWork{open(d.slot)}},modifier=Modifier.fillMaxWidth()){
+                    Column(Modifier.padding(12.dp)){Text(d.title,style=MaterialTheme.typography.titleMedium);if(d.isLease)Text(l.s(R.string.lease_agreement));Text(l.s(R.string.revision_number,d.revision));if(d.partyNames.isNotEmpty())Text(d.partyNames.joinToString(" · "),style=MaterialTheme.typography.bodySmall)}
                 }}
             }
         }else key(stamp){
@@ -222,13 +284,17 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
             var roomAction by remember{mutableStateOf<Pair<String,InspectionRoom?>?>(null)}
             var addingItem by remember{mutableStateOf<String?>(null)}
             var removal by remember{mutableStateOf<Pair<Int,(PortableSession)->Unit>?>(null)}
+            var editingLease by remember{mutableStateOf(false)}
             val current=s.current
+            val lease=s.lease
+            val mayEdit=s.editable&&(lease==null||entitlement.permits(Feature.LEASE_BUILDER))
             val signedCount=s.signed.count{it.text("decision")=="SIGN"}
             val baseline=s.baseline
             val reports=remember{File(s.stage,"reports").listFiles().orEmpty().filter{it.extension=="pdf"}}
             LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp),contentPadding=PaddingValues(vertical=12.dp)){
                 item{
                     TextButton(enabled=!busy,onClick={closeCurrent()}){Text(l.s(R.string.back))}
+                    if(lease!=null)Text(l.s(R.string.lease_agreement),style=MaterialTheme.typography.titleLarge)
                     Text(s.title,style=MaterialTheme.typography.headlineSmall)
                     Text(l.statusName(s.status),color=MaterialTheme.colorScheme.primary)
                     Text(l.s(R.string.revision_number,s.revision)+" · "+l.s(R.string.exchange_progress,signedCount,s.parties.size))
@@ -240,35 +306,44 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                     }}){Text(l.s(R.string.verify_document))}
                     integrity?.let{Text(l.s(if(it)R.string.document_integrity_ok else R.string.document_integrity_failed),color=if(it)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)}
                 }
-                item{Text(l.s(R.string.exchange_participants),style=MaterialTheme.typography.titleLarge)}
+                if(lease!=null)item{
+                    Text(current.inspection.address,style=MaterialTheme.typography.titleMedium)
+                    l.leaseLines(lease).forEach{(field,value)->Text(field,style=MaterialTheme.typography.labelMedium);Text(value);Spacer(Modifier.height(6.dp))}
+                    if(mayEdit)OutlinedButton(enabled=!busy,onClick={editingLease=true},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.edit))}
+                }
+                item{
+                    Text(l.s(R.string.exchange_participants),style=MaterialTheme.typography.titleLarge)
+                    Text(l.s(R.string.exchange_device_rule),style=MaterialTheme.typography.bodySmall)
+                    if(s.ready&&!s.devicePolicy&&!s.allSigned)Text(l.s(R.string.exchange_legacy_revision),color=MaterialTheme.colorScheme.error)
+                    s.recipient?.let{target->Text(l.s(R.string.exchange_for_signing)+": "+l.partyRole(s.party(target))+" · "+s.party(target).text("name"),style=MaterialTheme.typography.titleSmall)}
+                    s.localParticipantId?.let{pid->s.parties.firstOrNull{it.id("id")==pid}?.let{Text(l.s(R.string.exchange_this_device)+": "+l.partyRole(it)+" · "+it.text("name"),style=MaterialTheme.typography.bodyMedium)}}
+                }
                 items(s.parties,key={it.id("id")}){p->
                     val pid=p.id("id");val decision=s.decision(pid)
                     Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp)){
                         Text(p.text("name")+" · "+l.partyRole(p),style=MaterialTheme.typography.titleMedium)
                         Text(when(decision?.text("decision")){"SIGN"->l.s(R.string.exchange_signed);"REJECT"->l.s(R.string.exchange_rejected);else->l.s(R.string.exchange_waiting)})
                         decision?.let{d->Text(d.text("at"));if(d.text("decision")=="SIGN"){Text(l.s(R.string.exchange_ack));PortableImage(s.file(d.text("path")),100)}else Text(d.text("reason"))}
-                        if(s.editable)TextButton(enabled=!busy,onClick={mutate{it.removeParty(pid)}}){Text(l.s(R.string.delete))}
-                        if(s.ready&&!s.closed&&s.status!=DocumentStatus.REJECTED&&decision==null){
+                        if(mayEdit)TextButton(enabled=!busy,onClick={mutate{it.removeParty(pid)}}){Text(l.s(R.string.delete))}
+                        if(s.canDecide(pid)){
                             Row{Button(enabled=!busy,onClick={signing=pid}){Text(l.s(R.string.sign))};TextButton(enabled=!busy,onClick={rejecting=pid}){Text(l.s(R.string.exchange_reject))}}
+                        }
+                        if(s.devicePolicy&&s.ready&&!s.closed&&s.status!=DocumentStatus.REJECTED&&decision==null){
+                            OutlinedButton(enabled=!busy,onClick={export("share",pid)},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_send_to))}
                         }
                     }}
                 }
-                if(s.editable)item{
+                if(mayEdit)item{
                     OutlinedButton(enabled=!busy,onClick={adding=true},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_add_party))}
-                    Button(enabled=!busy&&s.parties.isNotEmpty(),onClick={confirmation="ready"},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_ready))}
+                    Button(enabled=!busy&&s.canPrepare,onClick={confirmation="ready"},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_ready))}
+                    if(lease!=null&&!s.canPrepare)Text(l.s(R.string.lease_required),style=MaterialTheme.typography.bodySmall)
                 }
                 item{
-                    OutlinedButton(enabled=!busy,onClick={runWork{
-                        val id=requireNotNull(slot)
-                        val shared=withContext(Dispatchers.IO){store.markShared(id);store.shareCopy(id)}
-                        open(id)
-                        val uri=FileProvider.getUriForFile(ctx,ctx.packageName+".files",shared)
-                        ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type=Container.MIME;putExtra(Intent.EXTRA_STREAM,uri);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},l.s(R.string.share)))
-                    }},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_share))}
-                    OutlinedButton(enabled=!busy,onClick={encryptDialog=true},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_encrypted))}
-                    OutlinedButton(enabled=!busy,onClick={exportLauncher.launch("RentPDF-"+s.id.take(8)+"-r"+s.revision+".rentpdf")},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.save)+" .rentpdf")}
+                    OutlinedButton(enabled=!busy,onClick={exportChoice="share" to null},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_share))}
+                    OutlinedButton(enabled=!busy,onClick={exportChoice="encrypted" to null},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_encrypted))}
+                    OutlinedButton(enabled=!busy,onClick={exportChoice="save" to null},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.save)+" .rentpdf")}
                     OutlinedButton(enabled=!busy,onClick={importLauncher.launch(arrayOf("*/*"))},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_import))}
-                    if(!s.editable)TextButton(enabled=!busy,onClick={confirmation="revision"}){Text(l.s(R.string.new_revision))}
+                    if(!s.editable&&(lease==null||entitlement.permits(Feature.LEASE_BUILDER)))TextButton(enabled=!busy,onClick={confirmation="revision"}){Text(l.s(R.string.new_revision))}
                     if(!s.closed)Row{
                         TextButton(enabled=!busy,onClick={confirmation="ANNULLED"}){Text(l.s(R.string.exchange_annulled))}
                         TextButton(enabled=!busy,onClick={confirmation="ARCHIVED"}){Text(l.s(R.string.exchange_archived))}
@@ -311,11 +386,12 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                             val uri=FileProvider.getUriForFile(ctx,ctx.packageName+".files",file)
                             ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW).apply{setDataAndType(uri,a.optString("mimeType","application/octet-stream"));addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},l.s(R.string.documents)))
                         }}){Text(l.s(R.string.documents))}
-                        if(s.editable)TextButton(enabled=!busy,onClick={removal=R.string.document_delete to {draft:PortableSession->draft.removeAttachment(index)}}){Text(l.s(R.string.delete))}
+                        if(mayEdit)TextButton(enabled=!busy,onClick={removal=R.string.document_delete to {draft:PortableSession->draft.removeAttachment(index)}}){Text(l.s(R.string.delete))}
                     }
-                    if(s.editable)OutlinedButton(enabled=!busy,onClick={attachmentLauncher.launch(arrayOf("*/*"))},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.documents)+" +")}
+                    if(mayEdit)OutlinedButton(enabled=!busy,onClick={attachmentLauncher.launch(arrayOf("*/*"))},modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.documents)+" +")}
                     s.document.getJSONArray("annotations").objects().filterNot{it.has("photoId")}.forEach{a->PortableImage(s.file(a.text("path")),200)}
                 }
+                if(lease==null){
                 item{Text(l.s(R.string.exchange_content),style=MaterialTheme.typography.titleLarge);Text(current.inspection.address);Text(l.kind(current.inspection.kind))
                     val date=current.inspection.observedDate.ifBlank{DateOnly.fromTimestamp(current.inspection.createdAt)}
                     if(s.editable)DateField(l,R.string.inspection_date,date,enabled=!busy,allowClear=false){value->mutate{it.setInspectionDate(value)}}
@@ -386,7 +462,9 @@ private fun Labels.statusName(status:DocumentStatus)=s(when(status){
                         }
                     }
                 }
+                }
             }
+            if(editingLease&&lease!=null)LeaseEditor(l,lease,{editingLease=false}){value->editingLease=false;mutate{it.putLease(value,entitlement)}}
             editingRecord?.let{r->RecordDialog(l,r,photos,r.valueCurrency,{editingRecord=null}){value->editingRecord=null;mutate{it.putRecord(value)}}}
             editingPhoto?.let{p->PhotoEditor(l,s.file(p.original),p.marks,{editingPhoto=null}){marks->editingPhoto=null;mutate{it.annotatePhoto(p.id,marks)}}}
             if(adding)PartyDialog(l,{adding=false}){name,role,custom->adding=false;mutate{it.addParty(name,role,custom)}}

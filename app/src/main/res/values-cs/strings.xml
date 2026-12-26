@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Uložit zálohu do složky</string>
     <string name="backup_forget_folder">Zapomenout složku</string>
     <string name="backup_folder_note">Přístup ke složce závisí na poskytovateli. Pokud Google Drive složku nenabízí, použijte výběr souboru nebo sdílení.</string>
+    <string name="exchange_for_signing">K podpisu</string>
+    <string name="exchange_copy_signed">Podepsal(a)</string>
+    <string name="exchange_send_to">Odeslat k podpisu</string>
+    <string name="exchange_copy">Kopie dokumentu</string>
+    <string name="exchange_device_rule">Každý účastník podepisuje na vlastním zařízení. Na tomto zařízení nelze podepsat za jiného účastníka.</string>
+    <string name="exchange_legacy_revision">Pro nové podpisy v tomto starším dokumentu je nutná nová revize.</string>
+    <string name="exchange_this_device">Vaše role na tomto zařízení</string>
+    <string name="exchange_landlord">Pronajímatel</string>
+    <string name="lease_agreement">Nájemní smlouva</string>
+    <string name="lease_new">Nová nájemní smlouva</string>
+    <string name="lease_neutral">Zadejte vlastní podmínky. Před podpisem ověřte místní požadavky.</string>
+    <string name="lease_property_required">Nejprve přidejte objekt s adresou.</string>
+    <string name="lease_rent">Měsíční nájemné</string>
+    <string name="lease_payment">Platební podmínky</string>
+    <string name="lease_utilities">Služby a další poplatky</string>
+    <string name="lease_termination">Ukončení a výpovědní lhůta</string>
+    <string name="lease_terms">Další sjednané podmínky</string>
+    <string name="lease_invalid">Zkontrolujte data, částky a kód měny.</string>
+    <string name="lease_required">Zadejte datum zahájení a nájemné a přidejte pronajímatele a nájemce.</string>
 </resources>

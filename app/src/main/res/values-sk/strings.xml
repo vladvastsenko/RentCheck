@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Uložiť zálohu do priečinka</string>
     <string name="backup_forget_folder">Zabudnúť priečinok</string>
     <string name="backup_folder_note">Prístup k priečinkom závisí od poskytovateľa. Ak Google Drive neponúka priečinok, použite výber súboru alebo zdieľanie.</string>
+    <string name="exchange_for_signing">Na podpis</string>
+    <string name="exchange_copy_signed">Podpísal(a)</string>
+    <string name="exchange_send_to">Odoslať na podpis</string>
+    <string name="exchange_copy">Kópia dokumentu</string>
+    <string name="exchange_device_rule">Každý účastník podpisuje na vlastnom zariadení. Na tomto zariadení nemožno podpísať za iného účastníka.</string>
+    <string name="exchange_legacy_revision">Pre nové podpisy v tomto staršom dokumente je potrebná nová revízia.</string>
+    <string name="exchange_this_device">Vaša rola na tomto zariadení</string>
+    <string name="exchange_landlord">Prenajímateľ</string>
+    <string name="lease_agreement">Nájomná zmluva</string>
+    <string name="lease_new">Nová nájomná zmluva</string>
+    <string name="lease_neutral">Zadajte vlastné podmienky. Pred podpisom overte miestne požiadavky.</string>
+    <string name="lease_property_required">Najprv pridajte objekt s adresou.</string>
+    <string name="lease_rent">Mesačné nájomné</string>
+    <string name="lease_payment">Platobné podmienky</string>
+    <string name="lease_utilities">Služby a ďalšie poplatky</string>
+    <string name="lease_termination">Ukončenie a výpovedná lehota</string>
+    <string name="lease_terms">Ďalšie dohodnuté podmienky</string>
+    <string name="lease_invalid">Skontrolujte dátumy, sumy a kód meny.</string>
+    <string name="lease_required">Zadajte dátum začiatku a nájomné a pridajte prenajímateľa a nájomcu.</string>
 </resources>

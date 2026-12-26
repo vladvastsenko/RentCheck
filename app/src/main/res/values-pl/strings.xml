@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Zapisz kopię w folderze</string>
     <string name="backup_forget_folder">Zapomnij folder</string>
     <string name="backup_folder_note">Dostęp do folderu zależy od dostawcy. Jeśli Google Drive nie oferuje folderu, użyj wyboru pliku lub udostępniania.</string>
+    <string name="exchange_for_signing">Do podpisu</string>
+    <string name="exchange_copy_signed">Podpisano przez</string>
+    <string name="exchange_send_to">Wyślij do podpisu</string>
+    <string name="exchange_copy">Kopia dokumentu</string>
+    <string name="exchange_device_rule">Każdy uczestnik podpisuje na własnym urządzeniu. Na tym urządzeniu nie można podpisać za innego uczestnika.</string>
+    <string name="exchange_legacy_revision">Ten starszy dokument wymaga nowej wersji przed zebraniem nowych podpisów.</string>
+    <string name="exchange_this_device">Twoja rola na tym urządzeniu</string>
+    <string name="exchange_landlord">Wynajmujący</string>
+    <string name="lease_agreement">Umowa najmu</string>
+    <string name="lease_new">Nowa umowa najmu</string>
+    <string name="lease_neutral">Wprowadź własne warunki. Przed podpisaniem sprawdź lokalne wymagania.</string>
+    <string name="lease_property_required">Najpierw dodaj nieruchomość z adresem.</string>
+    <string name="lease_rent">Czynsz miesięczny</string>
+    <string name="lease_payment">Warunki płatności</string>
+    <string name="lease_utilities">Media i inne opłaty</string>
+    <string name="lease_termination">Rozwiązanie umowy i okres wypowiedzenia</string>
+    <string name="lease_terms">Inne uzgodnione warunki</string>
+    <string name="lease_invalid">Sprawdź daty, kwoty i kod waluty.</string>
+    <string name="lease_required">Podaj datę rozpoczęcia i czynsz oraz dodaj wynajmującego i najemcę.</string>
 </resources>

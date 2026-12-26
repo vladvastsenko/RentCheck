@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Lagre sikkerhetskopi i mappe</string>
     <string name="backup_forget_folder">Glem mappe</string>
     <string name="backup_folder_note">Mappetilgang avhenger av leverandøren. Hvis Google Drive ikke tilbyr en mappe, bruk filvelgeren eller deling.</string>
+    <string name="exchange_for_signing">Til signering</string>
+    <string name="exchange_copy_signed">Signert av</string>
+    <string name="exchange_send_to">Send til signering</string>
+    <string name="exchange_copy">Dokumentkopi</string>
+    <string name="exchange_device_rule">Hver deltaker signerer på sin egen enhet. Denne enheten kan ikke brukes til å signere for en annen deltaker.</string>
+    <string name="exchange_legacy_revision">Dette eldre dokumentet trenger en ny versjon før nye signaturer.</string>
+    <string name="exchange_this_device">Din rolle på denne enheten</string>
+    <string name="exchange_landlord">Utleier</string>
+    <string name="lease_agreement">Leieavtale</string>
+    <string name="lease_new">Ny leieavtale</string>
+    <string name="lease_neutral">Skriv inn egne vilkår. Kontroller lokale krav før signering.</string>
+    <string name="lease_property_required">Legg først til et objekt med adresse.</string>
+    <string name="lease_rent">Månedlig leie</string>
+    <string name="lease_payment">Betalingsvilkår</string>
+    <string name="lease_utilities">Strøm, vann og andre kostnader</string>
+    <string name="lease_termination">Oppsigelse og varslingsfrist</string>
+    <string name="lease_terms">Andre avtalte vilkår</string>
+    <string name="lease_invalid">Kontroller datoer, beløp og valutakode.</string>
+    <string name="lease_required">Legg til startdato, leie, utleier og leietaker.</string>
 </resources>

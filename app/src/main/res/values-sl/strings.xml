@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Shrani kopijo v mapo</string>
     <string name="backup_forget_folder">Pozabi mapo</string>
     <string name="backup_folder_note">Dostop do map je odvisen od ponudnika. Če Google Drive ne ponuja mape, uporabite izbirnik datotek ali deljenje.</string>
+    <string name="exchange_for_signing">Za podpis</string>
+    <string name="exchange_copy_signed">Podpisal(a)</string>
+    <string name="exchange_send_to">Pošlji v podpis</string>
+    <string name="exchange_copy">Kopija dokumenta</string>
+    <string name="exchange_device_rule">Vsak udeleženec podpiše na svoji napravi. Na tej napravi ni mogoče podpisati za drugega udeleženca.</string>
+    <string name="exchange_legacy_revision">Za nove podpise v tem starejšem dokumentu je potrebna nova različica.</string>
+    <string name="exchange_this_device">Vaša vloga na tej napravi</string>
+    <string name="exchange_landlord">Najemodajalec</string>
+    <string name="lease_agreement">Najemna pogodba</string>
+    <string name="lease_new">Nova najemna pogodba</string>
+    <string name="lease_neutral">Vnesite svoje pogoje. Pred podpisom preverite lokalne zahteve.</string>
+    <string name="lease_property_required">Najprej dodajte nepremičnino z naslovom.</string>
+    <string name="lease_rent">Mesečna najemnina</string>
+    <string name="lease_payment">Plačilni pogoji</string>
+    <string name="lease_utilities">Obratovalni in drugi stroški</string>
+    <string name="lease_termination">Odpoved in odpovedni rok</string>
+    <string name="lease_terms">Drugi dogovorjeni pogoji</string>
+    <string name="lease_invalid">Preverite datume, zneske in kodo valute.</string>
+    <string name="lease_required">Vnesite začetni datum in najemnino ter dodajte najemodajalca in najemnika.</string>
 </resources>

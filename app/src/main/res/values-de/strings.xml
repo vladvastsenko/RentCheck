@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Sicherung im Ordner speichern</string>
     <string name="backup_forget_folder">Ordner vergessen</string>
     <string name="backup_folder_note">Der Ordnerzugriff hängt vom Anbieter ab. Falls Google Drive keinen Ordner anbietet, verwenden Sie die Dateiauswahl oder Teilen.</string>
+    <string name="exchange_for_signing">Zur Unterschrift</string>
+    <string name="exchange_copy_signed">Unterschrieben von</string>
+    <string name="exchange_send_to">Zur Unterschrift senden</string>
+    <string name="exchange_copy">Dokumentkopie</string>
+    <string name="exchange_device_rule">Jede beteiligte Person unterschreibt auf dem eigenen Gerät. Dieses Gerät kann nicht für eine andere Person unterschreiben.</string>
+    <string name="exchange_legacy_revision">Für neue Unterschriften in diesem älteren Dokument ist eine neue Revision erforderlich.</string>
+    <string name="exchange_this_device">Ihre Rolle auf diesem Gerät</string>
+    <string name="exchange_landlord">Vermieter</string>
+    <string name="lease_agreement">Mietvertrag</string>
+    <string name="lease_new">Neuer Mietvertrag</string>
+    <string name="lease_neutral">Geben Sie eigene Bedingungen ein. Prüfen Sie vor der Unterschrift die örtlichen Anforderungen.</string>
+    <string name="lease_property_required">Fügen Sie zuerst ein Objekt mit Adresse hinzu.</string>
+    <string name="lease_rent">Monatsmiete</string>
+    <string name="lease_payment">Zahlungsbedingungen</string>
+    <string name="lease_utilities">Nebenkosten und weitere Gebühren</string>
+    <string name="lease_termination">Kündigung und Kündigungsfrist</string>
+    <string name="lease_terms">Weitere vereinbarte Bedingungen</string>
+    <string name="lease_invalid">Prüfen Sie Datum, Beträge und Währungscode.</string>
+    <string name="lease_required">Geben Sie Beginn und Miete an und fügen Sie Vermieter und Mieter hinzu.</string>
 </resources>

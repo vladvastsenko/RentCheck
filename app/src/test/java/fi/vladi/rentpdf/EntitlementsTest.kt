@@ -43,6 +43,7 @@ class EntitlementsTest {
             listOf(Feature.CORE,Feature.BASIC_PDF,Feature.BASIC_COMPARISON,Feature.SIGNING).forEach{assertTrue(grant.permits(it,"outside"))}
             assertFalse(grant.adsEnabled)
         }
+        assertFalse(free.permits(Feature.LEASE_BUILDER));assertFalse(personal.permits(Feature.LEASE_BUILDER));assertTrue(premium.permits(Feature.LEASE_BUILDER))
         assertFalse(BillingPlan.PAYMENTS_ENABLED)
         assertEquals(499,BillingPlan.PROPERTY_UNLOCK_EUR_CENTS)
         assertEquals(299,BillingPlan.MONTHLY_EUR_CENTS)

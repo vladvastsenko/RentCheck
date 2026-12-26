@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Enregistrer la sauvegarde dans le dossier</string>
     <string name="backup_forget_folder">Oublier le dossier</string>
     <string name="backup_folder_note">L’accès aux dossiers dépend du fournisseur. Si Google Drive ne propose pas de dossier, utilisez le sélecteur de fichiers ou le partage.</string>
+    <string name="exchange_for_signing">À signer</string>
+    <string name="exchange_copy_signed">Signé par</string>
+    <string name="exchange_send_to">Envoyer pour signature</string>
+    <string name="exchange_copy">Copie du document</string>
+    <string name="exchange_device_rule">Chaque participant signe sur son propre appareil. Cet appareil ne peut pas servir à signer pour un autre participant.</string>
+    <string name="exchange_legacy_revision">Une nouvelle révision est nécessaire pour ajouter des signatures à cet ancien document.</string>
+    <string name="exchange_this_device">Votre rôle sur cet appareil</string>
+    <string name="exchange_landlord">Bailleur</string>
+    <string name="lease_agreement">Contrat de location</string>
+    <string name="lease_new">Nouveau contrat de location</string>
+    <string name="lease_neutral">Saisissez vos conditions. Vérifiez les exigences locales avant de signer.</string>
+    <string name="lease_property_required">Ajoutez d’abord un bien avec une adresse.</string>
+    <string name="lease_rent">Loyer mensuel</string>
+    <string name="lease_payment">Modalités de paiement</string>
+    <string name="lease_utilities">Charges et autres frais</string>
+    <string name="lease_termination">Résiliation et préavis</string>
+    <string name="lease_terms">Autres conditions convenues</string>
+    <string name="lease_invalid">Vérifiez les dates, les montants et le code de devise.</string>
+    <string name="lease_required">Indiquez la date de début et le loyer, puis ajoutez un bailleur et un locataire.</string>
 </resources>

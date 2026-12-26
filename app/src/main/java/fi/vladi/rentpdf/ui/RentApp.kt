@@ -129,7 +129,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     LaunchedEffect(Unit){if(splash){if(showInitialWelcome)delay(2000);splash=false}}
     BackHandler(enabled=!splash&&page!="home"){if(!busy)back()}
     if(splash&&showInitialWelcome){BrandWelcome(l,settings.name);return}
-    if(incoming!=null&&!busy&&page!="home"&&page!="exchange")AlertDialog(
+    if(incoming!=null&&!busy&&page!="home"&&page!="exchange"&&page!="lease")AlertDialog(
         onDismissRequest=consumed,title={Text(l.s(R.string.exchange_import))},
         text={Text(l.s(R.string.exchange_open_received))},
         confirmButton={TextButton(onClick={itemDirty=false;templateDirty=false;discardDialog=false;exchangeSource=null;page="exchange"}){Text(l.s(R.string.exchange_import))}},
@@ -139,7 +139,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
     val current=inspections.find{it.id==inspectionId}
     val loaded by remember(inspectionId){repo.dao.details(inspectionId).map{InspectionLoad(inspectionId,it)}}.collectAsStateWithLifecycle(initialValue=null)
     val details=loaded?.takeIf{it.id==inspectionId}?.details
-    val title=when(page){"properties"->l.s(R.string.properties);"new"->l.s(R.string.new_check);"property"->property?.name.orEmpty();"property_photos"->l.s(R.string.photos);"history"->l.s(R.string.history);"inspection"->current?.let{l.kind(it.kind)}.orEmpty();"room"->details?.rooms?.find{it.room.id==roomId}?.room?.let{l.room(it.kind,it.name)}.orEmpty();"item"->details?.rooms?.find{it.room.id==roomId}?.items?.find{it.item.id==itemId}?.item?.let(l::element)?:l.s(R.string.element);"compare","compare_detail"->l.s(R.string.comparison);"handover"->l.s(R.string.handover);"pdf","compare_pdf"->l.s(R.string.pdf_report);"exchange"->l.s(R.string.exchange_title);"settings"->l.s(R.string.settings);"templates","template_edit"->l.s(R.string.templates_title);"plans"->l.s(R.string.plan_title);"documents"->l.s(R.string.documents);"calendar"->l.s(R.string.calendar);"backup"->l.s(R.string.backup_title);"pdf_profile"->l.s(R.string.pdf_profile);else->"RentPDF"}
+    val title=when(page){"properties"->l.s(R.string.properties);"new"->l.s(R.string.new_check);"property"->property?.name.orEmpty();"property_photos"->l.s(R.string.photos);"history"->l.s(R.string.history);"inspection"->current?.let{l.kind(it.kind)}.orEmpty();"room"->details?.rooms?.find{it.room.id==roomId}?.room?.let{l.room(it.kind,it.name)}.orEmpty();"item"->details?.rooms?.find{it.room.id==roomId}?.items?.find{it.item.id==itemId}?.item?.let(l::element)?:l.s(R.string.element);"compare","compare_detail"->l.s(R.string.comparison);"handover"->l.s(R.string.handover);"pdf","compare_pdf"->l.s(R.string.pdf_report);"exchange"->l.s(R.string.exchange_title);"lease"->l.s(R.string.lease_agreement);"settings"->l.s(R.string.settings);"templates","template_edit"->l.s(R.string.templates_title);"plans"->l.s(R.string.plan_title);"documents"->l.s(R.string.documents);"calendar"->l.s(R.string.calendar);"backup"->l.s(R.string.backup_title);"pdf_profile"->l.s(R.string.pdf_profile);else->"RentPDF"}
     Scaffold(containerColor=MaterialTheme.colorScheme.background,topBar={
         TopAppBar(title={
             Row(verticalAlignment=Alignment.CenterVertically){
@@ -200,7 +200,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
                         catch(t:Throwable){updated.annotation?.takeIf{it!=p.annotation}?.let(store::discardAnnotation);throw t}
                         stale?.let(store::discardAnnotation)
                     }})}}
-                    "handover"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->HandoverScreen(l,d,busy,store,properties.find{it.id==d.inspection.propertyId}?.currency.orEmpty(),{v->act{repo.saveRecord(v)}},{v->act{repo.removeRecord(v).forEach(store::discard)}},{v->act{repo.sign(v)}},{v->act{repo.removeSignature(v)}},
+                    "handover"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->HandoverScreen(l,d,busy,store,properties.find{it.id==d.inspection.propertyId}?.currency.orEmpty(),{v->act{repo.saveRecord(v)}},{v->act{repo.removeRecord(v).forEach(store::discard)}},{exchangeSource=d.inspection.id;page="exchange"},{v->act{repo.removeSignature(v)}},
                         {id,uri->act{val photo=store.importPhoto(id,uri);try{repo.addRecordPhoto(photo)}catch(t:Throwable){store.discard(photo);throw t}}},
                         {p->act{if(repo.removeRecordPhoto(p))store.discard(p)}},{scope.launch{snackbar.showSnackbar(l.s(R.string.failed))}})}
                     "pdf"->details?.takeIf{it.inspection.id==inspectionId}?.let{d->PdfScreen(l,settings,d,repo,store,entitlement){busy=it}}
@@ -214,7 +214,7 @@ fun RentApp(repo:Repository,settingsRepo:SettingsRepository,settings:Settings,l:
                     }
                     "settings"->SettingsScreen(l,settings,entitlement,appLock,{page="backup"},{page="pdf_profile"}){value->act{settingsRepo.save(value)}}
                     "plans"->PlansScreen(l,entitlement)
-                    "exchange"->ExchangeScreen(l,repo,store,settings,exchangeSource,incoming,entitlement,consumed){busy=it}
+                    "exchange","lease"->key(page){ExchangeScreen(l,repo,store,settings,if(page=="lease")null else exchangeSource,incoming,entitlement,consumed,leaseMode=page=="lease",properties=properties,onPlans={showPlans()}){busy=it}}
                     "documents"->DocumentsScreen(l,repo,properties,documentsProperty){busy=it}
                     "calendar"->CalendarScreen(l,repo,settingsRepo,settings,properties,inspections){inspectionId=it;page="inspection"}
                     "backup"->BackupScreen(l,entitlement,settingsRepo) { busy=it }
@@ -268,6 +268,7 @@ private data class InspectionLoad(val id:String,val details:InspectionDetails?)
         item{HomeCard(l.s(R.string.history),Icons.AutoMirrored.Filled.List,Color(0xFF4168A3)){open("history")}}
         item{HomeCard(l.s(R.string.comparison),Icons.AutoMirrored.Filled.CompareArrows,Color(0xFF8A5EAE),"home-compare"){open("compare")}}
         item{HomeCard(l.s(R.string.exchange_title),Icons.Default.Edit,MaterialTheme.colorScheme.primary){open("exchange")}}
+        item{HomeCard(l.s(R.string.lease_agreement)+" · "+l.s(R.string.premium),Icons.Default.Description,Color(0xFFB88A28)){open("lease")}}
         item{HomeCard(l.s(R.string.documents),Icons.Default.Description,Color(0xFFB36B25),"home-documents"){open("documents")}}
         item{HomeCard(l.s(R.string.calendar),Icons.Default.DateRange,Color(0xFF668347),"home-calendar"){open("calendar")}}
         item{HomeCard(l.s(R.string.settings),Icons.Default.Settings,Color(0xFF52686C),"home-settings"){open("settings")}}

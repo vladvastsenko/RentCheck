@@ -24,6 +24,20 @@ enum class DocumentStatus { DRAFT,READY,WAITING,PARTIAL,SIGNED,REJECTED,ANNULLED
 class ExchangeConflict(message:String):IllegalStateException(message)
 
 class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONObject,var participants:JSONObject,var decisions:JSONObject){
+    private var device:SigningDevice?=null
+    internal fun useDevice(value:SigningDevice):PortableSession{device=value;return this}
+    val devicePolicy get()=manifest.getInt("formatVersion")==3
+    val recipient get()=manifest.nullString("recipientId")
+    val localDecision get()=device?.let{d->signed.singleOrNull{it.optString("deviceTag")==d.tag}}
+    val localParticipantId get()=device?.participant()?:localDecision?.id("participantId")
+    val lease get()=document.optJSONObject("leaseAgreement")?.let(LeaseTerms::decode)
+    val canPrepare get()=editable&&parties.isNotEmpty()&&(lease?.let{it.complete()&&current.inspection.address.isNotBlank()&&parties.any{p->p.text("role")=="OWNER"}&&parties.any{p->p.text("role")=="TENANT"}}?:true)
+    fun canDecide(participant:String):Boolean{
+        val d=device?:return false
+        return devicePolicy&&ready&&!closed&&status!=DocumentStatus.REJECTED&&decision(participant)==null&&parties.any{it.id("id")==participant}&&
+            (recipient==null||recipient==participant)&&
+            (d.participant()==null||d.participant()==participant)&&localDecision==null
+    }
     val id get()=manifest.id("documentId")
     val revision get()=manifest.getInt("revision")
     val hash get()=manifest.text("contentSha256")
@@ -51,13 +65,16 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
     fun decision(id:String)=signed.firstOrNull{it.text("participantId")==id}
     fun file(path:String):File{require(Container.allowed(path));return File(stage,path)}
     fun contentHash()=Canonical.hash(Canonical.encode(obj("documentId" to id,"revision" to revision,"document" to document,"participants" to participants)))
-    fun rehash(){manifest.put("contentSha256",contentHash());manifest.put("title",title)}
+    fun rehash(){manifest.put("contentSha256",contentHash());manifest.put("title",title);if(devicePolicy)manifest.put("documentType",if(lease!=null)"LEASE" else "INSPECTION")}
     private fun history(action:String,parent:String?,target:String?=null){
         document.getJSONArray("history").put(obj("id" to newId(),"at" to nowIso(),"action" to action,"parentSha256" to parent,"targetId" to target))
     }
     private fun advance(action:String,target:String?=null){
         val previous=hash
         manifest.put("revision",revision+1).put("ready",false).put("sent",false).put("lifecycle","ACTIVE")
+        manifest.remove("recipientId")
+        manifest.put("formatVersion",3)
+        document.put("signingPolicy","ONE_DEVICE_PER_PARTICIPANT")
         history(action,previous,target);rehash()
     }
     fun addParty(name:String,role:PartyRole,custom:String){
@@ -69,7 +86,7 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
         check(editable);party(id)
         participants.put("participants",arr(parties.filterNot{it.id("id")==id}));advance("REMOVE_PARTICIPANT",id)
     }
-    private fun inspectionJson()=document.getJSONObject("inspection")
+    private fun inspectionJson():JSONObject{check(lease==null);return document.getJSONObject("inspection")}
     private fun roomJson(id:String)=inspectionJson().getJSONArray("rooms").objects().single{it.id("id")==id}
     private fun recordJson(id:String)=inspectionJson().getJSONArray("records").objects().single{it.id("id")==id}
     private fun blankItem(kind:String,name:String="",logicalId:String=kind)=obj(
@@ -144,7 +161,7 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
     }
     /** Only discard unreferenced assets from the private draft, including shared baseline assets. */
     private fun pruneEvidence(){
-        val details=listOfNotNull(Snapshot.decode(inspectionJson()),document.optJSONObject("baseline")?.let{Snapshot.decode(it)})
+        val details=listOfNotNull(Snapshot.decode(document.getJSONObject("inspection")),document.optJSONObject("baseline")?.let{Snapshot.decode(it)})
         val photos=details.flatMap{it.allPhotos()}
         val ids=photos.map{it.id}.toSet()
         val kept=annotations.filter{!it.has("photoId")||it.id("photoId") in ids}
@@ -164,7 +181,7 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
     }
     fun addPhoto(itemId:String,input:InputStream){
         check(editable)
-        val item=Snapshot.item(document.getJSONObject("inspection"),itemId)
+        val item=Snapshot.item(inspectionJson(),itemId)
         addEvidencePhoto(itemId,item,input,false)
     }
     fun putRecord(value:HandoverRecord){
@@ -182,7 +199,7 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
         if(value.recordDate.isBlank())record.remove("recordDate")else record.put("recordDate",value.recordDate)
         if(value.inventoryValues().any(String::isNotBlank)){
             record.put("inventory",obj(*inventoryFields.zip(value.inventoryValues()).map{(k,v)->k to v}.toTypedArray()))
-            manifest.put("formatVersion",2)
+            // The version-3 format includes the version-2 inventory extension.
         }else record.remove("inventory")
         if(prior==null)inspectionJson().getJSONArray("records").put(record)
         advance(if(prior==null)"ADD_RECORD"else "EDIT_RECORD",value.id)
@@ -195,7 +212,7 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
     }
     fun addRecordPhoto(recordId:String,input:InputStream){
         check(editable)
-        val record=document.getJSONObject("inspection").getJSONArray("records").objects().single{it.id("id")==recordId}
+        val record=recordJson(recordId)
         addEvidencePhoto(recordId,record,input,true)
     }
     private fun addEvidencePhoto(targetId:String,item:JSONObject,input:InputStream,record:Boolean){
@@ -211,7 +228,6 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
             }}.getOrNull()
             if(!item.has("photos"))item.put("photos",arr(emptyList<Any>()))
             item.getJSONArray("photos").put(obj("id" to newId(),"path" to path,"sha256" to hash,"addedAt" to nowIso(),"captureMetadata" to capture))
-            if(record)manifest.put("formatVersion",2)
             advance(if(record)"ADD_RECORD_PHOTO"else "ADD_PHOTO",targetId)
         }finally{temp.delete()}
     }
@@ -249,7 +265,20 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
             advance("ADD_ATTACHMENT",attachmentId)
         }finally{temp.delete()}
     }
-    fun prepare(){check(editable&&parties.isNotEmpty());manifest.put("ready",true)}
+    fun putLease(value:LeaseTerms,entitlement:Entitlement){
+        check(editable&&lease!=null&&entitlement.permits(Feature.LEASE_BUILDER));require(value.valid())
+        document.put("leaseAgreement",value.json());advance("EDIT_LEASE")
+    }
+    fun prepare(){
+        check(canPrepare)
+        if(!devicePolicy)advance("UPGRADE_SIGNING_POLICY")
+        manifest.put("ready",true)
+    }
+    /** An invitation directs the receiving UI to one participant; not an authentication credential. */
+    fun directTo(participant:String?){
+        if(participant==null)manifest.remove("recipientId")
+        else {check(devicePolicy&&ready&&!closed&&status!=DocumentStatus.REJECTED&&decision(participant)==null);party(participant);manifest.put("recipientId",participant)}
+    }
     fun shared(){check(!closed);if(ready)manifest.put("sent",true)}
     fun revise(){
         // Retain original session separately via Store.forkRevision before calling.
@@ -262,8 +291,9 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
         manifest.put("lifecycle",value)
     }
     fun sign(participant:String,strokes:List<List<Point>>,ack:Boolean){
-        check(ready&&!closed&&status!=DocumentStatus.REJECTED);party(participant);check(decision(participant)==null)
+        check(canDecide(participant));party(participant)
         require(ack&&strokes.any{it.size>=2})
+        requireNotNull(device).claim(participant)
         val bitmap=Bitmap.createBitmap(900,300,Bitmap.Config.ARGB_8888)
         try{
             val canvas=Canvas(bitmap);val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=Color.rgb(38,52,61);strokeWidth=4f;strokeCap=Paint.Cap.ROUND}
@@ -274,14 +304,15 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
         }finally{bitmap.recycle()}
     }
     fun reject(participant:String,reason:String){
-        check(ready&&!closed&&status!=DocumentStatus.REJECTED);party(participant);check(decision(participant)==null)
+        check(canDecide(participant));party(participant)
         require(reason.isNotBlank()&&reason.length<=10000)
+        requireNotNull(device).claim(participant)
         appendDecision(participant,newId(),"REJECT",false,reason.trim(),null,null)
     }
     private fun appendDecision(participant:String,decisionId:String,type:String,ack:Boolean,reason:String,path:String?,digest:String?){
         decisions.getJSONArray("decisions").put(obj("id" to decisionId,"participantId" to participant,"documentId" to id,
             "revision" to revision,"contentSha256" to hash,"decision" to type,"acknowledged" to ack,"at" to nowIso(),
-            "reason" to reason,"path" to path,"sha256" to digest))
+            "reason" to reason,"path" to path,"sha256" to digest,"deviceTag" to requireNotNull(device).tag))
     }
     /** Reject ambiguity, never overwrite a local decision or discard an already received signature. */
     fun merge(other:PortableSession){
@@ -293,6 +324,13 @@ class PortableSession(val stage:File,var manifest:JSONObject,var document:JSONOb
         }}
         val additions=other.signed.filter{it.id("participantId") !in existing}
         if(additions.any{incoming->signed.any{it.id("id")==incoming.id("id")}})throw ExchangeConflict("Duplicate decision ID")
+        if(devicePolicy){
+            val combined=signed+additions
+            if(combined.map{it.text("deviceTag")}.distinct().size!=combined.size)throw ExchangeConflict("One device supplied multiple participant decisions")
+            val local=device
+            if(local!=null&&combined.any{it.text("deviceTag")==local.tag&&local.participant()?.let{p->p!=it.id("participantId")}==true})
+                throw ExchangeConflict("Local device participant conflict")
+        }
         additions.forEach{d->d.nullString("path")?.let{path->val target=file(path);target.parentFile!!.mkdirs()
             if(target.exists())require(Canonical.hash(target)==d.text("sha256")) else other.file(path).copyTo(target)
         }}
@@ -368,7 +406,7 @@ object Container {
         }
     }
     fun validate(s:PortableSession){
-        require(s.manifest.get("formatVersion") in setOf(1,2)&&s.manifest.get("revision") is Int&&s.revision>=1&&s.revision<1000000)
+        require(s.manifest.get("formatVersion") in setOf(1,2,3)&&s.manifest.get("revision") is Int&&s.revision>=1&&s.revision<1000000)
         s.id;iso(s.manifest.text("createdAt"));require(sha(s.hash)==s.contentHash())
         require(s.title==s.manifest.text("title"))
         require(s.manifest.text("lifecycle") in setOf("ACTIVE","ARCHIVED","ANNULLED"))
@@ -385,7 +423,19 @@ object Container {
         val allPhotos=listOfNotNull(after,before).flatMap{it.allPhotos()}
         // Older clients must reject extensions instead of signing a partial rendering.
         val extended=listOfNotNull(s.document.getJSONObject("inspection"),s.document.optJSONObject("baseline")).any{j->j.getJSONArray("records").objects().any{it.has("inventory")||it.has("photos")}}
-        require(!extended||s.manifest.getInt("formatVersion")==2)
+        require(!extended||s.manifest.getInt("formatVersion")>=2)
+        require(if(s.devicePolicy)s.document.text("signingPolicy")=="ONE_DEVICE_PER_PARTICIPANT" else !s.document.has("signingPolicy")&&!s.document.has("leaseAgreement"))
+        if(s.devicePolicy){
+            require(!s.document.has("leaseAgreement")||s.document.optJSONObject("leaseAgreement")!=null)
+            require(s.manifest.text("documentType")==if(s.lease!=null)"LEASE" else "INSPECTION")
+            s.recipient?.let{s.party(it);require(s.ready)}
+            val devices=s.signed.map{sha(it.text("deviceTag"))}
+            require(devices.distinct().size==devices.size){"One device supplied multiple decisions"}
+        }else require(!s.manifest.has("recipientId")&&s.signed.none{it.has("deviceTag")})
+        s.lease?.let{terms->
+            require(after.rooms.isEmpty()&&after.records.isEmpty()&&before==null&&s.annotations.isEmpty())
+            require(!s.ready||(terms.complete()&&after.inspection.address.isNotBlank()&&s.parties.any{it.text("role")=="OWNER"}&&s.parties.any{it.text("role")=="TENANT"}))
+        }
         val roomPhotos=listOfNotNull(after,before).flatMap{it.rooms}.flatMap{it.items}.flatMap{it.photos}
         val linked=s.annotations.filter{it.has("photoId")}
         require(linked.map{it.id("photoId")}.distinct().size==linked.size)

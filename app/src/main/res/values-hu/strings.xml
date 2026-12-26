@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Mentés a mappába</string>
     <string name="backup_forget_folder">Mappa elfelejtése</string>
     <string name="backup_folder_note">A mappahozzáférés a szolgáltatótól függ. Ha a Google Drive nem kínál mappát, használja a fájlválasztót vagy a megosztást.</string>
+    <string name="exchange_for_signing">Aláírásra</string>
+    <string name="exchange_copy_signed">Aláírta</string>
+    <string name="exchange_send_to">Küldés aláírásra</string>
+    <string name="exchange_copy">Dokumentummásolat</string>
+    <string name="exchange_device_rule">Minden résztvevő a saját eszközén ír alá. Ezen az eszközön nem lehet más résztvevő helyett aláírni.</string>
+    <string name="exchange_legacy_revision">Ehhez a régebbi dokumentumhoz új verzió szükséges az új aláírások előtt.</string>
+    <string name="exchange_this_device">Szerepe ezen az eszközön</string>
+    <string name="exchange_landlord">Bérbeadó</string>
+    <string name="lease_agreement">Bérleti szerződés</string>
+    <string name="lease_new">Új bérleti szerződés</string>
+    <string name="lease_neutral">Adja meg saját feltételeit. Aláírás előtt ellenőrizze a helyi követelményeket.</string>
+    <string name="lease_property_required">Először adjon hozzá címmel rendelkező ingatlant.</string>
+    <string name="lease_rent">Havi bérleti díj</string>
+    <string name="lease_payment">Fizetési feltételek</string>
+    <string name="lease_utilities">Közüzemi és egyéb díjak</string>
+    <string name="lease_termination">Felmondás és felmondási idő</string>
+    <string name="lease_terms">Egyéb megállapodott feltételek</string>
+    <string name="lease_invalid">Ellenőrizze a dátumokat, összegeket és a pénznemkódot.</string>
+    <string name="lease_required">Adja meg a kezdődátumot és a bérleti díjat, valamint a bérbeadót és a bérlőt.</string>
 </resources>

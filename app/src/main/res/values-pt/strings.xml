@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Guardar cópia na pasta</string>
     <string name="backup_forget_folder">Esquecer pasta</string>
     <string name="backup_folder_note">O acesso a pastas depende do fornecedor. Se o Google Drive não disponibilizar uma pasta, utilize o seletor de ficheiros ou a partilha.</string>
+    <string name="exchange_for_signing">Para assinar</string>
+    <string name="exchange_copy_signed">Assinado por</string>
+    <string name="exchange_send_to">Enviar para assinatura</string>
+    <string name="exchange_copy">Cópia do documento</string>
+    <string name="exchange_device_rule">Cada participante assina no seu próprio dispositivo. Este dispositivo não permite assinar por outro participante.</string>
+    <string name="exchange_legacy_revision">Este documento antigo precisa de uma nova revisão antes de novas assinaturas.</string>
+    <string name="exchange_this_device">O seu papel neste dispositivo</string>
+    <string name="exchange_landlord">Senhorio</string>
+    <string name="lease_agreement">Contrato de arrendamento</string>
+    <string name="lease_new">Novo contrato de arrendamento</string>
+    <string name="lease_neutral">Introduza as suas condições. Verifique os requisitos locais antes de assinar.</string>
+    <string name="lease_property_required">Adicione primeiro um imóvel com morada.</string>
+    <string name="lease_rent">Renda mensal</string>
+    <string name="lease_payment">Condições de pagamento</string>
+    <string name="lease_utilities">Serviços e outros encargos</string>
+    <string name="lease_termination">Rescisão e pré-aviso</string>
+    <string name="lease_terms">Outras condições acordadas</string>
+    <string name="lease_invalid">Verifique datas, valores e código da moeda.</string>
+    <string name="lease_required">Indique a data de início e a renda e adicione senhorio e arrendatário.</string>
 </resources>

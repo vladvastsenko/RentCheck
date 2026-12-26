@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Spremi kopiju u mapu</string>
     <string name="backup_forget_folder">Zaboravi mapu</string>
     <string name="backup_folder_note">Pristup mapi ovisi o pružatelju usluge. Ako Google Drive ne nudi mapu, upotrijebite odabir datoteka ili dijeljenje.</string>
+    <string name="exchange_for_signing">Za potpis</string>
+    <string name="exchange_copy_signed">Potpisao/la</string>
+    <string name="exchange_send_to">Pošalji na potpis</string>
+    <string name="exchange_copy">Kopija dokumenta</string>
+    <string name="exchange_device_rule">Svaki sudionik potpisuje na vlastitom uređaju. Na ovom uređaju ne može se potpisivati za drugog sudionika.</string>
+    <string name="exchange_legacy_revision">Za nove potpise u ovom starijem dokumentu potrebna je nova revizija.</string>
+    <string name="exchange_this_device">Vaša uloga na ovom uređaju</string>
+    <string name="exchange_landlord">Najmodavac</string>
+    <string name="lease_agreement">Ugovor o najmu</string>
+    <string name="lease_new">Novi ugovor o najmu</string>
+    <string name="lease_neutral">Unesite vlastite uvjete. Prije potpisa provjerite lokalne zahtjeve.</string>
+    <string name="lease_property_required">Najprije dodajte nekretninu s adresom.</string>
+    <string name="lease_rent">Mjesečna najamnina</string>
+    <string name="lease_payment">Uvjeti plaćanja</string>
+    <string name="lease_utilities">Režije i druge naknade</string>
+    <string name="lease_termination">Raskid i otkazni rok</string>
+    <string name="lease_terms">Ostali dogovoreni uvjeti</string>
+    <string name="lease_invalid">Provjerite datume, iznose i oznaku valute.</string>
+    <string name="lease_required">Unesite početni datum i najamninu te dodajte najmodavca i najmoprimca.</string>
 </resources>

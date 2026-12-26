@@ -70,18 +70,18 @@ class InventoryFlowTest{
             slot=exchange.create(repo.dao.load(id)!!,null,store)
             val session=exchange.open(slot!!)
             try{
-                assertEquals(2,session.manifest.getInt("formatVersion"))
+                assertEquals(3,session.manifest.getInt("formatVersion"))
                 assertEquals("RX",session.current.records.single().model)
                 assertEquals(photo.sha256,session.current.recordPhotos.single().sha256)
                 session.manifest.put("formatVersion",1);assertTrue(runCatching{Container.validate(session)}.isFailure)
-                session.manifest.put("formatVersion",2)
+                session.manifest.put("formatVersion",3)
                 session.editRecord(session.current.records.single().copy(note="Verified locally"))
                 image.inputStream().use{session.addRecordPhoto(record.id,it)}
                 session.addParty("Owner",PartyRole.OWNER,"");session.addParty("Tenant",PartyRole.TENANT,"")
                 session.prepare()
                 assertTrue(runCatching{session.editRecord(record)}.isFailure)
                 val ink=listOf(listOf(fi.vladi.rentpdf.data.Point(.1f,.2f),fi.vladi.rentpdf.data.Point(.8f,.8f)))
-                session.parties.forEach{session.sign(it.getString("id"),ink,true)}
+                session.parties.forEachIndexed{index,p->session.useDevice(testDevice("inventory-$index"));session.sign(p.getString("id"),ink,true)}
                 val pdf=finalPdf(context,session,PdfOptions("ru","en"));report=pdf
                 PdfRenderer(ParcelFileDescriptor.open(pdf,ParcelFileDescriptor.MODE_READ_ONLY)).use{assertTrue(it.pageCount>=3)}
                 val zip=ByteArrayOutputStream();Container.write(session,zip)

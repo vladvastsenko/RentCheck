@@ -55,7 +55,7 @@ fun Labels.recordLines(r:HandoverRecord):List<Pair<String,String>> = when(r.cate
 }.filter{it.second.isNotBlank()}+listOf(s(recordDateLabel(r)) to dateOnly(r.recordDate),s(R.string.comment) to r.note).filter{it.second.isNotBlank()}
 
 @Composable
-fun HandoverScreen(l:Labels,d:InspectionDetails,busy:Boolean,store:PhotoStore,defaultCurrency:String,save:(HandoverRecord)->Unit,delete:(HandoverRecord)->Unit,sign:(Signature)->Unit,deleteSignature:(Signature)->Unit,
+fun HandoverScreen(l:Labels,d:InspectionDetails,busy:Boolean,store:PhotoStore,defaultCurrency:String,save:(HandoverRecord)->Unit,delete:(HandoverRecord)->Unit,openSigning:()->Unit,deleteSignature:(Signature)->Unit,
     importPhoto:(String,Uri)->Unit,deletePhoto:(Photo)->Unit,error:()->Unit){
     var targetId by rememberSaveable{mutableStateOf("")}
     var capturePath by rememberSaveable{mutableStateOf("")}
@@ -70,7 +70,6 @@ fun HandoverScreen(l:Labels,d:InspectionDetails,busy:Boolean,store:PhotoStore,de
     }
     val locked=d.inspection.completedAt!=null
     var editing by rememberSaveable(stateSaver=NullableRecordSaver){mutableStateOf<HandoverRecord?>(null)}
-    var signing by remember{mutableStateOf(false)}
     var removing by remember{mutableStateOf<HandoverRecord?>(null)}
     var removeSign by remember{mutableStateOf<Signature?>(null)}
     LazyColumn(Modifier.testTag("handover-screen"),verticalArrangement=Arrangement.spacedBy(12.dp),contentPadding=PaddingValues(vertical=12.dp)){
@@ -100,12 +99,11 @@ fun HandoverScreen(l:Labels,d:InspectionDetails,busy:Boolean,store:PhotoStore,de
         items(d.signatures,key={it.id}){sig->
             Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp)){Text(sig.role+" · "+sig.name);Text(l.date(sig.signedAt));SignatureInk(SignatureCodec.decode(sig.strokes),Modifier.fillMaxWidth().height(100.dp));if(!locked)TextButton(enabled=!busy,onClick={removeSign=sig}){Text(l.s(R.string.delete))}}}
         }
-        item{Text(l.s(R.string.exchange_sign_hint),style=MaterialTheme.typography.bodySmall)}
+        item{Text(l.s(R.string.exchange_sign_hint),style=MaterialTheme.typography.bodySmall);OutlinedButton(enabled=!busy,onClick=openSigning,modifier=Modifier.fillMaxWidth()){Text(l.s(R.string.exchange_title))}}
         item{Text(l.s(R.string.neutral_note),style=MaterialTheme.typography.bodySmall)}
     }
     editing?.let{original->RecordDialog(l,original,store,defaultCurrency,{editing=null}){save(it);editing=null}}
     removePhoto?.let{p->AlertDialog(onDismissRequest={removePhoto=null},text={Text(l.s(R.string.delete_photo_warning))},confirmButton={TextButton(onClick={deletePhoto(p);removePhoto=null}){Text(l.s(R.string.delete))}},dismissButton={TextButton(onClick={removePhoto=null}){Text(l.s(R.string.cancel))}})}
-    if(signing)SignatureDialog(l,d.inspection.id,{signing=false}){sign(it);signing=false}
     removing?.let{r->AlertDialog(onDismissRequest={removing=null},text={Text(l.s(R.string.delete_record_warning))},confirmButton={TextButton(onClick={delete(r);removing=null}){Text(l.s(R.string.delete))}},dismissButton={TextButton(onClick={removing=null}){Text(l.s(R.string.cancel))}})}
     removeSign?.let{r->AlertDialog(onDismissRequest={removeSign=null},text={Text(l.s(R.string.delete_record_warning))},confirmButton={TextButton(onClick={deleteSignature(r);removeSign=null}){Text(l.s(R.string.delete))}},dismissButton={TextButton(onClick={removeSign=null}){Text(l.s(R.string.cancel))}})}
 }
@@ -198,24 +196,6 @@ fun HandoverScreen(l:Labels,d:InspectionDetails,busy:Boolean,store:PhotoStore,de
 @Composable private fun ConditionPicker(l:Labels,selected:String,choose:(String)->Unit){
     var open by remember{mutableStateOf(false)}
     Box{OutlinedButton(onClick={open=true}){Text(l.condition(selected))};DropdownMenu(open,{open=false}){Condition.entries.forEach{c->DropdownMenuItem(text={Text(l.condition(c.name))},onClick={choose(c.name);open=false})}}}
-}
-@Composable private fun SignatureDialog(l:Labels,id:String,close:()->Unit,save:(Signature)->Unit){
-    var name by remember{mutableStateOf("")};var role by remember{mutableStateOf("")}
-    var strokes by remember{mutableStateOf<List<List<Point>>>(emptyList())}
-    var active by remember{mutableStateOf<List<Point>>(emptyList())}
-    AlertDialog(onDismissRequest=close,title={Text(l.s(R.string.sign))},text={
-        Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            OutlinedTextField(name,{name=it},label={Text(l.s(R.string.name))},modifier=Modifier.fillMaxWidth())
-            OutlinedTextField(role,{role=it},label={Text(l.s(R.string.role))},modifier=Modifier.fillMaxWidth())
-            Text(l.s(R.string.draw_signature),style=MaterialTheme.typography.bodySmall)
-            val pad=Modifier.fillMaxWidth().height(150.dp).pointerInput(Unit){
-                fun point(p:Offset)=Point((p.x/size.width.coerceAtLeast(1)).coerceIn(0f,1f),(p.y/size.height.coerceAtLeast(1)).coerceIn(0f,1f))
-                detectDragGestures(onDragStart={active=listOf(point(it))},onDragEnd={if(active.size>=2)strokes=strokes+listOf(active);active=emptyList()},onDragCancel={active=emptyList()}){change,_->change.consume();active=active+point(change.position)}
-            }
-            SignatureInk(strokes+listOf(active),pad)
-            TextButton(onClick={strokes=emptyList();active=emptyList()}){Text(l.s(R.string.clear_signature))}
-        }
-    },confirmButton={TextButton(enabled=name.isNotBlank()&&role.isNotBlank()&&strokes.isNotEmpty(),onClick={save(Signature(inspectionId=id,name=name.trim(),role=role.trim(),strokes=SignatureCodec.encode(strokes)))}){Text(l.s(R.string.save))}},dismissButton={TextButton(onClick=close){Text(l.s(R.string.cancel))}})
 }
 @Composable fun SignatureInk(strokes:List<List<Point>>,modifier:Modifier=Modifier){
     Canvas(modifier.background(Color.White).border(1.dp,Color(0xFFBBC7C7))) {

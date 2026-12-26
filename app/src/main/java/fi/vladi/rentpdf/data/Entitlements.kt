@@ -3,7 +3,7 @@ package fi.vladi.rentpdf.data
 import fi.vladi.rentpdf.BuildConfig
 
 enum class Plan { FREE, PERSONAL, PREMIUM }
-enum class Feature { CORE, BASIC_PDF, BASIC_COMPARISON, SIGNING, EXTENDED_COMPARISON, BILINGUAL_PDF, TEMPLATES, DRIVE, BACKUPS }
+enum class Feature { CORE, BASIC_PDF, BASIC_COMPARISON, SIGNING, EXTENDED_COMPARISON, BILINGUAL_PDF, TEMPLATES, DRIVE, BACKUPS, LEASE_BUILDER }
 
 /** A grant is supplied by the billing boundary, never by editable app preferences.
  * The current prototype deliberately has no payment provider. */
@@ -13,7 +13,7 @@ data class Entitlement internal constructor(val plan: Plan, val unlockedProperty
     fun permits(feature: Feature, propertyId: String? = null): Boolean = when(feature) {
         Feature.CORE, Feature.BASIC_PDF, Feature.BASIC_COMPARISON, Feature.SIGNING -> true
         Feature.EXTENDED_COMPARISON, Feature.BILINGUAL_PDF -> premium || (plan == Plan.PERSONAL && propertyId == unlockedPropertyId)
-        Feature.TEMPLATES, Feature.DRIVE, Feature.BACKUPS -> premium
+        Feature.TEMPLATES, Feature.DRIVE, Feature.BACKUPS, Feature.LEASE_BUILDER -> premium
     }
 
     /** Null selection is a pre-existing install: choose its first property deterministically.

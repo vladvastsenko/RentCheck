@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Gem sikkerhedskopi i mappe</string>
     <string name="backup_forget_folder">Glem mappe</string>
     <string name="backup_folder_note">Mappeadgang afhænger af udbyderen. Hvis Google Drive ikke tilbyder en mappe, skal du bruge filvælgeren eller Del.</string>
+    <string name="exchange_for_signing">Til underskrift</string>
+    <string name="exchange_copy_signed">Underskrevet af</string>
+    <string name="exchange_send_to">Send til underskrift</string>
+    <string name="exchange_copy">Dokumentkopi</string>
+    <string name="exchange_device_rule">Hver deltager underskriver på sin egen enhed. Denne enhed kan ikke bruges til en anden deltagers underskrift.</string>
+    <string name="exchange_legacy_revision">Det ældre dokument kræver en ny version før nye underskrifter.</string>
+    <string name="exchange_this_device">Din rolle på denne enhed</string>
+    <string name="exchange_landlord">Udlejer</string>
+    <string name="lease_agreement">Lejeaftale</string>
+    <string name="lease_new">Ny lejeaftale</string>
+    <string name="lease_neutral">Indtast egne vilkår. Kontrollér lokale krav før underskrift.</string>
+    <string name="lease_property_required">Tilføj først en ejendom med adresse.</string>
+    <string name="lease_rent">Månedlig husleje</string>
+    <string name="lease_payment">Betalingsvilkår</string>
+    <string name="lease_utilities">Forbrugsudgifter og andre betalinger</string>
+    <string name="lease_termination">Opsigelse og opsigelsesvarsel</string>
+    <string name="lease_terms">Andre aftalte vilkår</string>
+    <string name="lease_invalid">Kontrollér datoer, beløb og valutakode.</string>
+    <string name="lease_required">Tilføj startdato, husleje, udlejer og lejer.</string>
 </resources>

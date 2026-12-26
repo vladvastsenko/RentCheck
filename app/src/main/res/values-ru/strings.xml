@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Сохранить копию в папку</string>
     <string name="backup_forget_folder">Забыть папку</string>
     <string name="backup_folder_note">Доступ к папкам зависит от поставщика хранилища. Если Google Drive не предлагает выбор папки, используйте выбор файла или меню «Поделиться».</string>
+    <string name="exchange_for_signing">На подпись</string>
+    <string name="exchange_copy_signed">Подписано</string>
+    <string name="exchange_send_to">Отправить на подпись</string>
+    <string name="exchange_copy">Копия документа</string>
+    <string name="exchange_device_rule">Каждый участник подписывает на своём устройстве. На этом устройстве нельзя подписать за другого участника.</string>
+    <string name="exchange_legacy_revision">Для новых подписей в этом старом документе нужна новая редакция.</string>
+    <string name="exchange_this_device">Ваша роль на этом устройстве</string>
+    <string name="exchange_landlord">Арендодатель</string>
+    <string name="lease_agreement">Договор аренды</string>
+    <string name="lease_new">Новый договор аренды</string>
+    <string name="lease_neutral">Укажите свои условия. Перед подписанием проверьте местные требования.</string>
+    <string name="lease_property_required">Сначала добавьте объект с адресом.</string>
+    <string name="lease_rent">Месячная арендная плата</string>
+    <string name="lease_payment">Условия оплаты</string>
+    <string name="lease_utilities">Коммунальные и другие платежи</string>
+    <string name="lease_termination">Расторжение и сроки уведомления</string>
+    <string name="lease_terms">Другие согласованные условия</string>
+    <string name="lease_invalid">Проверьте даты, суммы и код валюты.</string>
+    <string name="lease_required">Укажите дату начала и арендную плату, добавьте арендодателя и арендатора.</string>
 </resources>

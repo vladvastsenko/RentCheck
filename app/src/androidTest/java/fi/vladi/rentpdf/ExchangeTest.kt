@@ -103,24 +103,32 @@ class ExchangeTest {
     @Test fun sequentialMultiPartySigningLocksContentAndPersistsPng(){
         val s=fixture("v1-ready.rentpdf")
         try{
+            s.revise();s.prepare()
             val ids=s.parties.map{it.id("id")}
+            val revision=s.revision
             val hash=s.hash
+            s.useDevice(testDevice("A"))
             assertThrows(IllegalArgumentException::class.java){s.sign(ids[0],ink,false)}
             s.sign(ids[0],ink,true)
             assertEquals(hash,s.hash)
             assertThrows(IllegalStateException::class.java){s.editItem(s.current.rooms.first().items.first().item.id,"DAMAGED","Changed")}
             assertThrows(IllegalStateException::class.java){s.sign(ids[0],ink,true)}
+            assertThrows(IllegalStateException::class.java){s.sign(ids[1],ink,true)}
+            assertThrows(IllegalStateException::class.java){s.reject(ids[2],"Wrong device")}
             val first=s.decision(ids[0])!!
             val png=BitmapFactory.decodeFile(s.file(first.text("path")).path)
             try{assertTrue(png.hasAlpha());assertEquals(0,png.getPixel(0,0) ushr 24)}finally{png.recycle()}
             val remote=roundtrip(s)
             try{
-                remote.sign(ids[1],ink,true);remote.sign(ids[2],ink,true)
+                remote.useDevice(testDevice("B"));remote.sign(ids[1],ink,true)
+                assertFalse(remote.canDecide(ids[2]))
+                val third=roundtrip(remote)
+                try{third.useDevice(testDevice("C"));third.sign(ids[2],ink,true);remote.merge(third)}finally{third.close()}
                 s.merge(remote);assertEquals(DocumentStatus.SIGNED,s.status)
                 val oldHash=s.hash
                 val revised=roundtrip(s)
                 try{
-                    revised.revise();assertEquals(2,revised.revision);assertNotEquals(oldHash,revised.hash);assertTrue(revised.signed.isEmpty())
+                    revised.revise();assertEquals(revision+1,revised.revision);assertNotEquals(oldHash,revised.hash);assertTrue(revised.signed.isEmpty())
                     assertEquals(3,s.signed.size);assertEquals(DocumentStatus.DRAFT,revised.status)
                     revised.editItem(revised.current.rooms.first().items.first().item.id,"DAMAGED","New comment")
                     assertEquals("DAMAGED",revised.current.rooms.first().items.first().item.condition)
@@ -209,6 +217,9 @@ class ExchangeTest {
                 assertTrue(runCatching{restored.setInspectionDate("2026-02-01")}.isFailure)
                 val outcome=store.import(store.saved(id).inputStream().use{it.readBytes()}.inputStream())
                 assertEquals(ImportResult.Accepted(id),outcome)
+                assertFalse(restored.canDecide(restored.parties[1].id("id")))
+                assertThrows(IllegalStateException::class.java){restored.reject(restored.parties[1].id("id"),"Not agreed")}
+                restored.useDevice(testDevice("remote-reject"))
                 restored.reject(restored.parties[1].id("id"),"Not agreed")
                 assertEquals(DocumentStatus.REJECTED,restored.status)
             }finally{restored.close()}

@@ -12,6 +12,7 @@ import fi.vladi.rentpdf.R
 import fi.vladi.rentpdf.data.*
 import fi.vladi.rentpdf.data.Point
 import fi.vladi.rentpdf.media.PhotoStore
+import fi.vladi.rentpdf.exchange.LeaseTerms
 import fi.vladi.rentpdf.ui.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -35,7 +36,8 @@ data class SigningAppendix(val documentId:String,val revision:Int,val hash:Strin
 private data class PhotoCell(val photo:Photo?,val title:String,val detail:String="")
 object ReportPdf {
     suspend fun generate(context:Context, after:InspectionDetails,before:InspectionDetails?,options:PdfOptions,store:PhotoStore):File=generate(context,after,before,options,store::reportFile,null)
-    suspend fun generate(context:Context,after:InspectionDetails,before:InspectionDetails?,options:PdfOptions,photoFile:(Photo)->File,appendix:SigningAppendix?):File=withContext(Dispatchers.IO){
+    suspend fun generate(context:Context,after:InspectionDetails,before:InspectionDetails?,options:PdfOptions,photoFile:(Photo)->File,appendix:SigningAppendix?,lease:LeaseTerms?=null):File=withContext(Dispatchers.IO){
+        require(lease==null||(appendix!=null&&lease.complete()&&!options.comparison))
         require(!options.comparison || (before!=null && before.inspection.id!=after.inspection.id && before.inspection.propertyId==after.inspection.propertyId))
         require(options.paper in listOf("A4","A3"))
         require(options.photosPerPage in listOf(2,4,6,9,12))
@@ -56,11 +58,24 @@ object ReportPdf {
         try {
             val writer=Writer(document,if(options.paper=="A3")842 else 595,if(options.paper=="A3")1191 else 842,profile,logo)
             val chosenKind=if(options.comparison)ReportKind.FULL else options.kind
-            val title=if(options.comparison)label(R.string.comparison)else if(chosenKind==ReportKind.CUSTOM)options.customTitle.trim().take(150).ifBlank{label(reportTitle(chosenKind))}else label(reportTitle(chosenKind))
+            val title=if(lease!=null)label(R.string.lease_agreement)else if(options.comparison)label(R.string.comparison)else if(chosenKind==ReportKind.CUSTOM)options.customTitle.trim().take(150).ifBlank{label(reportTitle(chosenKind))}else label(reportTitle(chosenKind))
             writer.title(title)
             writer.heading(inspection.propertyName,17f)
             if(inspection.address.isNotBlank())writer.paragraph(inspection.address,12f)
             writer.divider()
+            if(lease!=null){
+                val signers=requireNotNull(appendix)
+                writer.paragraph("ID: "+signers.documentId+" · "+label(R.string.revision_number,signers.revision),10f)
+                writer.section(label(R.string.exchange_participants))
+                signers.parties.forEach{p->writer.paragraph(p.role+": "+p.name)}
+                writer.section(label(R.string.lease_agreement))
+                val first=a.leaseLines(lease);val second=b?.leaseLines(lease)
+                first.forEachIndexed{i,(field,value)->
+                    writer.heading(listOfNotNull(field,second?.getOrNull(i)?.first).distinct().joinToString(" / "),12f)
+                    writer.paragraph(listOfNotNull(value,second?.getOrNull(i)?.second).distinct().joinToString(" / "))
+                }
+                writer.paragraph(label(R.string.lease_neutral),9f)
+            }else{
             fun description(i:Inspection)=both{it.kind(i.kind)}+" · "+both{it.dateOnly(i.observedDate.ifBlank{DateOnly.fromTimestamp(i.createdAt)})}+" · "+label(R.string.revision_number,i.revision)+" · "+label(if(i.completedAt==null)R.string.draft else R.string.completed)
             fun partyFields(i:Inspection):String=listOf(label(R.string.owner) to i.owner,label(R.string.tenant) to i.tenant).filter{it.second.isNotBlank()}.joinToString("\n"){(k,v)->"$k: $v"}
             fun info(i:Inspection)=listOf(description(i),i.propertyName,i.address,partyFields(i),"ID: "+i.id).filter{it.isNotBlank()}.joinToString("\n")
@@ -182,6 +197,7 @@ object ReportPdf {
                         writer.signature(SignatureCodec.decode(sig.strokes))
                     }
                 }
+            }
             }
             appendix?.let{aData->
                 writer.startSection()

@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Зберегти копію в папці</string>
     <string name="backup_forget_folder">Забути папку</string>
     <string name="backup_folder_note">Доступ до папок залежить від постачальника сховища. Якщо Google Drive не пропонує папку, скористайтеся вибором файлу або меню поширення.</string>
+    <string name="exchange_for_signing">На підпис</string>
+    <string name="exchange_copy_signed">Підписано</string>
+    <string name="exchange_send_to">Надіслати на підпис</string>
+    <string name="exchange_copy">Копія документа</string>
+    <string name="exchange_device_rule">Кожен учасник підписує на власному пристрої. На цьому пристрої не можна підписувати за іншого учасника.</string>
+    <string name="exchange_legacy_revision">Для нових підписів у цьому старому документі потрібна нова редакція.</string>
+    <string name="exchange_this_device">Ваша роль на цьому пристрої</string>
+    <string name="exchange_landlord">Орендодавець</string>
+    <string name="lease_agreement">Договір оренди</string>
+    <string name="lease_new">Новий договір оренди</string>
+    <string name="lease_neutral">Вкажіть власні умови. Перед підписанням перевірте місцеві вимоги.</string>
+    <string name="lease_property_required">Спочатку додайте об’єкт з адресою.</string>
+    <string name="lease_rent">Місячна орендна плата</string>
+    <string name="lease_payment">Умови оплати</string>
+    <string name="lease_utilities">Комунальні та інші платежі</string>
+    <string name="lease_termination">Розірвання та строк повідомлення</string>
+    <string name="lease_terms">Інші погоджені умови</string>
+    <string name="lease_invalid">Перевірте дати, суми та код валюти.</string>
+    <string name="lease_required">Вкажіть дату початку та орендну плату, додайте орендодавця й орендаря.</string>
 </resources>

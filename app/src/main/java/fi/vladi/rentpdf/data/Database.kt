@@ -254,9 +254,6 @@ class Repository(private val db:RentDatabase) {
         val current=requireNotNull(dao.recordPhoto(photo.id));draftInspection(current.inspectionId)
         dao.deleteRecordPhoto(current);dao.photoReferences(current.original)==0
     }
-    suspend fun sign(value:Signature)=db.withTransaction{
-        draftInspection(value.inspectionId);require(value.name.isNotBlank()&&value.role.isNotBlank()&&value.strokes.isNotBlank());dao.insertSignature(value)
-    }
     suspend fun removeSignature(value:Signature)=db.withTransaction{
         val signature=requireNotNull(dao.signature(value.id));draftInspection(signature.inspectionId);dao.deleteSignature(signature)
     }

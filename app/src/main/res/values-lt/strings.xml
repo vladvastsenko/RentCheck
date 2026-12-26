@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Išsaugoti kopiją aplanke</string>
     <string name="backup_forget_folder">Pamiršti aplanką</string>
     <string name="backup_folder_note">Prieiga prie aplankų priklauso nuo teikėjo. Jei Google Drive nesiūlo aplanko, naudokite failų parinkiklį arba bendrinimą.</string>
+    <string name="exchange_for_signing">Pasirašyti</string>
+    <string name="exchange_copy_signed">Pasirašė</string>
+    <string name="exchange_send_to">Siųsti pasirašyti</string>
+    <string name="exchange_copy">Dokumento kopija</string>
+    <string name="exchange_device_rule">Kiekvienas dalyvis pasirašo savo įrenginyje. Šiuo įrenginiu kito dalyvio vardu pasirašyti negalima.</string>
+    <string name="exchange_legacy_revision">Norint naujų parašų šiame senesniame dokumente, reikia naujos redakcijos.</string>
+    <string name="exchange_this_device">Jūsų vaidmuo šiame įrenginyje</string>
+    <string name="exchange_landlord">Nuomotojas</string>
+    <string name="lease_agreement">Nuomos sutartis</string>
+    <string name="lease_new">Nauja nuomos sutartis</string>
+    <string name="lease_neutral">Įrašykite savo sąlygas. Prieš pasirašydami patikrinkite vietos reikalavimus.</string>
+    <string name="lease_property_required">Pirmiausia pridėkite objektą su adresu.</string>
+    <string name="lease_rent">Mėnesio nuomos mokestis</string>
+    <string name="lease_payment">Mokėjimo sąlygos</string>
+    <string name="lease_utilities">Komunaliniai ir kiti mokesčiai</string>
+    <string name="lease_termination">Nutraukimas ir įspėjimo terminas</string>
+    <string name="lease_terms">Kitos sutartos sąlygos</string>
+    <string name="lease_invalid">Patikrinkite datas, sumas ir valiutos kodą.</string>
+    <string name="lease_required">Nurodykite pradžios datą, nuomos mokestį, nuomotoją ir nuomininką.</string>
 </resources>

@@ -40,7 +40,7 @@ Read-only reference repositories: Tarkastus Site (CI, Room, FileProvider capture
 Stable UUIDs independent of display language. Each inspection snapshots the property identity fields and room/element structure. Mutations of completed inspection items are rejected in the repository transaction. Linked move-out starts unchecked, without copying observations or photos. Comparison reports recorded differences only; no legal conclusions or automated attribution. No destructive migration fallback. The exported Room v1 schema is retained and migrations to v2, v3, v4 and v5 are non-destructive; v3 adds optional annotation metadata and v4 adds date-only fields; v5 adds calendar events and imported document metadata. Android automatic backup and device transfer are excluded; controlled encrypted backups are implemented. App bundles retain all packaged language resources.
 
 ## Rename and previous test data
-The GitHub repository remains `vladvastsenko/RentCheck`. New production Android application ID and future iOS bundle ID: `fi.vladi.rentpdf`; debug package `fi.vladi.rentpdf.dev`. The legacy database filename `rentcheck.db` is intentionally retained for compatibility. Existing test installs are separate apps. Keep the old app installed. Before opening the new debug app, connect ADB and run `python3 scripts/transfer-legacy.py` from this repository. It saves a private unencrypted tar archive and copies the old private database/settings/photo files into the new debug sandbox only if empty. Keep the archive secure. Do not remove the old app until you have checked data in the new one. The script requires both debug packages installed and an authorized ADB connection; it does not bypass Android app sandboxing. If the new app already has data, use backup-only and do not overwrite it.
+The GitHub repository is now `vladvastsenko/RentPDF` (renamed in place). New production Android application ID and future iOS bundle ID: `fi.vladi.rentpdf`; debug package `fi.vladi.rentpdf.dev`. The legacy database filename `rentcheck.db` is intentionally retained for compatibility. Existing test installs are separate apps. Keep the old app installed. Before opening the new debug app, connect ADB and run `python3 scripts/transfer-legacy.py` from this repository. It saves a private unencrypted tar archive and copies the old private database/settings/photo files into the new debug sandbox only if empty. Keep the archive secure. Do not remove the old app until you have checked data in the new one. The script requires both debug packages installed and an authorized ADB connection; it does not bypass Android app sandboxing. If the new app already has data, use backup-only and do not overwrite it.
 
 ## Portable multi-party signing
 Independent ZIP snapshots, system share/import, participant roles, transparent PNG signing and acknowledgment, revision freeze, parallel decision union, conflict preservation, rejection, archive/annul, optional password-protected AES-GCM envelope, and final signed PDF are implemented in the exchange module. New signing is available from the inspection screen; received files are opened from Signing and file exchange, without subscription. See [RENT﻿PDF v1](docs/RENTPDF-v1.md) and [fixture files](docs/fixtures). This is not a qualified electronic signature or identity-verification service. Swift implementation and physical cross-device tests are pending.
@@ -109,3 +109,20 @@ Premium backup export can retain an explicitly selected Android Storage Access F
 Technical photo dates, SHA-256 strings and per-photo integrity controls are no longer displayed in room inspections, inventory/keys/meters, property galleries or portable document photo views. Gallery cards show the image and relevant actions instead of generated filenames. New PDFs keep numbered photo references, room/item or record names, before/after labels and annotation indicators, without photo capture/addition metadata. Original files, internal dates, hashes, integrity validation and existing signed documents/PDFs are unchanged. Whole-document integrity verification remains available with a clearer localized label.
 
 Device protection now uses the branded welcome as the secure lock overlay. When the activity is resumed, Android authentication opens automatically once per lock. Cancelling leaves a retry button on the same welcome; unavailability still shows a recovery message. After initial authentication the app enters the home screen without a second splash. The original security gate, Android credentials, screen-off/timeout policy and preservation of in-progress drafts are retained.
+
+
+## 0.7.0 — separate-device signatures and Premium lease constructor
+
+New documents use portable format [RENTPDF v3](docs/RENTPDF-v3.md).
+Each device can sign for one participant per document; local role
+reservations persist across restarts/revisions. V3 decisions carry opaque,
+document-scoped device tags and merges reject duplicate device tags.
+Addressed invitation files and signed return copies use the property address,
+localized participant role/name, status and revision instead of random
+filenames. Signed legacy documents are preserved; to obtain new signatures,
+create a v3 revision. A separate Premium lease agreement constructor uses
+the selected property, dates, rents, deposit and user-authored terms, and
+the shared portable signing/PDF pipeline. Import and signing remain free.
+The format and fixtures are platform-neutral for later Swift/iOS or desktop
+implementations. Device separation is a client-side offline restriction,
+not physical-device attestation. No mandatory registration, ads or live payments.

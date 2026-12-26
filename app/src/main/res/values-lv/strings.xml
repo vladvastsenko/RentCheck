@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Saglabāt dublējumu mapē</string>
     <string name="backup_forget_folder">Aizmirst mapi</string>
     <string name="backup_folder_note">Piekļuve mapei ir atkarīga no pakalpojuma sniedzēja. Ja Google Drive nepiedāvā mapi, izmantojiet failu izvēli vai kopīgošanu.</string>
+    <string name="exchange_for_signing">Parakstīšanai</string>
+    <string name="exchange_copy_signed">Parakstīja</string>
+    <string name="exchange_send_to">Nosūtīt parakstīšanai</string>
+    <string name="exchange_copy">Dokumenta kopija</string>
+    <string name="exchange_device_rule">Katrs dalībnieks paraksta savā ierīcē. Šajā ierīcē nevar parakstīt cita dalībnieka vārdā.</string>
+    <string name="exchange_legacy_revision">Šim vecākajam dokumentam pirms jauniem parakstiem nepieciešama jauna redakcija.</string>
+    <string name="exchange_this_device">Jūsu loma šajā ierīcē</string>
+    <string name="exchange_landlord">Iznomātājs</string>
+    <string name="lease_agreement">Nomas līgums</string>
+    <string name="lease_new">Jauns nomas līgums</string>
+    <string name="lease_neutral">Ievadiet savus noteikumus. Pirms parakstīšanas pārbaudiet vietējās prasības.</string>
+    <string name="lease_property_required">Vispirms pievienojiet objektu ar adresi.</string>
+    <string name="lease_rent">Mēneša nomas maksa</string>
+    <string name="lease_payment">Maksājumu noteikumi</string>
+    <string name="lease_utilities">Komunālie un citi maksājumi</string>
+    <string name="lease_termination">Izbeigšana un uzteikuma termiņš</string>
+    <string name="lease_terms">Citi saskaņotie noteikumi</string>
+    <string name="lease_invalid">Pārbaudiet datumus, summas un valūtas kodu.</string>
+    <string name="lease_required">Norādiet sākuma datumu un nomas maksu, pievienojiet iznomātāju un nomnieku.</string>
 </resources>

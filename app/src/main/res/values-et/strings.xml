@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Salvesta varukoopia kausta</string>
     <string name="backup_forget_folder">Unusta kaust</string>
     <string name="backup_folder_note">Juurdepääs kaustale sõltub teenusepakkujast. Kui Google Drive ei paku kausta, kasuta failivalijat või jagamist.</string>
+    <string name="exchange_for_signing">Allkirjastamiseks</string>
+    <string name="exchange_copy_signed">Allkirjastanud</string>
+    <string name="exchange_send_to">Saada allkirjastamiseks</string>
+    <string name="exchange_copy">Dokumendi koopia</string>
+    <string name="exchange_device_rule">Iga osaleja allkirjastab oma seadmes. Selles seadmes ei saa teise osaleja eest allkirjastada.</string>
+    <string name="exchange_legacy_revision">Selle vana dokumendi uute allkirjade jaoks on vaja uut versiooni.</string>
+    <string name="exchange_this_device">Teie roll selles seadmes</string>
+    <string name="exchange_landlord">Üürileandja</string>
+    <string name="lease_agreement">Üürileping</string>
+    <string name="lease_new">Uus üürileping</string>
+    <string name="lease_neutral">Sisestage oma tingimused. Enne allkirjastamist kontrollige kohalikke nõudeid.</string>
+    <string name="lease_property_required">Lisage esmalt aadressiga objekt.</string>
+    <string name="lease_rent">Kuuüür</string>
+    <string name="lease_payment">Maksetingimused</string>
+    <string name="lease_utilities">Kommunaal- ja muud tasud</string>
+    <string name="lease_termination">Lõpetamine ja etteteatamine</string>
+    <string name="lease_terms">Muud kokkulepitud tingimused</string>
+    <string name="lease_invalid">Kontrollige kuupäevi, summasid ja valuutakoodi.</string>
+    <string name="lease_required">Lisage alguskuupäev, üür, üürileandja ja üürnik.</string>
 </resources>

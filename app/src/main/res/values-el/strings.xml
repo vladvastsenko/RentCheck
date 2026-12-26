@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Αποθήκευση αντιγράφου στον φάκελο</string>
     <string name="backup_forget_folder">Κατάργηση φακέλου</string>
     <string name="backup_folder_note">Η πρόσβαση σε φακέλους εξαρτάται από τον πάροχο. Αν το Google Drive δεν προσφέρει φάκελο, χρησιμοποιήστε την επιλογή αρχείου ή την κοινή χρήση.</string>
+    <string name="exchange_for_signing">Προς υπογραφή</string>
+    <string name="exchange_copy_signed">Υπογράφηκε από</string>
+    <string name="exchange_send_to">Αποστολή για υπογραφή</string>
+    <string name="exchange_copy">Αντίγραφο εγγράφου</string>
+    <string name="exchange_device_rule">Κάθε συμμετέχων υπογράφει στη δική του συσκευή. Αυτή η συσκευή δεν μπορεί να υπογράψει για άλλον συμμετέχοντα.</string>
+    <string name="exchange_legacy_revision">Απαιτείται νέα αναθεώρηση αυτού του παλαιού εγγράφου πριν από νέες υπογραφές.</string>
+    <string name="exchange_this_device">Ο ρόλος σας σε αυτή τη συσκευή</string>
+    <string name="exchange_landlord">Εκμισθωτής</string>
+    <string name="lease_agreement">Μισθωτήριο συμβόλαιο</string>
+    <string name="lease_new">Νέο μισθωτήριο συμβόλαιο</string>
+    <string name="lease_neutral">Εισαγάγετε τους δικούς σας όρους. Ελέγξτε τις τοπικές απαιτήσεις πριν υπογράψετε.</string>
+    <string name="lease_property_required">Προσθέστε πρώτα ακίνητο με διεύθυνση.</string>
+    <string name="lease_rent">Μηνιαίο μίσθωμα</string>
+    <string name="lease_payment">Όροι πληρωμής</string>
+    <string name="lease_utilities">Λογαριασμοί και άλλες χρεώσεις</string>
+    <string name="lease_termination">Λύση σύμβασης και προειδοποίηση</string>
+    <string name="lease_terms">Άλλοι συμφωνημένοι όροι</string>
+    <string name="lease_invalid">Ελέγξτε ημερομηνίες, ποσά και κωδικό νομίσματος.</string>
+    <string name="lease_required">Εισαγάγετε ημερομηνία έναρξης και μίσθωμα και προσθέστε εκμισθωτή και μισθωτή.</string>
 </resources>

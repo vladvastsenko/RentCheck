@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Save backup to folder</string>
     <string name="backup_forget_folder">Forget folder</string>
     <string name="backup_folder_note">Folder access depends on the provider. If Google Drive does not offer a folder, use the file picker or Share.</string>
+    <string name="exchange_for_signing">For signature</string>
+    <string name="exchange_copy_signed">Signed by</string>
+    <string name="exchange_send_to">Send for signature</string>
+    <string name="exchange_copy">Document copy</string>
+    <string name="exchange_device_rule">Each participant signs on their own device. This device cannot sign for another participant.</string>
+    <string name="exchange_legacy_revision">This older document needs a new revision before collecting new signatures.</string>
+    <string name="exchange_this_device">Your role on this device</string>
+    <string name="exchange_landlord">Landlord</string>
+    <string name="lease_agreement">Lease agreement</string>
+    <string name="lease_new">New lease agreement</string>
+    <string name="lease_neutral">Enter your own terms. Check the applicable local requirements before signing.</string>
+    <string name="lease_property_required">Add a property with an address first.</string>
+    <string name="lease_rent">Monthly rent</string>
+    <string name="lease_payment">Payment terms</string>
+    <string name="lease_utilities">Utilities and other charges</string>
+    <string name="lease_termination">Termination and notice</string>
+    <string name="lease_terms">Other agreed terms</string>
+    <string name="lease_invalid">Check dates, amounts and currency code.</string>
+    <string name="lease_required">Enter a start date and rent, and add a landlord and a tenant.</string>
 </resources>

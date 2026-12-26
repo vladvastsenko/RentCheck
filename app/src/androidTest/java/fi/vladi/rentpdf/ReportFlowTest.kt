@@ -178,7 +178,7 @@ class ReportFlowTest {
             val rec=HandoverRecord(inspectionId=start,category="METER",label="Electricity",identifier="123",reading="100",unit="kWh")
             repo.saveRecord(rec)
             val sig=Signature(inspectionId=start,name="Tester",role="Tenant",strokes=SignatureCodec.encode(listOf(listOf(Point(0f,0f),Point(1f,1f)))))
-            repo.sign(sig);repo.finish(start)
+            repo.dao.insertSignature(sig);repo.finish(start) // legacy stored signature
             val corrected=repo.revise(start)
             val revision=repo.dao.load(corrected)!!
             assertEquals(2,revision.inspection.revision);assertEquals(start,revision.inspection.revisionOf);assertTrue(revision.signatures.isEmpty())

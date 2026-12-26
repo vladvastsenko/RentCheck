@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Spara säkerhetskopia i mappen</string>
     <string name="backup_forget_folder">Glöm mapp</string>
     <string name="backup_folder_note">Mappåtkomst beror på leverantören. Om Google Drive inte erbjuder en mapp, använd filväljaren eller Dela.</string>
+    <string name="exchange_for_signing">För underskrift</string>
+    <string name="exchange_copy_signed">Undertecknat av</string>
+    <string name="exchange_send_to">Skicka för underskrift</string>
+    <string name="exchange_copy">Dokumentkopia</string>
+    <string name="exchange_device_rule">Varje deltagare skriver under på sin egen enhet. Denna enhet kan inte användas för en annan deltagare.</string>
+    <string name="exchange_legacy_revision">Det äldre dokumentet behöver en ny version före nya underskrifter.</string>
+    <string name="exchange_this_device">Din roll på denna enhet</string>
+    <string name="exchange_landlord">Hyresvärd</string>
+    <string name="lease_agreement">Hyresavtal</string>
+    <string name="lease_new">Nytt hyresavtal</string>
+    <string name="lease_neutral">Ange egna villkor. Kontrollera lokala krav före underskrift.</string>
+    <string name="lease_property_required">Lägg först till ett objekt med adress.</string>
+    <string name="lease_rent">Månadshyra</string>
+    <string name="lease_payment">Betalningsvillkor</string>
+    <string name="lease_utilities">Driftkostnader och andra avgifter</string>
+    <string name="lease_termination">Uppsägning och uppsägningstid</string>
+    <string name="lease_terms">Övriga överenskomna villkor</string>
+    <string name="lease_invalid">Kontrollera datum, belopp och valutakod.</string>
+    <string name="lease_required">Ange startdatum och hyra samt lägg till hyresvärd och hyresgäst.</string>
 </resources>

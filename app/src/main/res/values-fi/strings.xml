@@ -344,4 +344,23 @@
     <string name="backup_save_folder">Tallenna varmuuskopio kansioon</string>
     <string name="backup_forget_folder">Unohda kansio</string>
     <string name="backup_folder_note">Kansiokäyttö riippuu palveluntarjoajasta. Jos Google Drive ei tarjoa kansiota, käytä tiedostonvalitsinta tai jakamista.</string>
+    <string name="exchange_for_signing">Allekirjoitettavaksi</string>
+    <string name="exchange_copy_signed">Allekirjoittanut</string>
+    <string name="exchange_send_to">Lähetä allekirjoitettavaksi</string>
+    <string name="exchange_copy">Asiakirjan kopio</string>
+    <string name="exchange_device_rule">Jokainen osallistuja allekirjoittaa omalla laitteellaan. Tällä laitteella ei voi allekirjoittaa toisen osallistujan puolesta.</string>
+    <string name="exchange_legacy_revision">Vanhaan asiakirjaan tarvitaan uusi versio ennen uusia allekirjoituksia.</string>
+    <string name="exchange_this_device">Roolisi tällä laitteella</string>
+    <string name="exchange_landlord">Vuokranantaja</string>
+    <string name="lease_agreement">Vuokrasopimus</string>
+    <string name="lease_new">Uusi vuokrasopimus</string>
+    <string name="lease_neutral">Kirjoita omat ehdot. Tarkista paikalliset vaatimukset ennen allekirjoittamista.</string>
+    <string name="lease_property_required">Lisää ensin kohde, jolla on osoite.</string>
+    <string name="lease_rent">Kuukausivuokra</string>
+    <string name="lease_payment">Maksuehdot</string>
+    <string name="lease_utilities">Käyttö- ja muut maksut</string>
+    <string name="lease_termination">Irtisanominen ja irtisanomisaika</string>
+    <string name="lease_terms">Muut sovitut ehdot</string>
+    <string name="lease_invalid">Tarkista päivämäärät, summat ja valuuttakoodi.</string>
+    <string name="lease_required">Lisää alkamispäivä, vuokra, vuokranantaja ja vuokralainen.</string>
 </resources>

@@ -73,7 +73,7 @@ class PhotoMarksTest {
                 assertEquals(photo.sha256,session.current.rooms.first().items.first().photos.first().sha256)
                 session.prepare()
                 val ink=listOf(listOf(Point(.1f,.2f),Point(.8f,.8f)))
-                session.parties.forEach{session.sign(it.id("id"),ink,true)}
+                session.parties.forEachIndexed{index,p->session.useDevice(testDevice("marks-$index"));session.sign(p.id("id"),ink,true)}
                 assertEquals(DocumentStatus.SIGNED,session.status)
                 assertTrue(runCatching{session.annotatePhoto(photo.id,emptyList())}.isFailure)
                 exchange.save(id,session)
