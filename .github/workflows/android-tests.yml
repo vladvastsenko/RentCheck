@@ -49,7 +49,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           emulator-boot-timeout: 1800
           script: |
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest && adb pull /data/local/tmp/RentPDF-layout-sample.pdf app/build/outputs/RentPDF-layout-sample.pdf && head -c 5 app/build/outputs/RentPDF-layout-sample.pdf | grep -q '%PDF-'
+            adb logcat -G 8M || true
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest
+            adb logcat -d -v raw -s 'RentPDF-QA:I' '*:S' > app/build/outputs/qa-pdf.log && python3 scripts/extract-pdf-sample.py app/build/outputs/qa-pdf.log app/build/outputs/RentPDF-layout-sample.pdf || echo '::warning::Synthetic PDF sample could not be exported'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

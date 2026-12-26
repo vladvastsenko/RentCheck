@@ -61,14 +61,15 @@ class PdfPresentationTest {
             // Only synthetic demo data is exposed to the CI artifact for visual QA.
             val sample=File(context.filesDir,"qa-pdf").apply{mkdirs()}
             val sampleFile=comparison.copyTo(File(sample,"RentPDF-layout-sample.pdf"),overwrite=true)
-            // AGP uninstalls the target package after connected tests. Copy the synthetic sample
-            // before that cleanup using the emulator shell, not shared user storage.
-            val shellPath="/data/local/tmp/RentPDF-layout-sample.pdf"
-            val command="run-as ${context.packageName} cat files/qa-pdf/RentPDF-layout-sample.pdf > $shellPath && wc -c < $shellPath"
-            val shellResult=ParcelFileDescriptor.AutoCloseInputStream(
-                InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
-            ).bufferedReader().use{it.readText().trim()}
-            assertEquals(sampleFile.length(),shellResult.toLongOrNull()?:-1L)
+            // Only synthetic fixture bytes, never user reports. AGP uninstalls the
+            // app after testing; split the small sample into bounded logcat records.
+            val sampleBytes=sampleFile.readBytes()
+            require(sampleBytes.size<=512*1024)
+            val chunks=android.util.Base64.encodeToString(sampleBytes,android.util.Base64.NO_WRAP).chunked(2500)
+            val hash=java.security.MessageDigest.getInstance("SHA-256").digest(sampleBytes).joinToString(""){"%02x".format(it)}
+            android.util.Log.i("RentPDF-QA","SAMPLE_BEGIN ${chunks.size} $hash")
+            chunks.forEachIndexed{index,chunk->android.util.Log.i("RentPDF-QA","SAMPLE_PART $index $chunk")}
+            android.util.Log.i("RentPDF-QA","SAMPLE_END")
             val keyReport=ReportPdf.generate(context,after,null,PdfOptions(language="en",paper="A3",kind=ReportKind.KEYS,profile=profile),{source},null);outputs+=keyReport
             PdfRenderer(ParcelFileDescriptor.open(keyReport,ParcelFileDescriptor.MODE_READ_ONLY)).use{r->r.openPage(0).use{p->assertEquals(842,p.width);assertEquals(1191,p.height)}}
             // A corrupt photo must fail rather than be silently omitted.
