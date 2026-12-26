@@ -49,7 +49,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           emulator-boot-timeout: 1800
           script: |
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest && adb exec-out run-as fi.vladi.rentpdf.dev cat files/qa-pdf/RentPDF-layout-sample.pdf > app/build/outputs/RentPDF-layout-sample.pdf
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest && adb pull /data/local/tmp/RentPDF-layout-sample.pdf app/build/outputs/RentPDF-layout-sample.pdf && head -c 5 app/build/outputs/RentPDF-layout-sample.pdf | grep -q '%PDF-'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
