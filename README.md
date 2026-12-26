@@ -126,3 +126,15 @@ the shared portable signing/PDF pipeline. Import and signing remain free.
 The format and fixtures are platform-neutral for later Swift/iOS or desktop
 implementations. Device separation is a client-side offline restriction,
 not physical-device attestation. No mandatory registration, ads or live payments.
+
+## Cross-platform development
+
+The existing Android 0.7.0 format is preserved. Native Apple development
+starts in `ios/RentPDFCore` with a Swift canonical JSON/hash codec,
+document-scoped device-tag derivation and the compatible encrypted envelope.
+The independent Python suite verifies shared fixtures and malformed packages
+on Windows, macOS and Linux. The cross-platform GitHub Actions workflow also
+runs Swift unit tests and compiles the library for iOS Simulator.
+See [cross-platform implementation and acceptance plan](docs/CROSS-PLATFORM.md).
+The iOS application, full portable importer/signing UI and desktop apps are
+not yet implemented; no physical inter-device compatibility claims are made.
